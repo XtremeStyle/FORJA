@@ -35,11 +35,17 @@ test('Rapier is opt-in, initializes the arena, and moves the pilot', async () =>
         const hpBefore = Number(await page.locator('#p2-hud [data-life]').textContent());
         await page.keyboard.down('KeyW');
         await page.keyboard.down('KeyF');
-        await page.waitForTimeout(7500);
+        let overturned = false;
+        for (let sample = 0; sample < 30; sample++) {
+          await page.waitForTimeout(250);
+          const condition = await page.locator('#p2-hud [data-condition]').textContent();
+          if (condition.includes('VOLCADO')) overturned = true;
+        }
         await page.keyboard.up('KeyW');
         await page.keyboard.up('KeyF');
         const hpAfter = Number(await page.locator('#p2-hud [data-life]').textContent());
         assert.ok(hpAfter < hpBefore, `Rapier collision did not trigger the existing combat damage rules (${hpBefore} -> ${hpAfter})`);
+        assert.ok(overturned, 'Rapier flipper impact did not trigger the overturned state in the combat HUD');
         const robotX = await page.locator('#radar-a, #radar-b').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cx'))));
         assert.ok(robotX.every(x => x < 203), `a robot crossed the arena wall: ${robotX.join(', ')}`);
         const parentModal = await page.locator('#modal-title').textContent();
