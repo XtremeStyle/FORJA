@@ -32,7 +32,7 @@ Cada prueba terminó sin errores JS/WASM ni error al disponer. Es **una corrida 
 
 También se lanzó Quick Practice en la arena real para 12 lecturas de HUD por renderer en Chromium visible, mismo GPU y viewport 1280×800. Legacy/WebGL informó 53 FPS iniciales y después 60 de forma sostenida; Three inició en 46 FPS/90 % de escala y alcanzó 60 FPS/100 %, manteniéndolos durante las lecturas restantes. Cero excepciones de página en ambos. Es una muestra corta con bots y escala adaptativa, no una partida humana ni una prueba de calor/red prolongada. No se guardaron capturas ni videos.
 
-El ciclo de vida se ejercitó 10 veces por renderer de juego: iniciar práctica, dejar simular, pausar y volver al hangar. Hubo cero excepciones de página en legacy y Three. El heap JS osciló 4,4–9,2 MB en legacy y 7,9–14,6 MB en Three durante las 10 muestras; `performance.memory` incluye recolección variable y no mide GPU, así que **no prueba ni descarta fugas**. Falta repetir 10 ciclos para Workshop y repetición y revisar memoria con herramientas nativas.
+El ciclo de vida se ejercitó 10 veces por renderer de juego: iniciar práctica, dejar simular, pausar y volver al hangar. Hubo cero excepciones de página en legacy y Three. El heap JS osciló 4,4–9,2 MB en legacy y 7,9–14,6 MB en Three durante las 10 muestras; `performance.memory` incluye recolección variable y no mide GPU, así que **no prueba ni descarta fugas**. El ciclo de 10 entradas/salidas del preview Workshop está verificado en la siguiente sección; no se extrapola a los motores candidatos.
 
 ## Benchmark comparable repetido con Rapier actual — 6 de diciembre de 2026
 
@@ -52,6 +52,10 @@ Cada candidata tuvo tres repeticiones de 15 s de calentamiento y 60 s medidos, e
 | SwiftShader · Babylon + Havok | 10,09 (10,08–10,11) | 100 ms | 0,115 | 40,0–40,2 MB | 12,35–12,38 MB | 35 / no expuestos |
 
 Las ocho series terminaron sin error de página, HTTP ni `dispose`. En el GPU los FPS quedaron pegados al refresco de 60 Hz; la medición no distingue capacidad máxima ni prueba rendimiento sostenido sin vsync. En SwiftShader Three fue más rápido en esta geometría sintética, pero sigue muy por debajo del objetivo y eso no permite predecir una GPU de jugador. Los tiempos de física, heap y bytes observados no son intercambiables entre APIs; `performance.memory` no mide VRAM y los bytes cambian por caché del navegador/Vite. PlayCanvas no expone draw calls/triángulos en este adaptador. La nueva matriz reemplaza las muestras únicas como referencia comparativa; no sustituye la arena real, la carga fría de build optimizado, pruebas térmicas ni móvil físico. El renderer y la autoridad física actuales no cambian.
+
+## Ciclo de vida del Workshop — 6 de diciembre de 2026
+
+`npm run test:workshop-lifecycle` navega diez veces desde el Hub al Workshop y regresa al Hub en el stack local vivo. En cada entrada espera el preview 3D o su fallback, comprueba los cuatro chasis, cinco espacios de garaje y un solo canvas. El listener `pagehide` libera el preview; el retorno puede restaurarse desde BFCache y `pageshow` vuelve a crear el preview. Chromium usa `prefers-reduced-motion: reduce` para excluir el efecto de transición entre documentos del ensayo. El navegador rechazó las consultas privadas `GET /api/auth/me` y `GET /api/workshop` con 401 esperados en modo invitado; no hubo otros errores JS, HTTP o de consola. Resultado: 1/1 suite estricta, 9,75 s, cero fallos/cancelaciones/skip/TODO. Esto comprueba el preview del Workshop actual, no los diez ciclos de cada motor candidato ni el uso prolongado de memoria/GPU.
 
 ## Slice de física Rapier en la arena: 6 de diciembre de 2026
 

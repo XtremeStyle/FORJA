@@ -13,6 +13,7 @@
     "engine:bench": "node tests/engine/run-bench.mjs",
     "test:browser": "node tests/engine/browser-check.mjs",
     "test:physics": "node scripts/strict-tests.mjs tests/engine/rapier-runtime.test.mjs",
+    "test:workshop-lifecycle": "node scripts/strict-tests.mjs tests/engine/workshop-lifecycle.test.mjs",
     "engine:bundle": "vite build --config tests/engine/arena-build.config.js",
     "prebuild": "npm run engine:bundle",
     "build": "node scripts/tailwind.mjs && ng build && node scripts/audit-publish.mjs --dist",

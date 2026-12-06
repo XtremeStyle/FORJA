@@ -46,6 +46,8 @@ Mantener `frontend/tests/engine/` fuera de `frontend/public`; moverlo a `experim
 | Paridad con reglas de FORJA | Sin ejecutar | Sin ejecutar | Sin ejecutar | Sin ejecutar |
 | Calidad visual comparable | Sin evaluar | Sin evaluar | Sin evaluar | Sin evaluar |
 
+El ciclo de vida de diez entradas/salidas ya pasó para el preview Workshop actual y diez salidas/reinicios + diez aperturas/cierres de replay con Rapier optativo. Son pruebas del juego actual y sus adaptadores existentes; no completan los diez ciclos de Arena/Workshop/replay para cada candidato de este banco.
+
 Metas propuestas: portal Angular <=300 KB gzip inicial (medición de red, no suma de todo public); 60 FPS sostenidos en gama media compatible y 30 FPS en perfil bajo compatible; no bucles gráficos permanentes en pausa/oculto; presupuesto de recursos de juego separado y justificado tras benchmark. Si un equipo no soporta WebGL 2, mostrar diagnóstico y ofrecer alternativa ligera/Academy/invitado en lugar de pantalla negra. No prometer compatibilidad con todo dispositivo sin probarlo.
 
 Referencias oficiales consultadas el 05-12-2026:
