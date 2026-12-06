@@ -74,6 +74,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "round-core.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "replay.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
