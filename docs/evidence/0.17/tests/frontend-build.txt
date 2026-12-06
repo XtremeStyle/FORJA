@@ -1,0 +1,89 @@
+
+> forja-portal@0.13.0 prebuild
+> npm run engine:bundle
+
+
+> forja-portal@0.13.0 engine:bundle
+> vite build --config tests/engine/arena-build.config.js
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+public/arena/runtime/chunks/three-renderer-CTD3HZw5.js    4.96 kB │ gzip:   2.08 kB
+public/arena/runtime/app.js                              89.47 kB │ gzip:  34.38 kB
+public/arena/runtime/chunks/three-core-BWs-6j3Y.js      523.34 kB │ gzip: 129.72 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.27s
+
+> forja-portal@0.13.0 build
+> node scripts/tailwind.mjs && ng build && node scripts/audit-publish.mjs --dist
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-LF6XO5BD.js   | -             | 239.31 kB |                64.99 kB
+styles-Z4PFC24I.css | styles        |  28.77 kB |                 6.61 kB
+main-QJCBKLN5.js    | main          |   3.24 kB |                 1.10 kB
+
+                    | Initial total | 271.32 kB |                72.70 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-T27A32L6.js   | auth          |  39.26 kB |                 8.95 kB
+chunk-AEYJJ33N.js   | landing       |  13.68 kB |                 4.87 kB
+chunk-E3PDX2BL.js   | hub           |   5.70 kB |                 2.15 kB
+chunk-FHKTSBIN.js   | about         |   4.36 kB |                 1.77 kB
+chunk-7XYR3QH7.js   | -             |   1.44 kB |               672 bytes
+
+Application bundle generation complete. [4.773 seconds] - 2026-12-06T17:09:56.048Z
+
+Output location: /home/jose/Projects/FORJA/FORJA_Entrega_Codex_0.13.0/FORJA_Etapa13/frontend/dist/forja
+
+{
+  "tree": "dist/forja/browser",
+  "fileCount": 57,
+  "raw": 1249343,
+  "gzipEstimate": 377950,
+  "limits": {
+    "total": 6291456,
+    "single": 1048576
+  },
+  "largest": [
+    {
+      "path": "arena/runtime/chunks/three-core-BWs-6j3Y.js",
+      "raw": 523337,
+      "gzip": 129724
+    },
+    {
+      "path": "chunk-LF6XO5BD.js",
+      "raw": 239311,
+      "gzip": 73291
+    },
+    {
+      "path": "arena/runtime/app.js",
+      "raw": 89469,
+      "gzip": 34381
+    },
+    {
+      "path": "chunk-T27A32L6.js",
+      "raw": 39255,
+      "gzip": 10029
+    },
+    {
+      "path": "arena/arena.css",
+      "raw": 35296,
+      "gzip": 8654
+    },
+    {
+      "path": "arena/app.js",
+      "raw": 30981,
+      "gzip": 10712
+    }
+  ],
+  "failures": []
+}

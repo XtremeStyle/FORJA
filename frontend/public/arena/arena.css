@@ -50,3 +50,19 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
 @media(max-width:600px) and (orientation:portrait){.battle:has(.touch-deck:not([hidden])) .field-view{height:clamp(170px,26dvh,240px);min-height:170px}.battle:has(.touch-deck:not([hidden])) .power-chip small{display:none}.battle:has(.touch-deck:not([hidden])) .power-chip{padding:3px 4px}.battle:has(.touch-deck:not([hidden])) .touch-player{padding-block:3px}}
 @media(max-width:600px){.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-player{flex-direction:row}.touch-deck[data-layout="left"]:not(:has(.touch-player:nth-child(2))) .touch-player{flex-direction:row-reverse}.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-label{display:none}.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-buttons{width:58%;max-width:none}}
 @media(max-height:550px) and (orientation:landscape){.touch-deck{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));padding:0}.touch-player{flex-direction:row!important}.touch-player .stick{width:calc(94px * var(--touch-scale));height:calc(94px * var(--touch-scale))}.touch-buttons{max-width:156px;width:22vw;gap:5px}.touch-button,.touch-button[data-touch="action"]{min-height:48px;font-size:9px;padding:4px}.touch-player:only-child .touch-buttons{margin-left:auto}.touch-deck[data-layout="left"] .touch-player:not([data-player="1"]){flex-direction:row-reverse!important}.touch-deck:has(.touch-player:nth-child(2)) .touch-player{flex-direction:row!important}}
+
+/* Combat HUD hierarchy: essential state stays visible; secondary telemetry is opt-in on phones. */
+.condition{display:inline-flex;align-self:flex-start;margin-top:4px;padding:2px 5px;border-left:2px solid #8293a0;color:#c7d1d8;font-size:8px;font-weight:800;letter-spacing:.7px}
+.condition[data-state="ready"]{border-color:#7dd5ae;color:#9ce7c6}
+.condition[data-state="warning"]{border-color:#f2bd67;color:#ffd99c}
+.condition[data-state="critical"]{border-color:#ff856c;color:#ffab98}
+.telemetry-toggle[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan)}
+.hud[data-telemetry="collapsed"] .meter-labels,
+.hud[data-telemetry="collapsed"] .dual-meter,
+.hud[data-telemetry="collapsed"] .buffs{display:none}
+@media(max-width:600px){
+  .hud[data-telemetry="collapsed"] .pilot-hud{padding:7px 9px}
+  .hud[data-telemetry="collapsed"] .health{height:6px;margin-top:4px}
+  .telemetry-toggle{padding:7px 8px}
+  .condition{font-size:7px;margin-top:3px}
+}

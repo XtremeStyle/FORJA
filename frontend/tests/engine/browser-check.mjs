@@ -26,6 +26,15 @@ try {
       });
       await page.goto(`${origin}/arena/index.html?renderer=${renderer}`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => typeof document.querySelector('#quick-practice')?.onclick === 'function');
+      const compactTelemetry = viewport.width <= 600;
+      assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), compactTelemetry ? 'collapsed' : 'expanded', `${device} ${renderer}: incorrect initial telemetry density`);
+      assert.equal(await page.locator('#telemetry').getAttribute('aria-expanded'), compactTelemetry ? 'false' : 'true', `${device} ${renderer}: telemetry control state not announced`);
+      if (device === 'desktop') {
+        await page.setViewportSize({ width: 390, height: 844 });
+        assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), 'collapsed', `${renderer}: HUD did not compact when viewport narrowed`);
+        await page.setViewportSize(viewport);
+        assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), 'expanded', `${renderer}: HUD did not restore desktop telemetry after resize`);
+      }
       if (device.startsWith('mobile')) {
         await page.locator('#settings').click();
         await page.locator('[data-setting="touch.layout"]').selectOption('left');
@@ -36,6 +45,14 @@ try {
         assert.equal(savedTouch.style, 'floating', `${device} ${renderer}: joystick anchoring was not persisted`);
       }
       await page.evaluate(() => document.querySelector('#quick-practice').click());
+      await page.locator('#telemetry').click();
+      assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), compactTelemetry ? 'expanded' : 'collapsed', `${device} ${renderer}: telemetry did not toggle`);
+      assert.equal(await page.locator('#telemetry').getAttribute('aria-expanded'), String(compactTelemetry), `${device} ${renderer}: toggled state not announced`);
+      const detailDisplayAfterToggle = await page.locator('#p1-hud .meter-labels').evaluate(node => getComputedStyle(node).display);
+      assert.equal(detailDisplayAfterToggle, compactTelemetry ? 'grid' : 'none', `${device} ${renderer}: telemetry visual state did not follow the toggle`);
+      await page.locator('#telemetry').click();
+      assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), compactTelemetry ? 'collapsed' : 'expanded', `${device} ${renderer}: telemetry did not restore its initial state`);
+      assert.equal(await page.locator('#p1-hud .meter-labels').evaluate(node => getComputedStyle(node).display), compactTelemetry ? 'none' : 'grid', `${device} ${renderer}: restored telemetry visibility is incorrect`);
       const expectedRenderer = renderer === 'three' ? 'three' : 'webgl';
       await page.waitForFunction(value => document.querySelector('#battle canvas')?.dataset.renderer === value, expectedRenderer);
       await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 15000 });
@@ -47,6 +64,14 @@ try {
       assert.equal(game.renderer, expectedRenderer, `${device} ${renderer}: wrong adapter`);
       assert.ok(game.size.every(size => size > 0), `${device} ${renderer}: canvas has no visible dimensions`);
       assert.match(game.performance, /\d+ FPS/, `${device} ${renderer}: performance HUD did not update`);
+      if (device === 'mobile-portrait' && renderer === 'legacy') {
+        await page.waitForFunction(() => document.querySelector('#announcement')?.textContent === '¡COMBATE!', { timeout: 10000 });
+        await page.waitForFunction(() => document.querySelector('#announcement')?.textContent === '', { timeout: 10000 });
+        await page.locator('#telemetry').click();
+        assert.equal(await page.locator('#p1-hud .meter-labels').evaluate(node => getComputedStyle(node).display), 'grid', 'mobile expanded telemetry should be visible');
+        await page.screenshot({ path: resolve(evidenceDir, 'mobile-telemetry-expanded.png'), fullPage: true });
+        await page.locator('#telemetry').click();
+      }
       if (device.startsWith('mobile')) {
         assert.equal(await page.locator('#touch-deck').isVisible(), true, `${device} ${renderer}: touch deck hidden`);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

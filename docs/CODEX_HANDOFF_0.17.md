@@ -1,0 +1,135 @@
+# FORJA — traspaso de continuidad 0.17
+
+**Actualizado:** 6 de diciembre de 2026. **Repositorio:** `FORJA_Etapa13`. **Base acumulativa:** FORJA 0.13.0. **Último checkpoint confirmado:** `1a43244 feat: improve touch controls and LAN review safety`. El trabajo 0.17 de abajo está en curso y puede seguir sin commit si la sesión actual terminó antes del checkpoint siguiente. Antes de modificarlo, inspeccionar `git status`, no descartar cambios y leer este documento junto con `PROMPT_CODEX.md`, `AGENTS.md`, `CODEX_START_HERE.md`, `docs/CODEX_HANDOFF.md`, `docs/TRANSFER_AUDIT.md`, `docs/ENGINE_DECISION.md`, `docs/ENGINE_EVALUATION.md`, `docs/ARCHITECTURE.md`, `docs/QUALITY_GATES.md`, `docs/AULAS_DE_CIUDAD.md`, `docs/DEPLOY.md`, `docs/HOSTING_RESEARCH.md` y `README.md`. El contexto privado del titular está en `docs/DEVELOPER_CONTEXT.md`: léelo para entender preferencias, pero no lo publiques ni lo muevas al bundle.
+
+Este documento actualiza el estado operativo y añade prioridades concretas. **No reemplaza ni reduce las metas del Prompt Maestro V3**, que sigue siendo el encargo completo. Varias instrucciones históricas de `CODEX_START_HERE.md`, `TRANSFER_AUDIT.md` y documentos previos dicen que Angular/Spring/Maven/PostgreSQL/PlayCanvas/Three no se han ejecutado. Esas frases quedaron obsoletas por 0.14–0.16: usa los resultados fechados de cada milestone y las evidencias reales más recientes.
+
+## Instrucción directa para la siguiente IA
+
+Continúa desarrollando FORJA en este checkout. No vuelvas a empezar, no repitas una auditoría general como sustituto de trabajo y no termines con una lista de planes. Conserva lo acumulado durante las trece etapas, 0.14–0.17 y el Prompt Maestro V3. Avanza en bloques sustanciales, implementa el siguiente bloque viable, ejecútalo en la aplicación real, corrige lo que falle, deja evidencia y crea commits pequeños y auditables. Trabaja en el orden de prioridad de este traspaso, agrupando tareas dependientes para avanzar con rapidez sin abrir demasiados frentes.
+
+La puerta obligatoria es estricta: **todas las pruebas unitarias deben ejecutarse realmente y quedar en verde**, cero fallos, errores, cancelaciones, omitidas, TODO o suites vacías. No debilites ni borres pruebas. Si una suite agregada recibe una señal externa o se interrumpe, anótala como inconclusa; repítela y obtén el pase completo antes de afirmar que está verde. Una prueba fallida exige diagnóstico, corrección y repetición de la suite afectada y sus regresiones. No declares los gates de producción aprobados solo porque compila o porque hay capturas.
+
+La optimización debe ser medida; la seguridad, accesibilidad y experiencia del jugador también son requisitos. Mantén la intro metálica aprobada, su identidad, el Scroll Motion, el modo invitado, las cuatro cuentas solo-demo, las funciones de arena/taller/academia/carrera/campeonato, el juego local, las repeticiones, el audio, las reglas y las decisiones ya aceptadas. Toda arma, módulo, temperatura y daño son abstracciones ficticias del videojuego: no construir ni describir un robot físico.
+
+## Estado de trabajo 0.17
+
+### 0.16 confirmado en `1a43244`
+
+- Se rediseñó la interacción táctil de la arena: joystick fijo/flotante, modo zurdo, sensibilidad, zona muerta, escala y opacidad configurables/persistidos, control con varios dedos y liberación segura ante pointer-cancel, captura fallida, blur, pestaña oculta y giro de orientación.
+- El backend Spring y PostgreSQL se levantaron con Docker Compose. Flyway ejecutó migraciones; `/api/health` identificó `spring-postgresql`. Contrato real de 35 comprobaciones aprobado desde origen local y LAN privado. No hay cuentas demo ni secretos publicados.
+- Node aislado por mise quedó en 22.12.0; Angular permanece en 21.2.x. Se fijaron overrides de dependencias transitivas con vulnerabilidades y se regeneró `package-lock.json`. Después de `npm ci`, `npm audit` informó cero vulnerabilidades.
+- Maven `clean verify -DfailIfNoTests=true`: 30 JUnit, 0 fallas, 0 errores, 0 omitidas. Angular build/auditor de publicación aprobado. Chromium hizo 6 combinaciones renderer × escritorio/retrato/paisaje y hay capturas desktop/móvil simulado. Todo está documentado en [`MILESTONE_0.16.md`](MILESTONE_0.16.md) y [`evidence/0.16`](evidence/0.16/browser/README.md).
+- Se agregó un modo LAN privado: Angular enlazado a la IP privada exacta; Spring y PostgreSQL siguen en loopback. El firewall no se tocó.
+
+### 0.17 en curso (código y pruebas implementados; falta checkpoint)
+
+- El HUD de combate muestra primero integridad, piloto, marcador y reloj. En un viewport estrecho, `Datos` contrae energía, carga y potenciaciones; en desktop amplio se muestra la telemetría. El ajuste automático reacciona al cambio de ancho hasta que el jugador elige manualmente. El botón expone `aria-expanded`/`aria-controls`.
+- Un estado contextual basado en datos ya presentes en el motor indica baja, vuelco, daño de blindaje, sistema crítico o mecanismo listo. No se muestran temperatura ni daños por componente como si existieran: ambas mecánicas todavía deben implementarse en las reglas del juego antes de exponerlas en HUD.
+- Nuevo módulo comprobable `frontend/public/arena/hud-state.js` y test `frontend/tests/hud-state.test.mjs` verifican prioridad de alertas. Se evita volver a escribir `hidden` y atributos iguales en cada actualización del HUD.
+- `frontend/tests/engine/browser-check.mjs` ahora verifica densidad inicial por anchura, autoajuste al cambiar el viewport, control y estado visible/ARIA, además de los casos multitáctiles ya existentes.
+- La prueba unitaria frontend más reciente pasó **102/102**, con 0 fallos, 0 cancelaciones, 0 skip y 0 TODO. Build Angular + arena aprobó; auditor del `dist`: 57 archivos, 1,249,343 bytes raw, estimación gzip 377,950 bytes, sin archivos sobre el límite de publicación. `npm audit`: 0 vulnerabilidades.
+- Browser Chromium/SwiftShader: **6/6** perfiles aprobaron en la pasada final. Métricas de HUD de esa corrida: renderer WebGL heredado 10 FPS escritorio, 19 retrato, 23 paisaje; Three 7, 12, 14 respectivamente. Esos números son SwiftShader/software y emulación, fluctúan con la carga y **no** son una medición de celular ni cumplen la meta de 60/30 FPS. El perfil 0.16 anterior mostró otros valores, lo que confirma la variabilidad. No inferir rendimiento real de GPU.
+- Capturas actuales de arena están en [`evidence/0.17/browser`](evidence/0.17/browser/browser-check.json): `desktop.png`, `mobile-portrait.png`, `mobile-landscape.png` y `mobile-telemetry-expanded.png`. Son capturas auténticas de Chromium, con viewport/táctil emulados, no de móviles físicos.
+- Las últimas ediciones 0.17 **aún no están en un commit** al redactar esta nota. Revisar `git status`. Hacer checkpoint después de verificar el diff y documentar el hash resultante en este archivo.
+
+### Ejecución local en esta revisión
+
+- Dirección verificada y abierta en el navegador durante la continuación del 6-dic-2026: `http://192.168.1.16:4200/`; la portada y el proxy `/api/health` respondieron HTTP 200. También se puede abrir desde otro equipo conectado a la misma red privada. La IP puede cambiar; determina la actual con `scripts/run_lan_review.sh` o verifica `ip -4 route get 1.1.1.1`.
+- Angular: `192.168.1.16:4200` únicamente. API: `127.0.0.1:8080`. PostgreSQL se publicó solo en `127.0.0.1:5432` y no acepta conexiones de otro equipo; el teléfono accede al backend mediante el proxy Angular en el portátil.
+- Health confirmado en este stack: `{"adapter":"spring-postgresql","version":"0.13.0","status":"up"}`. El número 0.13.0 es el valor de compatibilidad de API heredado, no la etiqueta del milestone actual.
+- `.local/forja-review.pid` registra el `ng serve` verificado. `scripts/stop_local.sh` revisa PID, comando y cwd antes de enviar TERM y luego para API/DB, preservando el volumen. Los scripts que se ejecutan en una terminal propia se pueden interrumpir con Ctrl+C; luego `scripts/stop_local.sh` detiene API/DB. No matar procesos por patrón ni usar `killall`/`pkill`.
+- **Comprueba antes de afirmar que sigue activo**: la sesión de herramienta puede cerrar el servidor; `curl http://<IP-actual>:4200/api/health`, `ss -ltnp` y `docker compose ps`. Para iniciar: `scripts/run_lan_review.sh`. Requiere `.env` local y dependencias ya instaladas; no copiar `.env` a Git ni revelar valores.
+- La herramienta CUA integrada no pudo abrir una pestaña visible (el host de automatización de navegador reportó indisponibilidad). Chromium headless/Playwright sí verificó y guardó evidencia; esto no equivale a haber navegado visualmente en la ventana de Chromium del usuario. Si CUA está disponible en la siguiente sesión, úsala; entretanto entrega URL de revisión directa.
+
+## Renderers y benchmark: decisión pendiente
+
+- El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
+- En la arena real un benchmark anterior mostró WebGL heredado más rápido que Three, y las corridas 0.16–0.17 siguen mostrando un Three optativo con menos FPS en SwiftShader. Por tanto, **no asciendas Three a renderer por defecto ni Rapier a autoridad física hasta medirlo y pasar paridad**. El runtime jugable aún usa reglas cinemáticas del motor heredado; Rapier no gobierna la partida.
+- El Prompt Maestro V3 amplió candidatos: **Babylon.js + Havok**, PlayCanvas + Rapier, PlayCanvas + Ammo, Three + Rapier. Babylon/Havok no se ha instalado en FORJA ni medido. La investigación oficial encontró Babylon Engine 9.38.1 (Apache-2.0 según npm metadata consultada), `@babylonjs/havok` 1.3.14 MIT y API Physics V2; el prototipo de MERIDIAN declaraba Babylon 8.30.0 y no dependía de Havok, sino solo de Babylon y Firebase. No mezclar varios motores en producción.
+- Antes de añadir más motores al bundle del producto, ampliar `frontend/tests/engine/` como banco **de desarrollo separado** con Babylon/Havok y medición comparable. Usar una sola escena de referencia, mismo canvas/resolución/DPR, mismos cuerpos/colisiones, iluminación razonablemente equivalente, pasos de física de 60 Hz y la misma secuencia determinista. Medir tres corridas ≥60 s con calentamiento, p50/p95/p99 frame time, FPS, tiempo de física, heap con limitaciones, bytes JS/WASM y gzip de build optimizado, draw calls/triángulos, fallas y liberación de recursos. SwiftShader solo es perfil comparativo de CPU software; añadir GPU local visible y móviles físicos cuando se pueda. Registrar versiones/licencias/CPU/GPU/OS/browser/calidad.
+- Actualiza `docs/ENGINE_DECISION.md` y `docs/ENGINE_EVALUATION.md` con protocolo y decisión basada en estos resultados. El renderer elegido no se cambia hasta completar contrato `RenderAdapter`, `PhysicsAdapter`, reglas/IA/inputs/audio/replay/ciclo de vida, pruebas de paridad, experiencia del jugador y resultados medidos. Mantén un solo par renderer/física en producción y la ruta anterior de referencia hasta que la migración pase.
+
+## MERIDIAN: investigación y límites de lo sabido
+
+- La página de GitHub de [MERIDIAN: AFTERFALL](https://github.com/stebanmg133/meridian-afterfall) describe un FPS web con campaña de encuentros, tres mapas procedurales, terreno/vegetación, ciclo de armas y salas de co-op/PvP apoyadas en Firebase Realtime Database. Su README dice que el anfitrión del navegador coordina la partida; el PvP no es autoritativo anti-trampas. Es referencia de escala narrativa, tipos de modos y presentación, no código de FORJA ni referencia de rendimiento objetivo.
+- Su `package.json` público ([fuente](https://raw.githubusercontent.com/stebanmg133/meridian-afterfall/main/package.json)) declara Babylon.js 8.30, Firebase 13.4, TypeScript 5.9 y Vite 7.2. Su `src/main.ts` ([fuente](https://raw.githubusercontent.com/stebanmg133/meridian-afterfall/main/src/main.ts)) inicializa sombras PCF 1024, pipeline FXAA/Bloom/Glow, SSAO 8/12 muestras, varios mapas y texturas procedurales de 512×512; las texturas tienen bucles de dibujo Canvas de miles de marcas y mapas de normales calculados por píxel.
+- La acumulación de mapas, sombras, SSAO/postprocesado y generación síncrona de texturas **son causas técnicas plausibles** de inicio lento y carga CPU/GPU; es inspección de código, no perfil ni causalidad confirmada. La URL publicada no pudo abrirse con el navegador web disponible y aquí no se reprodujo la prueba subjetiva del titular. Deja eso explícito; no atribuyas sus FPS ni declares la causa demostrada. Sus salas/selección de mapa y narrativa se pueden estudiar conceptualmente. No copies mapas, modelos, nombres, assets ni mecánicas expresivas.
+- Babylon.js documenta oficialmente la integración Havok WASM y lo declara MIT ([documentación](https://doc.babylonjs.com/features/featuresDeepDive/physics/havokPlugin/), [paquete](https://www.npmjs.com/package/@babylonjs/havok)). Esa condición legal no implica superioridad técnica; el benchmark y los términos deben verificarse en el momento de uso.
+
+## Prioridades siguientes: avanzar con rapidez y mantener integridad
+
+### P0 — cerrar 0.17 y mantener entorno verificable
+
+1. Revisa todo el diff 0.17, `git diff --check`, dependencia pública permitida y scripts de calidad; confirma que el paquete `dist` no incluye evidencia, `docs/DEVELOPER_CONTEXT.md`, secretos ni archivos del banco de motores.
+2. Captura los logs reales de la pasada final 102/102, build/public audit, `npm audit` y browser-check 6/6 en `docs/evidence/0.17/tests/`. No inventes logs retrospectivos: conserva los actuales o vuelve a ejecutar y guarda stdout completo.
+3. Resuelto en la continuación del 6-dic-2026: `mise exec -- python3 scripts/check_local.py --output /tmp/forja-check-local-current` terminó **16/16**: `java-sql-parity`, `frontend-unit`, `quality-gate-unit`, `arena-unit`, `legacy-regression`, `public-budget` y las diez suites HTTP, incluido el contrato contra el adaptador preview. El resumen está en `/tmp/forja-check-local-current/summary.json`; esta ruta temporal no es evidencia versionada y el alcance no sustituye Spring/PostgreSQL real. No se generaron capturas ni videos nuevos en esta continuación.
+4. **Aprobado el 6-dic-2026:** `mise exec -- mvn -B -f backend/pom.xml clean verify -DfailIfNoTests=true` pasó 30/30; `python3 scripts/check_junit_reports.py backend/target` pasó 30/30 informes frescos; contrato HTTP Spring/PostgreSQL pasó 35/35 con origen loopback y 35/35 con origen LAN privado usando el stack de revisión y cuentas únicas limpiadas. Logs en `docs/evidence/0.17/tests/`. No uses cuentas demo para pruebas/despliegue.
+5. Comprueba `curl /api/health`, Angular y conexiones de bind. Actualiza README/handoff con URL e IP actuales. Deja la app disponible si el entorno lo sostiene y explica cómo iniciar/parar.
+6. Commit del checkpoint 0.17 con evidencias de esta etapa y estado limpio. Conserva commits previos.
+
+### P1 — motor gráfico y física, migración efectiva
+
+1. Ejecuta benchmark comparable Babylon/Havok y documenta MERIDIAN con hechos/fuentes y limitaciones.
+2. Perfila la arena real en GPU local, no solo la escena vacía; identifica si Three pierde rendimiento por draw calls, DPR, materiales, sombras, estructura del escenario, copia canvas o coste de postprocesado. Haz `before/after` reproducible.
+3. Diseña `game-core` TS independiente de render, `RenderAdapter`, `PhysicsAdapter`, IA, inputs, audio, UI, networking, persistencia. No corras dos físicas a la vez. Añade fase temporal fija, interpolación, pausa/oculto, dispose y recuperación de contexto.
+4. Migra un vertical slice de arena con colisiones 3D estables, gravedad/fricción, movimiento y respuesta, vuelco/recuperación, cámaras, daño/partículas/audio y bots. Sigue el resultado de 0.15 y no quites el renderer anterior hasta aprobar paridad y rendimiento.
+5. Crea robots originales diferenciados; investiga Blender/glTF/GLB, LOD, instancing y compresión de geometría/textura. Solo assets licenciados, ligeros y originales.
+
+### P2 — UX de combate y móviles
+
+- El tacto 0.16 ahora es bastante más robusto y el HUD 0.17 se simplifica; faltan pruebas con jugadores y aparatos físicos (iPhone/Android/tableta), zonas seguras reales, latencia, calor físico del móvil, fatiga, mano zurda/diestra, orientación real y suspensión/resume del sistema operativo. La emulación Chromium no equivale a ellas.
+- Itera el rediseño industrial/minimalista de landing, login/registro, hub, Workshop, Academy, Career, Championship, inventario/perfil/ajustes/resultados/about; conserva intro y Scroll Motion. Usa capturas reales por sección y evita paneles tipo dashboard, exceso de etiquetas y neón.
+- Continúa el HUD por niveles: esenciales, alertas y telemetría. Implementa de forma genuina las mecánicas antes de representarlas: calor/carga/refrigeración, subsistemas con consecuencias legibles, habilidades/cooldowns, opciones accesibles (color, texto, captions), eventos de arena advertidos y balance justo. Añade tests del estado del juego y HUD.
+- Mide accesibilidad, teclado, gamepad, controles para tabletas y limpieza de pointer capture/orientación. No declare testeado físicamente hasta contar con dispositivo.
+
+### P3 — taller, balance, progreso y campaña
+
+- Workshop debe evolucionar de selección cosmética/lab de práctica a ensamblaje virtual: slots/conectores abstractos, presupuestos/compatibilidad/propiedad/desbloqueo, guardar/duplicar/probar, personalización. Validación crítica/autorizada por Spring/PostgreSQL; JS no decide ownership, piezas desbloqueadas ni ventaja/rankings. Tests de servidor y paridad.
+- Añade estilos virtuales ofensivos/defensivos/ágiles/control/soporte, energía, enfriamiento, daño gradual, mitigación temporal, power-ups de recuperación/escudo/movilidad, arena con eventos anticipados. Equilibra con simulaciones, telemetría de partida y playtest; no regalar dificultad con atributos arbitrarios.
+- Revisa IA por arquetipo y situación con máquina de estados/sistema de utilidad y frecuencia de decisión acotada, considerando distancia/energía/calor/daño/power-ups/arena. Añade campaña original industrial con rivales, eventos, jefes, diálogos cortos, humor y tutorial integrado; mantén Academy como aprendizaje de programación abstracta segura (sin código arbitrario ni hardware real).
+- Conserva campeón local y reglas de progreso verificadas; no otorgues XP/rango por cliente o partida sin verificación de servidor.
+
+### P4 — seguridad, persistencia y multijugador online
+
+- Spring Boot + PostgreSQL + Flyway se mantienen oficiales; completa login/registro/cierre de sesión, hashing, rotación/expiración, CSRF/cookies, exact-origin, validación, rate limiting viable detrás de proxy, errores, aislamiento, protección anti-inyección SQL; cuenta/password recovery y verificación de correo solo cuando proveedor/cuenta real esté configurado y probado. No finjas que un correo fue enviado.
+- Persistir de forma transaccional configuraciones/mods desbloqueados, inventario, progreso de campaña, clasificación opt-in/results; ownership siempre de la sesión. Optimiza SQL con índices/planes, consultas paginadas y sin escrituras por frame.
+- Después de autorizar el mismo stack estable, desarrolla duelos online de 2 mediante salas/códigos, Spring WebSocket, readiness, reconexión, sincronización, finalización protegida y resultado persistente. Separar presentación del cliente del servidor autoritativo; no confiar en FPS/score/pickups del cliente. No persistir cada fotograma. Validar latencia/predicción/reconciliación y cuotas; invitado/campaña/duelo local deben sobrevivir a backend inactivo.
+
+### P5 — release académico y hosting
+
+- Completar la matriz de Aulas de Ciudad con archivos/funcionalidad demostrable y confrontar con rúbrica oficial cuando el titular la suministre; ya hay Java/POO/interfaces/JDBC/SQL/Flyway/Spring REST/Angular/TypeScript/Git/JUnit. No inventar autoría ni datos del desarrollador.
+- Verificar condiciones vigentes de Netlify/Vercel/GitHub Pages/Render/Neon/Railway con fuentes primarias y presupuesto $0. No crear cuentas, publicar, subir repo ni activar costos sin autorización. Nunca usar keepalive para evadir el sleep de un plan gratis. Preparar despliegue repetible, backups/rollback/quotas y HTTPS.
+- Gates antes de producción: CI verde, JUnit/Spring/PostgreSQL real, seguridad, contrato, dist audit, regresiones completas, browsers, físico móvil si se afirma móvil probado, licencias, privacy/terms, recovery/email real, monitoring/cupo. Este checkout continúa siendo revisión local no publicada.
+
+## Comandos de referencia actuales
+
+Desde `frontend/`:
+
+```sh
+mise exec -- npm ci
+mise exec -- npm run test:unit
+mise exec -- npm run build
+mise exec -- npm audit
+FORJA_BROWSER_URL=http://127.0.0.1:4200 FORJA_BROWSER_EVIDENCE_DIR=../docs/evidence/<milestone>/browser FORJA_BROWSER_REPORT=../docs/evidence/<milestone>/browser/browser-check.json mise exec -- node tests/engine/browser-check.mjs
+```
+
+Desde raíz:
+
+```sh
+mise exec -- mvn -f backend/pom.xml clean verify -DfailIfNoTests=true
+python3 scripts/check_junit_reports.py backend/target
+mise exec -- python3 scripts/check_local.py
+scripts/run_lan_review.sh
+scripts/stop_local.sh
+```
+
+Para ejecutar los 35 checks contra Spring/PostgreSQL real usa la orden documentada en `docs/TRANSFER_AUDIT.md` y `docs/MILESTONE_0.16.md`, con origen explícito exacto, `FORJA_COOKIE_SECURE=false` solo local y base desechable (`--disposable`). No ejecutar el contrato contra producción o datos del titular.
+
+## Entrega obligatoria por hito
+
+En el próximo trabajo dejar: commit; descripción de funcionalidades realmente jugables; pruebas completas con contadores y log; capturas del build actual; comparaciones medibles y metodología; licencias; estado implementado/verificado/experimental/pendiente; problemas y correcciones; limitaciones concretas (SwiftShader vs GPU/teléfono); URL local si está activo; siguientes prioridades. No presentes un benchmark de escena vacía como FPS de la arena ni emulación como prueba física.
+
+## Mensaje listo para enviar a la siguiente IA
+
+> Continúa FORJA sobre este repositorio acumulativo y conserva todo lo implementado y aprobado durante las trece etapas y los milestones 0.14–0.17. Lee `docs/CODEX_HANDOFF_0.17.md`, `docs/MILESTONE_0.17.md`, `AGENTS.md`, `PROMPT_CODEX.md`, `CODEX_START_HERE.md` y el Prompt Maestro V3 completo de la conversación. No reconstruyas el proyecto, no repitas la auditoría como sustituto del desarrollo y no entregues solo un plan: avanza de forma sustancial y sostenida. Primero verifica Git/servidores; termina el checkpoint 0.17 y resuelve la ejecución incompleta de `scripts/check_local.py`; todas las suites unitarias deben ejecutarse y pasar sin skips/TODO/cancelaciones. Mantén Angular/TypeScript/Tailwind, Java 21/Spring Boot, PostgreSQL/Flyway, seguridad de sesión/CSRF/ownership, modo invitado, Workshop/Academy/Career/Championship, robots, arena, IA, juego local, controles táctiles/mandos, intro/Scroll Motion/audio, y privacidad. Después compara de forma equivalente Babylon+Havok, PlayCanvas+Rapier/Ammo y Three+Rapier y selecciona con métricas; migra un vertical slice de combate con física desacoplada, sin duplicar motores en producción ni retirar el fallback antes de paridad y rendimiento. Continúa el HUD jerárquico, el rediseño industrial, controles y pruebas físicas, taller modular con validación de servidor, calor/energía/daño/power-ups/eventos de arena, balance/IA/campaña y luego multijugador autoritativo con Spring WebSockets. Mide FPS/frame times/memoria/peso/carga en el mismo equipo y deja claro qué es SwiftShader, emulación o hardware físico. Avanza también la matriz de Aulas de Ciudad y despliegue gratuito sin contratar ni publicar servicios. Por hito entrega código real, tests, capturas, métricas, limitaciones, commit y la app local ejecutándose. No debilites pruebas, no expongas secretos y no declares funciones o pruebas que no se hayan comprobado.
