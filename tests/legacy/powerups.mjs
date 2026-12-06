@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {Game} from '../../frontend/public/legacy/engine.js';
+import {ArenaAIPolicy} from '../../frontend/public/legacy/ai-policy.js';
 import {ARENAS,POWERUPS,AI_LEVELS,CONTROL_GUIDE} from '../../frontend/public/legacy/data.js';
 const step=1/60;
 function newGame(mode='local',difficulty='normal'){
  const g=Object.create(Game.prototype);let events=[],skills=[];
- Object.assign(g,{config:{mode,mechs:[0,0],arena:0,difficulty,effects:true,motion:false},arena:ARENAS[0],score:[0,0],stats:[0,1].map(()=>({actions:0,hits:0,damage:0,control:0,pickups:0,bestCombo:0})),round:1,t:0,shared:true,keys:new Set(),pressed:new Set(),gamepads:[],audio:{play(){}},callbacks:{announce(){},feed(){},hud(){},powerEvent:e=>e&&events.push(e),skill:e=>e&&skills.push(e),finish(){}},particles:[],end:false,shake:0});
+ Object.assign(g,{config:{mode,mechs:[0,0],arena:0,difficulty,effects:true,motion:false},aiPolicy:new ArenaAIPolicy(difficulty),arena:ARENAS[0],score:[0,0],stats:[0,1].map(()=>({actions:0,hits:0,damage:0,control:0,pickups:0,bestCombo:0})),round:1,t:0,shared:true,keys:new Set(),pressed:new Set(),gamepads:[],audio:{play(){}},callbacks:{announce(){},feed(){},hud(){},powerEvent:e=>e&&events.push(e),skill:e=>e&&skills.push(e),finish(){}},particles:[],end:false,shake:0});
  g.resetRound();g.phase='active';return {g,events,skills};
 }
 const {g,events,skills}=newGame();let [a,b]=g.bots;
@@ -18,7 +19,7 @@ let hp=a.hp;contact(b,a);assert.equal(hp-a.hp,Math.round(b.m.damage*.6));a.flipT
 move(a,pad('nitro'));a.energy=40;g.updatePowerups(step);assert.equal(a.energy,75);assert.equal(a.buffs.nitro,6);move(a,pad('charge'));g.updatePowerups(step);assert.equal(a.buffs.charge,7);a.charge=b.charge=0;a.flipTimer=b.flipTimer=0;g.keys.add('KeyF');g.keys.add('KeyJ');g.stepBot(a,b,step);g.stepBot(b,a,step);assert(a.charge>b.charge*1.4);g.keys.clear();for(let i=0;i<430;i++)g.stepBot(a,b,step);assert.equal(a.buffs.charge,0);assert.equal(a.buffs.nitro,0);console.log('PASS: energy cap, charge-rate boost and timed expiration');
 g.resetRound();[a,b]=g.bots;let p=pad('shield');a.x=b.x=p.x;a.z=b.z=p.z;g.updatePowerups(step);assert.equal(p.cooldown,0);b.x+=.2;g.updatePowerups(step);assert.equal(a.buffs.shield,6);assert.equal(b.buffs.shield,0);g.round++;g.resetRound();assert.equal(g.bots[0].buffs.shield,0);assert(g.pickups.every(p=>p.cooldown===0));assert.notEqual(g.pickups[0].type.id,POWERUPS[0].id);console.log('PASS: simultaneous pickup tie, fair nearest collector, reset and pad rotation');
 for(const level of Object.keys(AI_LEVELS)){
- const {g}=newGame('solo',level);let [a,b]=g.bots;a.x=-5;a.z=0;b.x=5;b.z=0;b.face=-Math.PI/2;const c=g.controls(b,a);assert(Object.values(c).every(v=>typeof v==='boolean'||Number.isFinite(v)));assert.equal(g.aiNext,AI_LEVELS[level].interval);for(let i=0;i<60*25;i++){g.t+=step;g.update(step);assert(g.bots.every(b=>[b.x,b.z,b.hp,b.charge,b.energy].every(Number.isFinite)));}assert(g.stats[1].actions>0);console.log('PASS: '+level+' AI active simulation, hits='+g.stats[1].hits+', modules='+g.stats[1].pickups);
+ const {g}=newGame('solo',level);let [a,b]=g.bots;a.x=-5;a.z=0;b.x=5;b.z=0;b.face=-Math.PI/2;const c=g.controls(b,a);assert(Object.values(c).every(v=>typeof v==='boolean'||Number.isFinite(v)));assert.equal(g.aiPolicy.nextDecisionAt,AI_LEVELS[level].interval);for(let i=0;i<60*25;i++){g.t+=step;g.update(step);assert(g.bots.every(b=>[b.x,b.z,b.hp,b.charge,b.energy].every(Number.isFinite)));}assert(g.stats[1].actions>0);console.log('PASS: '+level+' AI active simulation, hits='+g.stats[1].hits+', modules='+g.stats[1].pickups);
 }
 assert(AI_LEVELS.easy.interval>AI_LEVELS.normal.interval&&AI_LEVELS.normal.interval>AI_LEVELS.hard.interval);assert.equal(CONTROL_GUIDE.length,7);console.log('PASS: difficulty cadence and complete control mapping');
 // Cosmetic handoff is visual only: it must not mutate the base chassis or P2.

@@ -34,6 +34,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "ai-policy.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "data.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

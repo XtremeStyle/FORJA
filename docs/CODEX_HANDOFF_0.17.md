@@ -89,6 +89,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Pase final: unitarias **110/110**; `test:physics` **1/1** incluyendo replay y ciclos de vida; build Angular/auditor `dist` pasó con 60 archivos y 4.623.027 bytes raw/1.607.086 gzip estimados; auditoría pública 69 archivos sin fallos. Ver [`MILESTONE_0.19.md`](MILESTONE_0.19.md).
 - Esto prepara la extracción progresiva de `game-core`, pero `engine.js` todavía combina reglas, IA y presentación. No hay afirmación de prueba física móvil; la emulación fue Chromium/SwiftShader. Revisión activa: `http://192.168.1.16:4200/`.
 
+### Continuidad de IA — milestone 0.20
+
+- Se extrajo `ArenaAIPolicy` a `frontend/public/legacy/ai-policy.js`. `Game` entrega estado de juego y autoridad de elegibilidad de pickup; la política conserva prioridades, intervalos y acciones de Recluta/Veterano/Élite sin importar render, DOM ni audio. Nuevo contrato TypeScript y allowlist de producción incluidos.
+- `mise exec -- npm run test:unit`: **115/115**. `node tests/arena/units.mjs`: **11/11**. `node tests/legacy/powerups.mjs`: nueve comprobaciones de reglas/combate/IA pasaron. Build Angular/Vite, contrato de assets permitidos y auditor `dist` aprobaron (61 archivos, 4.625.064 raw/1.607.907 gzip estimados). `FORJA_BROWSER_URL=http://192.168.1.16:4200 mise exec -- npm run test:physics`: **1/1**, incluidos diez ciclos de replay y arena. Sin material visual guardado.
+- Ver [`MILESTONE_0.20.md`](MILESTONE_0.20.md). Aún falta extraer movimiento, combate, pickups y estado de partida a un game-core independiente; la IA sigue siendo solo una política local, no autoritativa online. El frontend/API local continúan disponibles en la IP indicada mientras el servidor esté activo.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
