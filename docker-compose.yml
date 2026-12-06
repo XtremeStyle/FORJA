@@ -1,0 +1,28 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: forja
+      POSTGRES_USER: forja
+      POSTGRES_PASSWORD: ${FORJA_LOCAL_DB_PASSWORD:?Define FORJA_LOCAL_DB_PASSWORD in .env}
+    volumes: [forja_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U forja -d forja']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      FORJA_JDBC_URL: jdbc:postgresql://database:5432/forja
+      FORJA_DB_USER: forja
+      FORJA_DB_PASSWORD: ${FORJA_LOCAL_DB_PASSWORD:?Define FORJA_LOCAL_DB_PASSWORD in .env}
+      FORJA_PUBLIC_ORIGIN: http://localhost:4200
+      FORJA_COOKIE_SECURE: 'false'
+      FORJA_SWAGGER: 'true'
+volumes:
+  forja_pg:

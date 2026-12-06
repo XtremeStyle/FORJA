@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {modulePair,moduleTotals,tunedMech,readTrainingModules,moduleTrainingLink,VIRTUAL_MODULES} from '../public/workshop/catalog.js';
+import {MECHS} from '../public/legacy/data.js';
+const original=MECHS[0];
+test('catalog has six options across two categories',()=>assert.equal(VIRTUAL_MODULES.length,6));
+test('standard is unchanged',()=>assert.deepEqual(tunedMech(original,{mobility:'standard',endurance:'standard'}),original));
+test('agility trades HP for speed without mutating the base',()=>{const m=tunedMech(original,{mobility:'agile',endurance:'standard'});assert.equal(m.hp,138);assert.equal(m.speed,5.08);assert.equal(m.damage,original.damage);assert.equal(original.hp,150);});
+test('reserve tradeoff offsets agility',()=>assert.deepEqual(moduleTotals({mobility:'agile',endurance:'reserve'}),{cost:2,speedDelta:0,hpDelta:0}));
+test('point cap cannot be bypassed',()=>assert.equal(modulePair({mobility:'sprint',endurance:'fortress'}),null));
+test('invalid category falls back to base',()=>assert.equal(tunedMech(original,{mobility:'fortress',endurance:'reserve'}),original));
+test('query requires explicit lab mode',()=>{assert.equal(readTrainingModules('?mobility=agile&endurance=standard'),null);assert.deepEqual(readTrainingModules('?lab=1&mobility=agile&endurance=standard'),{mobility:'agile',endurance:'standard'});});
+test('link contains ids only, no numerical stats',()=>{const link=moduleTrainingLink({slot:'1',name:'Atlas One',chassis:'atlas',paint:'aurora'},{mobility:'agile',endurance:'standard'});assert.equal(link,'/arena/index.html?chassis=atlas&paint=aurora&lab=1&mobility=agile&endurance=standard');});
+test('every valid combination has a bounded tradeoff and unchanged impact',()=>{for(const a of VIRTUAL_MODULES.filter(m=>m.category==='mobility'))for(const b of VIRTUAL_MODULES.filter(m=>m.category==='endurance')){const v={mobility:a.id,endurance:b.id},t=moduleTotals(v);if(!t)continue;assert.equal(t.speedDelta+t.hpDelta,0);assert.ok(Math.abs(t.speedDelta)<=14);for(const mech of MECHS){const m=tunedMech(mech,v);assert.equal(m.damage,mech.damage);assert.equal(m.charge,mech.charge);}}});

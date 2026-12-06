@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateRegistration,validateLogin} from '../src/app/core/validation.js';
+const valid={handle:'Pilot_01',email:'pilot@example.com',password:'correct horse battery',confirm:'correct horse battery'};
+test('valid registration',()=>assert.equal(validateRegistration(valid),''));
+test('invalid handle',()=>assert.ok(validateRegistration({...valid,handle:'<script>'})));
+test('invalid email',()=>assert.ok(validateRegistration({...valid,email:'not-email'})));
+test('short password',()=>assert.ok(validateRegistration({...valid,password:'short',confirm:'short'})));
+test('password confirmation',()=>assert.ok(validateRegistration({...valid,confirm:'mismatch'})));
+test('control characters',()=>assert.ok(validateRegistration({...valid,password:'correct\npassword',confirm:'correct\npassword'})));
+test('valid login',()=>assert.equal(validateLogin({identifier:'Pilot_01',password:'correct horse battery'}),''));
+test('empty identifier',()=>assert.ok(validateLogin({identifier:' ',password:'some pass'})));

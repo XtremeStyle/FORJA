@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validLeaderboard} from '../public/championship/model.js';
+import {validLeagueProfile} from '../public/academy/challenges.js';
+import {LocalCup,CUP_STAGES} from '../public/arena/experience.js';
+const row=(rank,handle,solved,totalSteps)=>({rank,handle,solved,totalSteps});
+test('rankings allow correct ties and count before efficiency',()=>{assert(validLeaderboard({limit:20,rows:[row(1,'A',3,21),row(2,'B',2,15),row(2,'C',2,15),row(4,'D',1,4)]}));assert(!validLeaderboard({limit:20,rows:[row(1,'A',1,4),row(2,'B',2,15)]}));});
+test('invalid ranks, duplicate aliases, impossible scores rejected',()=>{assert(!validLeaderboard({limit:20,rows:[row(1,'A',1,7),row(2,'B',1,7)]}));assert(!validLeaderboard({limit:20,rows:[row(1,'A',1,7),row(1,'a',1,7)]}));assert(!validLeaderboard({limit:20,rows:[row(1,'A',6,8)]}));assert(!validLeaderboard({limit:20,rows:[row(1,'A',1,65)]}));});
+test('empty public board is valid and row cap enforced',()=>{assert(validLeaderboard({limit:20,rows:[]}));assert(!validLeaderboard({limit:20,rows:Array.from({length:21},(_,i)=>row(1,'P'+i,1,7))}));});
+test('private profile totals match stored bests',()=>{assert(validLeagueProfile({visible:false,bests:[{challenge:'first',steps:7}],solved:1,totalSteps:7}));assert(!validLeagueProfile({visible:false,bests:[{challenge:'first',steps:7}],solved:1,totalSteps:8}));assert(!validLeagueProfile({visible:false,bests:[{challenge:'first',steps:7},{challenge:'first',steps:7}],solved:2,totalSteps:14}));assert(!validLeagueProfile({visible:true,bests:[null],solved:1,totalSteps:7}));});
+test('three different local stages, progressive difficulty',()=>{assert.deepEqual(CUP_STAGES.map(s=>s.difficulty),['easy','normal','hard']);assert.equal(new Set(CUP_STAGES.map(s=>s.arena)).size,3);});
+test('cannot advance without completed win; duplicate finish ignored',()=>{const cup=new LocalCup();assert(!cup.next());assert(!cup.record(0));assert(cup.begin());assert(!cup.begin());assert(cup.record(0));assert(!cup.record(0));assert.equal(cup.wins,1);assert(cup.next());assert.equal(cup.stage.difficulty,'normal');});
+test('draw retries same stage, loss resets all wins',()=>{const cup=new LocalCup();cup.begin();cup.record(0);cup.next();cup.begin();cup.record(-1);cup.next();assert.equal(cup.index,1);assert.equal(cup.wins,1);cup.begin();cup.record(1);assert.equal(cup.status,'lost');cup.next();assert.equal(cup.index,0);assert.equal(cup.wins,0);});
+test('only three wins produce championship, then restart',()=>{const cup=new LocalCup();for(let i=0;i<3;i++){assert(cup.begin());assert(cup.record(0));if(i<2)assert(cup.next());}assert.equal(cup.status,'champion');assert.equal(cup.wins,3);assert(cup.next());assert.equal(cup.status,'ready');assert.equal(cup.wins,0);});

@@ -1,0 +1,32 @@
+"""Actual Academy source rendered in Chromium; isolated bridge to real Java API."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import base64,re,json,sys,urllib.request,urllib.error,http.cookiejar
+ROOT=Path(__file__).resolve().parents[2];WEB=ROOT/'frontend/public';OUT=ROOT/'evidence/etapa10';BASE=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8787'
+assert BASE.startswith('http://127.0.0.1:')
+def client():return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def api(c,path,options):
+ h=dict(options.get('headers',{}));h['Origin']=BASE;m=options.get('method','GET')
+ try:r=c.open(urllib.request.Request(BASE+path,method=m,headers=h,data=options.get('body','').encode() if m=='POST' else None),timeout=15)
+ except urllib.error.HTTPError as e:r=e
+ with r:return {'status':r.status,'body':r.read().decode(),'ok':200<=r.status<300}
+markup=(WEB/'academy/index.html').read_text();markup=markup.replace('<link rel="stylesheet" href="/assets/scenes.css">','<style>'+(WEB/'assets/scenes.css').read_text()+'</style>');markup=re.sub(r'<link rel="stylesheet"[^>]*>','',markup);markup=re.sub(r'<script type="module"[^>]*></script>','',markup);markup=markup.replace('/assets/logo.svg','data:image/svg+xml;base64,'+base64.b64encode((WEB/'assets/logo.svg').read_bytes()).decode());markup=markup.replace('</head>','<style>'+(WEB/'workshop/workshop.css').read_text()+(WEB/'academy/academy.css').read_text()+'</style></head>')
+js='\n'.join(re.sub(r'\bexport\s+','',re.sub(r'import\s+\{[^}]+\}\s+from\s+[\'\"][^\'\"]+[\'\"];?','',(WEB/f'academy/{name}').read_text())) for name in ['challenges.js','app.js'])
+def mount(page,c):
+ page.expose_binding('__academy_api',lambda source,path,options:api(c,path,options));page.set_content(markup);page.evaluate("() => {window.fetch=async(path,options={})=>{const r=await window.__academy_api(path,{method:options.method,headers:options.headers,body:options.body});return {ok:r.ok,status:r.status,json:async()=>JSON.parse(r.body)}}}");page.add_script_tag(content='(()=>{'+js+'})();');page.wait_for_function("document.querySelector('#account').textContent!=='Comprobando sesión…'");
+count=0
+def check(q,label):
+ global count
+ assert q,label;count+=1;print(f'PASS {count} | '+label,flush=True)
+def shot(page,name):page.screenshot(path=str(OUT/name),full_page=False,timeout=25000);print('CAPTURE | '+name,flush=True)
+def add(page,commands):
+ for cmd in commands.split(','):page.locator(f'[data-command="{cmd}"]').click()
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);errors=[]
+ c=client();assert api(c,'/api/auth/login',{'method':'POST','headers':{'Content-Type':'application/json','X-Forja-Client':'1'},'body':json.dumps({'identifier':'specter_demo','password':'Forja-Specter-26!'})})['status']==200
+ page=b.new_page(viewport={'width':1440,'height':1080});page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept());mount(page,c)
+ check(page.locator('#done').inner_text()=='0 / 5' and page.locator('.challenge').count()==5,'five independent lessons');check(page.locator('[data-command=B3]').is_hidden(),'advanced commands hidden on introductory lesson')
+ page.locator('[data-challenge=cycles]').click();check(page.locator('[data-command=B3]').is_visible() and page.locator('.cell').count()==49,'orbital challenge unlocks loop palette');add(page,'B3,F');page.locator('#run').click();page.wait_for_function("document.querySelector('#message').dataset.kind==='error'");check(page.locator('#message').inner_text().startswith('Programa inválido'),'unclosed loop feedback');check(page.locator('#xp').inner_text()=='0','invalid program never earns XP');page.locator('#clear').click()
+ add(page,'B3,F,E,B3,F,E,R,B3,F,E');check(page.locator('#expanded').inner_text()=='10 pasos simulados','compiled step count shown');page.evaluate('window.scrollTo(0,0)');shot(page,'academy-orbital.png');page.locator('#run').click();page.wait_for_function("document.querySelector('#message').textContent.includes('Circuito verificado')");check(page.locator('.cell.goal .robot-marker').count()==1 and page.locator('#xp').inner_text()=='200','loop reaches goal and server verifies XP');page.locator('#run').click();page.wait_for_function("document.querySelector('#message').textContent.includes('ya verificado')");check(page.locator('#xp').inner_text()=='200','repeat idempotent');page.locator('[data-challenge=sensor]').click();add(page,'B3,C,E,B3,C,E');check(page.locator('#expanded').inner_text()=='6 pasos simulados','sensor program compiles to six executed steps');page.locator('#run').click();page.wait_for_function("document.querySelector('#message').textContent.includes('bloqueado')");check(page.locator('.block.active[data-kind=sensor]').count()==1,'runtime highlights sensor block');shot(page,'academy-sensor-decision.png');page.wait_for_function("document.querySelector('#message').textContent.includes('Circuito verificado')");check(page.locator('#xp').inner_text()=='450' and page.locator('#level').inner_text()=='4','sensor XP persists');check(json.loads(api(c,'/api/academy',{})['body'])['completed']==['cycles','sensor'],'actual SQL completions');page.evaluate('window.scrollTo(0,0)');shot(page,'academy-verified.png');page.close()
+ page=b.new_page(viewport={'width':1440,'height':1020});page.on('pageerror',lambda e:errors.append(str(e)));mount(page,c);check(page.locator('#done').inner_text()=='2 / 5','progress restored after reopening');page.close()
+ mobile=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1);mobile.on('pageerror',lambda e:errors.append(str(e)));mobile.emulate_media(reduced_motion='reduce');mount(mobile,client());mobile.locator('[data-challenge=sensor]').click();check(mobile.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'mobile no horizontal overflow');mobile.locator('.simulator').scroll_into_view_if_needed();shot(mobile,'academy-mobile.png');add(mobile,'B3,C,E,B3,C,E');mobile.locator('#run').click();mobile.wait_for_function("document.querySelector('#message').dataset.kind==='ok'");check(mobile.locator('#xp').inner_text()=='—' and 'Práctica' in mobile.locator('#message').inner_text(),'guest runs sensor locally without XP');mobile.locator('.program-editor').scroll_into_view_if_needed();shot(mobile,'academy-mobile-program.png');check(not errors,'no browser errors '+str(errors));print('TOTAL:',count,'checks passed');b.close()

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 680" role="img" aria-labelledby="title">
+<title id="title">ATLAS, ilustración original de un robot virtual en un hangar industrial</title>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18232b"/><stop offset="1" stop-color="#090f15"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ad947b" stop-opacity=".23"/><stop offset="1" stop-color="#ad947b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#222d36"/><stop offset="1" stop-color="#0a1015"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#8d9aa2"/><stop offset=".16" stop-color="#606f7b"/><stop offset=".62" stop-color="#303d47"/><stop offset="1" stop-color="#17232b"/></linearGradient>
+ <linearGradient id="dark" x2=".65" y2="1"><stop stop-color="#43515c"/><stop offset=".38" stop-color="#26313a"/><stop offset="1" stop-color="#11191f"/></linearGradient>
+ <linearGradient id="orange" x2=".4" y2="1"><stop stop-color="#f6b77b"/><stop offset=".35" stop-color="#d28b4b"/><stop offset="1" stop-color="#8e4929"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c0c6ca"/><stop offset=".4" stop-color="#57656e"/><stop offset="1" stop-color="#1d252d"/></linearGradient>
+ <radialGradient id="rubber"><stop stop-color="#35414a"/><stop offset=".6" stop-color="#161c22"/><stop offset="1" stop-color="#070b0e"/></radialGradient>
+ <pattern id="brushed" width="11" height="7" patternUnits="userSpaceOnUse"><path d="M0 1H11M0 4H11" stroke="#f4f8fa" stroke-opacity=".035"/></pattern>
+ <pattern id="vent" width="13" height="9" patternUnits="userSpaceOnUse"><path d="M2 4h8" stroke="#8095a0" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></pattern>
+ <radialGradient id="shadow"><stop stop-color="#030609" stop-opacity=".95"/><stop offset="1" stop-color="#030609" stop-opacity="0"/></radialGradient>
+ <g id="bolt"><circle r="4" fill="#151e24" stroke="#92a1a9" stroke-width=".8"/><path d="M-2.1 0h4.2" stroke="#c4ced2" stroke-width=".7"/></g>
+ <g id="wheel"><ellipse rx="47" ry="69" fill="url(#rubber)" stroke="#3c4950" stroke-width="2"/><ellipse rx="31" ry="49" fill="#0c1216" stroke="#78868e" stroke-width="2"/><ellipse rx="23" ry="37" fill="url(#rim)" stroke="#202b33" stroke-width="3"/><ellipse rx="12" ry="21" fill="#19242c" stroke="#a0a7a9"/><g stroke="#5b676d" stroke-width="4" opacity=".7"><path d="M-34-45l10 7m-17 5 11 5m-14 8 11 3m-13 9 11 1m-12 11 11-1m-9 13 10-4m-5 15 9-5m0 15 7-7M32-43l-9 6m17 7-10 4m13 10-11 3m12 10-11 0m10 14-11-3m6 16-10-6m0 16-7-7"/></g><ellipse rx="8" ry="15" fill="#76838b"/><ellipse rx="4" ry="8" fill="#1b252d"/></g>
+</defs>
+<rect width="880" height="680" fill="url(#bg)"/><ellipse cx="465" cy="245" rx="410" ry="280" fill="url(#halo)"/>
+<!-- quiet architecture, not a photo or a model export -->
+<g fill="#0d151c" stroke="#53616b" stroke-opacity=".4"><path d="M0 32 98 64V348L0 430Z"/><path d="M880 32 782 64V348l98 82Z"/><path d="M106 68h668v13H106Z"/><path d="M110 94h660v160H110Z" fill="#19232b"/><path d="M131 107h618v128H131Z" fill="#111b22"/></g>
+<g stroke="#5d707c" opacity=".2"><path d="M132 121H748M132 148H748M132 175H748M132 202H748M240 94v160M340 94v160M440 94v160M540 94v160M640 94v160"/></g>
+<g fill="#e5d9c2" opacity=".85"><path d="M118 88h126l-7 5H119Z"/><path d="M636 88h126l-1 5H643Z"/></g>
+<path d="M0 332 440 258 880 332V680H0Z" fill="url(#floor)"/>
+<g fill="none" stroke="#70828c" opacity=".17"><path d="M440 258 0 480M440 258 0 670M440 258 230 680M440 258 440 680M440 258 650 680M440 258 880 670M440 258 880 480"/><path d="M0 371H880M0 414H880M0 475H880M0 553H880M0 653H880"/></g>
+<ellipse cx="455" cy="535" rx="340" ry="82" fill="#111a21" stroke="#4b5760" stroke-width="2"/><ellipse cx="455" cy="535" rx="320" ry="70" fill="none" stroke="#c98f58" stroke-width="2" stroke-opacity=".55" stroke-dasharray="120 22 30 22"/>
+<ellipse cx="460" cy="523" rx="345" ry="80" fill="url(#shadow)"/>
+<!-- stylized wheels and dark base, behind the shell -->
+<g transform="translate(660 376) rotate(12) scale(.83)"><use href="#wheel"/></g>
+<g transform="translate(210 404) rotate(-13) scale(.85)"><use href="#wheel"/></g>
+<path d="M190 356 421 260 686 329 752 408 728 465 502 552 190 452Z" fill="#10191f" stroke="#46545e" stroke-width="2"/>
+<!-- upper shell: curved visual silhouette built from faceted planes -->
+<path d="M182 344 388 234 545 237 687 303 741 374 510 471 286 421Z" fill="url(#steel)" stroke="#91a0a8" stroke-width="1.8"/>
+<path d="M182 344 286 421 510 471 510 526 272 481 166 405Z" fill="url(#dark)" stroke="#566570" stroke-width="2"/>
+<path d="M510 471 741 374 730 434 510 526Z" fill="url(#dark)" stroke="#64737e" stroke-width="2"/>
+<path d="M182 344 388 234 545 237 687 303 741 374 510 471 286 421Z" fill="url(#brushed)"/>
+<!-- distinctive orange side shells and beveled fenders -->
+<path d="M190 340 389 243 418 256 270 349 233 399 169 385Z" fill="url(#orange)" stroke="#efb27d" stroke-width="1.5"/>
+<path d="M600 261 681 305 741 374 650 411 618 378 652 340 569 292Z" fill="url(#orange)" stroke="#efb27d" stroke-width="1.5"/>
+<path d="M270 348 419 255 547 257 646 330 511 396 374 385Z" fill="#1c292f" stroke="#83919a" stroke-width="2"/>
+<path d="M292 347 425 268 544 270 623 330 508 382 376 372Z" fill="url(#steel)"/>
+<path d="M383 294 466 263 551 283 495 312 414 326Z" fill="#131d25" stroke="#778a94"/><path d="M392 295 466 272 535 285 491 304 414 316Z" fill="url(#vent)"/>
+<path d="M326 339 380 306 422 332 367 364Z" fill="url(#orange)" stroke="#e8b580"/>
+<path d="M344 338 378 318 396 329 363 348Z" fill="#172027"/>
+<!-- abstract front fairing / game art only -->
+<path d="M199 388 283 383 399 420 496 428 620 381 667 410 592 471 510 496 249 447Z" fill="url(#steel)" stroke="#8e9aa2" stroke-width="2"/>
+<path d="M249 447 510 496 592 471 667 410 660 437 602 503 511 535 241 483Z" fill="url(#dark)" stroke="#6b7981" stroke-width="2"/>
+<path d="M256 432 325 417 404 438 496 454 578 433 612 423 581 449 510 478 258 440Z" fill="url(#orange)" stroke="#ffc080" stroke-width="1.1"/>
+<path d="M276 452 368 473 365 480 274 460Z" fill="#f0a366" opacity=".85"/>
+<path d="M521 507 590 480 606 468" fill="none" stroke="#cf8d56" stroke-width="3"/>
+<!-- visible near wheels and armored side skirts -->
+<g transform="translate(245 461) rotate(-12)"><use href="#wheel"/></g>
+<g transform="translate(676 448) rotate(12) scale(.94)"><use href="#wheel"/></g>
+<path d="M180 406 226 385 294 416 305 439 281 448 250 414 214 420 200 446 176 437Z" fill="url(#dark)" stroke="#78868d" stroke-width="2"/>
+<path d="M617 422 666 390 715 398 735 424 729 452 706 439 691 417 656 421 642 447Z" fill="url(#dark)" stroke="#78868d" stroke-width="2"/>
+<!-- small readable identity details -->
+<g fill="none" stroke-linecap="round"><path d="M305 398 348 412" stroke="#13191e" stroke-width="8"/><path d="M305 398 348 412" stroke="#82d7c3" stroke-width="2.8"/><path d="M601 394 634 381" stroke="#13191e" stroke-width="8"/><path d="M601 394 634 381" stroke="#82d7c3" stroke-width="2.8"/></g>
+<g><use href="#bolt" x="196" y="346"/><use href="#bolt" x="387" y="249"/><use href="#bolt" x="552" y="250"/><use href="#bolt" x="674" y="315"/><use href="#bolt" x="727" y="373"/><use href="#bolt" x="306" y="426"/><use href="#bolt" x="487" y="443"/><use href="#bolt" x="611" y="420"/><use href="#bolt" x="529" y="510"/></g>
+<g transform="translate(407 352) skewY(13)"><text fill="#d9e0e2" font-family="system-ui,sans-serif" font-size="19" font-weight="800" letter-spacing="3">ATLAS</text><path d="M0 7h70" stroke="#b98859" stroke-width="2"/></g>
+<g font-family="system-ui,sans-serif"><text x="37" y="52" fill="#c4cdd1" font-size="12" letter-spacing="4">FORJA / A-04</text><text x="37" y="73" fill="#a19a8c" font-size="10" letter-spacing="2">HANGAR 01</text><text x="40" y="610" fill="#82929a" font-size="10" letter-spacing="2">CONCEPT ART · VIRTUAL LEAGUE</text></g>
+</svg>

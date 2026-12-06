@@ -1,0 +1,7 @@
+/* Same-origin page transitions. Unsupported browsers navigate normally. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:forja-scene-out 150ms ease-in both}
+::view-transition-new(root){animation:forja-scene-in 180ms ease-out both}
+@keyframes forja-scene-out{to{opacity:0}}
+@keyframes forja-scene-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-old(root),::view-transition-new(root){animation:none!important}}

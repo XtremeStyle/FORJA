@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 8KB
+    max-swallow-size: 64KB
+spring:
+  datasource:
+    url: ${FORJA_JDBC_URL}
+    username: ${FORJA_DB_USER}
+    password: ${FORJA_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+      connection-timeout: 10000
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  jmx:
+    enabled: false
+forja:
+  public-origin: ${FORJA_PUBLIC_ORIGIN:http://localhost:4200}
+  cookie-secure: ${FORJA_COOKIE_SECURE:true}
+springdoc:
+  api-docs:
+    enabled: ${FORJA_SWAGGER:false}
+  swagger-ui:
+    enabled: ${FORJA_SWAGGER:false}

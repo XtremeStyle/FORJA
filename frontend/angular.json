@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "forja": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/",
+                "ignore": [
+                  "legacy/**",
+                  "**/package.json"
+                ]
+              },
+              {
+                "glob": "audio.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
+                "glob": "data.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
+                "glob": "engine.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
+                "glob": "render3d.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
+                "glob": "replay.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              }
+            ],
+            "styles": [
+              "src/tailwind.css",
+              "src/styles.css"
+            ],
+            "outputPath": "dist/forja"
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "450kb",
+                  "maximumError": "800kb"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "forja:build:development"
+            },
+            "production": {
+              "buildTarget": "forja:build:production"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

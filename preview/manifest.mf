@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: dev.forja.preview.PreviewServer
+Class-Path: lib/hsqldb-local.jar
+

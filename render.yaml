@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: forja-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: FORJA_JDBC_URL
+        sync: false
+      - key: FORJA_DB_USER
+        sync: false
+      - key: FORJA_DB_PASSWORD
+        sync: false
+      - key: FORJA_PUBLIC_ORIGIN
+        sync: false
+      - key: FORJA_COOKIE_SECURE
+        value: "true"
+      - key: FORJA_SWAGGER
+        value: "false"

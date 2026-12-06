@@ -1,0 +1,30 @@
+// Fictional gameplay values, not real robot specifications.
+export const MECHS=[
+{id:'atlas',name:'ATLAS',role:'Elevador / A-04',hp:150,speed:4.7,damage:17,scale:1.05,color:'#ff9d51',ability:'Elevación',desc:'Chasis blindado y una pala animada. Resistente y estable.',kind:'flipper',charge:1.4,weight:1.25},
+{id:'lynx',name:'LYNX',role:'Tambor / L-X',hp:115,speed:6.6,damage:14,scale:.93,color:'#54e3dc',ability:'Tambor giratorio',desc:'Compacto, ágil y con un tambor frontal visible.',kind:'drum',charge:1.0,weight:.85},
+{id:'volt',name:'VOLT',role:'Disco vertical / V-02',hp:125,speed:5.5,damage:20,scale:1,color:'#f2d363',ability:'Disco giratorio',desc:'Una silueta baja con un disco animado y paneles de contraste.',kind:'vertical',charge:1.3,weight:1.05},
+{id:'specter',name:'SPECTER',role:'Barra horizontal / S-9',hp:110,speed:5.9,damage:18,scale:1,color:'#b9a1fa',ability:'Barra giratoria',desc:'Perfil ancho, diseño asimétrico y un mecanismo de giro horizontal.',kind:'horizontal',charge:1.2,weight:.95}];
+export const ARENAS=[{name:'La fundición',short:'Fundición',desc:'Acero oscuro, luces ámbar y perímetro industrial.',floor:[.16,.19,.22],accent:[.95,.45,.15],obstacles:[]},{name:'Sector neón',short:'Neón',desc:'Pista de acero azul, señales luminosas y esquinas marcadas.',floor:[.10,.17,.24],accent:[.18,.85,1],obstacles:[]},{name:'Hangar cero',short:'Hangar',desc:'Pista abierta con marcas verdes y postes laterales.',floor:[.18,.19,.15],accent:[.65,.85,.25],obstacles:[[-8,-5,1,2],[8,5,1,2]]}];
+export const MODES=[{id:'solo',name:'Duelo contra IA',desc:'Tres rondas · tres dificultades',icon:'cpu'},{id:'local',name:'Multijugador local',desc:'Dos pilotos · teclado o mandos',icon:'users'},{id:'training',name:'Entrenamiento',desc:'Practica sin límite de tiempo',icon:'target'}];
+
+// All numbers below are fictional arcade balance values, not hardware specifications.
+export const POWERUPS=Object.freeze([
+ Object.freeze({id:'repair',name:'REPARACIÓN',color:'#5cf29a',icon:'repair',duration:0,respawn:15,desc:'Recupera hasta el 22% del blindaje máximo.',short:'+22% HP',shape:'cross'}),
+ Object.freeze({id:'shield',name:'ÉGIDA',color:'#67c9ff',icon:'shield',duration:6,respawn:14,desc:'Reduce el daño recibido un 40% durante 6 s.',short:'−40% daño / 6 s',shape:'shield'}),
+ Object.freeze({id:'charge',name:'PULSO',color:'#c5a2ff',icon:'pulse',duration:7,respawn:13,desc:'Carga el mecanismo un 55% más rápido durante 7 s.',short:'+55% carga / 7 s',shape:'pulse'}),
+ Object.freeze({id:'nitro',name:'NITRO',color:'#ffc45b',icon:'bolt',duration:6,respawn:12,desc:'Recupera 35 de energía y aumenta la velocidad un 18% durante 6 s.',short:'+35 energía / 6 s',shape:'bolt'})
+]);
+export const AI_LEVELS=Object.freeze({
+ easy:{name:'Recluta',description:'Reacciona despacio, ataca de frente y deja oportunidades para aprender.',interval:.48,aim:.55,boost:false},
+ normal:{name:'Veterano',description:'Persigue módulos útiles, maniobra y aprovecha los momentos de ataque.',interval:.18,aim:1,boost:true},
+ hard:{name:'Élite',description:'Anticipa desplazamientos, disputa módulos y se retira para recargar.',interval:.09,aim:1,boost:true}
+});
+export const CONTROL_GUIDE=Object.freeze([
+ ['Avanzar / retroceder','W / S','↑ / ↓','Stick ↑ / ↓'],
+ ['Girar izquierda / derecha','A / D','← / →','Stick ← / →'],
+ ['Cargar mecanismo (mantener)','F','J','A / RT'],
+ ['Turbo (mantener)','Q','L','B'],
+ ['Enderezar si estás volcado','R','K','X'],
+ ['Cambiar cámara','V','V','Botón en pantalla'],
+ ['Pausar','Esc','Esc','Botón en pantalla']
+]);

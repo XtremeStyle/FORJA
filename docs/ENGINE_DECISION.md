@@ -1,0 +1,50 @@
+# ADR-013 — elección del motor gráfico y físico
+
+Estado: propuesta aprobada para evaluación, **sin motor nuevo instalado ni benchmark ejecutado**. Decisión del 5 de diciembre de 2026. Sustituye la antigua decisión automática Three.js/Rapier por una evaluación en Omarchy. El renderer heredado continúa siendo la referencia funcional hasta superar las pruebas.
+
+## Candidatos
+
+| Variante | Renderer | Física | Motivo |
+|---|---|---|---|
+| A (primera candidata) | PlayCanvas Engine | Rapier WASM, integración propia desacoplada | Sistemas de juego y render integrado, física separada y portable |
+| B | PlayCanvas Engine | Ammo.js | Menor trabajo de adaptación del motor integrado |
+| C | Three.js | Rapier WASM | Alternativa original, control granular del render |
+
+PlayCanvas Engine es MIT, disponible como ES modules con declaraciones TypeScript; no es necesario usar el editor web ni alojar el proyecto allí. El editor es opcional. WebGL 2 es el mínimo común de los candidatos; WebGPU se evalúa solo como mejora opcional. No exigir WebGPU para jugar. La documentación de PlayCanvas contempla Rapier como alternativa a Ammo mediante su capa de backend físico `PhysicsWorld`, pero dicha capa está marcada alfa. No construir el núcleo del juego sobre esa API inestable sin una prueba de integración y justificación.
+
+### Diseño híbrido propuesto
+
+- `game-core` en TypeScript: estados, reglas, controladores de entrada, progresión local, eventos, repetición, IA y contratos; sin dependencia directa de un renderer.
+- `PhysicsAdapter`: paso fijo de simulación, snapshots, eventos de contacto y ciclo de vida. En A, Rapier es la única fuente de verdad de poses físicas; actualizar las entidades visuales desde snapshots interpolados. No activar simultáneamente los rigidbodies de Ammo ni duplicar colisiones en PlayCanvas. En B adaptar su sistema nativo de físicas; en C aplicar el mismo contrato con Three.js.
+- `RenderAdapter`: escena, cámaras, materiales, iluminación, animaciones, partículas, viewport, escalado, recuperación de contexto y `dispose`. No adjudica puntuaciones o progresión. Un solo renderer por build. El portal y login no importan motor ni WASM hasta entrar a Arena/Workshop.
+- Los sonidos, captions, power-ups, perfiles, apariencia y controles existentes deben conservarse. Todos los componentes de combate son abstracciones de videojuego; no usar datos de construcción física.
+- Rapier documenta determinismo entre plataformas con misma versión, inicialización, orden y operaciones deterministas. No confundirlo con protección antitrampas, ni asumir que toda la lógica de FORJA es determinista; medir hashes y tolerancias con entradas registradas.
+- Repeticiones visuales acotadas actuales deben permanecer como fallback; competición en línea requiere un diseño autoritativo separado y validación explícita de viabilidad gratuita.
+
+## Protocolo de benchmark (antes de escoger)
+
+Crear `experiments/engine-bench/` fuera de `frontend/public`. Tres builds de producción independientes, mismas versiones fijadas en lockfiles, mismos recursos glTF/GLB originales, luces equivalentes, resolución y calidad, dos robots virtuales y arena, cámara, secuencia de inputs y duración. No incorporar los tres motores al bundle público. Medir primero WebGL 2, luego WebGPU como dato adicional. Registrar hardware, GPU, navegador, resolución, DPR, versión, temperatura/estado energético y configuración; separar pruebas en navegador real de render software.
+
+1. Medir carga fría y caliente con throttling de red reproducible; transferencia real del portal y lazy chunk de juego por separado, incluidos WASM, modelos y texturas. Registrar bytes gzip/Brotli y tiempos de primer uso.
+2. Tres ejecuciones de al menos 60 segundos por variante/perfil, con 15 segundos de calentamiento; registrar medianas y p95/p99 de tiempos de frame, FPS sostenidos, draw calls, CPU/GPU cuando la herramienta los exponga, memoria JS y total cuando sea posible (declarar API ausente), y errores.
+3. Evaluar escritorio Omarchy, Android modesto y iOS/iPadOS si se dispone, con modo táctil, pantalla dividida, contexto perdido/restaurado, pausa, pestaña oculta, pantalla completa y cambio de resolución. No simular dispositivos y después afirmar rendimiento físico.
+4. Realizar 10 ciclos de entrar/salir de arena, taller y repetición. Verificar que se liberen buffers, observadores, audios y contextos; investigar crecimiento sostenido. Validar paridad de reglas con las pruebas existentes; capturas comparables y evaluación humana de legibilidad y calidad artística.
+5. Elaborar tabla con resultados reales, limitaciones, complejidad de mantenimiento, licencias, consumo, aceptación visual y coste de migración. Elegir un único motor para el producto. No elegir A solo porque sea la preferida inicial.
+
+| Métrica | A | B | C |
+|---|---|---|---|
+| Bundle lazy comprimido / WASM | Sin medir | Sin medir | Sin medir |
+| Carga fría y caliente | Sin medir | Sin medir | Sin medir |
+| FPS y p95/p99 en dispositivo físico | Sin medir | Sin medir | Sin medir |
+| Memoria y recuperación al salir | Sin medir | Sin medir | Sin medir |
+| Regresiones y paridad | Sin ejecutar | Sin ejecutar | Sin ejecutar |
+| Calidad visual comparable | Sin evaluar | Sin evaluar | Sin evaluar |
+
+Metas propuestas: portal Angular <=300 KB gzip inicial (medición de red, no suma de todo public); 60 FPS sostenidos en gama media compatible y 30 FPS en perfil bajo compatible; no bucles gráficos permanentes en pausa/oculto; presupuesto de recursos de juego separado y justificado tras benchmark. Si un equipo no soporta WebGL 2, mostrar diagnóstico y ofrecer alternativa ligera/Academy/invitado en lugar de pantalla negra. No prometer compatibilidad con todo dispositivo sin probarlo.
+
+Referencias oficiales consultadas el 05-12-2026:
+- https://developer.playcanvas.com/user-manual/engine/
+- https://developer.playcanvas.com/user-manual/engine/supported-browsers/
+- https://developer.playcanvas.com/user-manual/physics/ammo-alternatives/
+- https://www.rapier.rs/docs/user_guides/javascript/determinism/
+
