@@ -138,6 +138,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Unitarias **135/135**, arena/replay/cinemática **28/28**, legacy **9/9**, build 66 archivos (4.630.587 raw, 1.610.654 gzip estimados), public 81 archivos (430.877 raw, 152.140 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
 - Energía/carga, acción y combate siguen integrados en `stepBot`; el núcleo completo todavía depende de `Game`.
 
+### Recursos de piloto — milestone 0.27
+
+- `resource-core.js` determina turbo, drain/regeneración, carga, spin por daño, pulsaciones de acción y umbral de flipper. Game conserva audio/estadísticas. Ver [`MILESTONE_0.27.md`](MILESTONE_0.27.md).
+- Unitarias **138/138**, arena/replay/cinemática **28/28**, legacy **9/9**; build 67 archivos (4.631.405 raw, 1.611.044 gzip estimados), public 83 archivos (431.969 raw, 152.708 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
+- Combate todavía usa la coordinación de `Game`; no atribuir estos módulos a un núcleo portable completo.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

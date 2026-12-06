@@ -89,6 +89,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "resource-core.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "three-renderer.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
