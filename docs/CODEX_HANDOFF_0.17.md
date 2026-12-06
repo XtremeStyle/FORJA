@@ -126,6 +126,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Aparte, se probó `tests/stack_contract.py` contra Spring Boot real + PostgreSQL 17 desechable, con `FORJA_COOKIE_SECURE=false` solo para loopback: Flyway migró la base vacía y pasaron **35/35** (CSRF/origen hostil, JSON inválido y 413, sesiones separadas, owner/aislamiento, XP verificado, cookies/logout/revocación, privacidad). Contenedor y backend temporal se eliminaron. No tocaron la base del servicio existente.
 - El runner 16/16 prueba el preview Java/JDBC con HSQLDB; la pasada Spring/PostgreSQL fue separada y desechable. GitHub Actions remoto, concurrencia, proxy, recuperación/rate limiting y seguridad de producción siguen pendientes. Ver el estado P0 actualizado en [`TRANSFER_AUDIT.md`](TRANSFER_AUDIT.md).
 
+### Fases de ronda — milestone 0.25
+
+- `round-core.js` también avanza countdown e intermisión, indicando etiquetas por anunciar, comienzo de combate y vencimiento sin invocar presentación. Ver [`MILESTONE_0.25.md`](MILESTONE_0.25.md).
+- Regresión: unitarias **132/132**, arena/replay/cinemática **28/28**, nueve simulaciones legacy; build 65 archivos (4.630.006 raw, 1.610.312 gzip estimados), public 79 archivos (430.035 raw, 151.648 gzip estimados). `test:physics` está en curso.
+- Se mantiene en `Game.update` la coordinación de callbacks, audio, reset de ronda y finalización; estados/timers del combate activo y colisión aún no se extrajeron.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

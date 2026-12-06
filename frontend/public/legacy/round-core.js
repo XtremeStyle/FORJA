@@ -8,3 +8,16 @@ export function resolveRoundWinner(a,b,stats,roundBase){
 
 export function isChampionshipComplete(score,round){return score.some(points=>points>=2)||round>=3}
 export function resolveMatchWinner(score){return score[0]===score[1]?-1:score[0]>score[1]?0:1}
+
+/** Advance countdown/intermission timers without invoking presentation effects. */
+export function advanceInactivePhase({phase,phaseTime,lastAnnouncement},dt){
+ if(phase==='countdown'){
+  const phaseTimeNext=phaseTime-dt,label=phaseTimeNext>0?String(Math.ceil(phaseTimeNext)):'¡COMBATE!';
+  return {phase:phaseTimeNext<=0?'active':'countdown',phaseTime:phaseTimeNext,announcement:label!==lastAnnouncement?label:null,enteredActive:phaseTimeNext<=0};
+ }
+ if(phase==='between'){
+  const phaseTimeNext=phaseTime-dt;
+  return {phase:'between',phaseTime:phaseTimeNext,expired:phaseTimeNext<=0};
+ }
+ return null;
+}

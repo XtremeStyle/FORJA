@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isChampionshipComplete, resolveMatchWinner, resolveRoundWinner } from '../public/legacy/round-core.js';
+import { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner, resolveRoundWinner } from '../public/legacy/round-core.js';
 
 const bot=(i,hp=100,max=100)=>({i,hp,m:{hp:max}});
 const stats=(values={})=>[{damage:0,hits:0,control:0},{damage:0,hits:0,control:0}].map((s,i)=>({...s,...(values[i]||{})}));
@@ -27,4 +27,16 @@ test('championship completes at two wins or the third round and resolves ties',(
  assert.equal(resolveMatchWinner([2,1]),0);
  assert.equal(resolveMatchWinner([1,2]),1);
  assert.equal(resolveMatchWinner([1,1]),-1);
+});
+
+test('countdown announces only changed labels and enters active phase at zero',()=>{
+ assert.deepEqual(advanceInactivePhase({phase:'countdown',phaseTime:1.01,lastAnnouncement:'2'},.02),{phase:'countdown',phaseTime:.99,announcement:'1',enteredActive:false});
+ assert.deepEqual(advanceInactivePhase({phase:'countdown',phaseTime:.8,lastAnnouncement:'1'},.1),{phase:'countdown',phaseTime:.7000000000000001,announcement:null,enteredActive:false});
+ assert.deepEqual(advanceInactivePhase({phase:'countdown',phaseTime:.01,lastAnnouncement:'1'},1/60),{phase:'active',phaseTime:.01-1/60,announcement:'¡COMBATE!',enteredActive:true});
+});
+
+test('intermission expiry is separate from the next-round or finish decision',()=>{
+ assert.deepEqual(advanceInactivePhase({phase:'between',phaseTime:.01},1/60),{phase:'between',phaseTime:.01-1/60,expired:true});
+ assert.deepEqual(advanceInactivePhase({phase:'between',phaseTime:2},.5),{phase:'between',phaseTime:1.5,expired:false});
+ assert.equal(advanceInactivePhase({phase:'active',phaseTime:0},1/60),null);
 });
