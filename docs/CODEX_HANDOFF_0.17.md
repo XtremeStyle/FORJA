@@ -95,6 +95,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - `mise exec -- npm run test:unit`: **115/115**. `node tests/arena/units.mjs`: **11/11**. `node tests/legacy/powerups.mjs`: nueve comprobaciones de reglas/combate/IA pasaron. Build Angular/Vite, contrato de assets permitidos y auditor `dist` aprobaron (61 archivos, 4.625.064 raw/1.607.907 gzip estimados). `FORJA_BROWSER_URL=http://192.168.1.16:4200 mise exec -- npm run test:physics`: **1/1**, incluidos diez ciclos de replay y arena. Sin material visual guardado.
 - Ver [`MILESTONE_0.20.md`](MILESTONE_0.20.md). Aún falta extraer movimiento, combate, pickups y estado de partida a un game-core independiente; la IA sigue siendo solo una política local, no autoritativa online. El frontend/API local continúan disponibles en la IP indicada mientras el servidor esté activo.
 
+### Continuidad de movimiento — milestone 0.21
+
+- `motion-core.js` ahora calcula aceleración, yaw, giro, boost/Nitro, rueda, rebote de perímetro y resolución de obstáculos. `Game.stepBot` coordina energía, audio/FX y delega integración: fallback arcade dentro del módulo o target de velocidad a `PhysicsAdapter.drive` cuando Rapier está activo.
+- Contrato TypeScript, allowlist Angular y auditor de assets actualizados. Regresión: unitarias **120/120**, arena **11/11**, simulaciones legacy de power-ups/IA pasaron, build `dist` 62 archivos (4.626.715 raw, 1.608.597 gzip estimados), auditoría public 73 archivos sin fallos, navegador físico **1/1** con Rapier y modo estable.
+- Ver [`MILESTONE_0.21.md`](MILESTONE_0.21.md). Siguen pendientes daño/combate/pickups/temporizadores como módulos de dominio, paridad física de cada arena, repeticiones sostenidas, móvil físico y selección de motor. No se generó evidencia visual adicional.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

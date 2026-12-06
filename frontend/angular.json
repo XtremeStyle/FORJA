@@ -54,6 +54,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "motion-core.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "render3d.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
