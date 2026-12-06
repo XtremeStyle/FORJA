@@ -2,6 +2,14 @@
 
 **Veredicto:** apto para continuar el desarrollo en Codex/Omarchy. No apto todavía para una publicación de producción. La versión original de Engineering Release se conserva; este paquete añade correcciones de traspaso sin alterar el juego ni la intro aprobada. No es una etapa gráfica nueva.
 
+## Estado actualizado — 6 de diciembre de 2026
+
+Los pendientes P0 de compilación de esta auditoría ya cambiaron de estado: `frontend/package-lock.json` está versionado; Angular/Vite build y auditoría de `dist` pasan; Maven `clean verify -DfailIfNoTests=true` ejecutó **30/30 JUnit** y `check_junit_reports.py` aprobó los XML frescos. El workflow remoto de GitHub Actions aún no se ejecutó/verificó.
+
+`python3 scripts/check_local.py` (sin `--browser`) pasó **16/16 suites**, incluidas **223 comprobaciones HTTP** sobre el adaptador local `java-jdbc-local`, bases temporales independientes, 254 resultados de programas Java/JS y cinco catálogos. Esto es una revisión HSQLDB/local y **no acredita** integración HTTP con Spring/PostgreSQL. Tampoco valida migraciones contra el PostgreSQL del producto. La prueba de navegador Rapier pasó **1/1** en Chromium/SwiftShader; no se hizo recorrido de portal con navegador en esta pasada ni verificación en hardware físico.
+
+La repetición inicial de la suite combinada encontró que el mock de `Game.setPaused` en `tests/arena/replay.test.mjs` omitía el `clock` que la instancia real siempre crea. Se completó el mock y se añadió la aserción de reset; la suite completa arena/replay/cinemática luego pasó **28/28**. No se cambió la conducta del producto.
+
 ## Correcciones efectivas
 
 - Angular: solo se permite copiar `audio.js`, `data.js`, `engine.js`, `render3d.js` y `replay.js` de la carpeta legacy en el build público; el resto de la interfaz antigua permanece en la revisión local. Se comprobaron los imports estáticos relativos y el árbol de assets simulado; el build Angular real sigue pendiente.
@@ -54,7 +62,7 @@ El gate de publicación exige además ejecución nativa de Angular, integración
 
 ## P0: lo que Codex debe resolver antes de añadir más funcionalidades
 
-1. Generar y versionar package-lock.json; resolver versiones declaradas, construir Angular y Spring, ejecutar JUnit real y confirmar CI. Maven/Docker no están disponibles en esta revisión y la descarga de dependencias quedó bloqueada. No hay pruebas JUnit ejecutadas en este entorno.
+1. Revisar dependencias, confirmar el workflow remoto de GitHub Actions y mantener Angular/Spring/JUnit en CI. Ya están verificados `package-lock.json`, build Angular/Vite y Maven/JUnit local (30/30); la aprobación del workflow remoto aún falta.
 2. Validar migraciones V1–V9 contra PostgreSQL real, concurrencia, ownership, sesión/cookies/CSRF, proxy, reactivación del servidor, límites de tamaño JSON (la configuración Tomcat de formulario no demuestra el límite de JSON). El contrato exige HTTP 413 para petición excesiva; corregir Spring si no cumple. Verificación de correo, recuperación de cuenta, rate limiting y revisión de seguridad de producción.
 3. Verificar que dist excluya toda la interfaz legacy y contexto privado, y que la aplicación siga funcionando. No publicar la revisión HSQLDB ni el JAR de preview.
 4. Comparar PlayCanvas+Rapier, PlayCanvas+Ammo y Three.js+Rapier; migrar un solo motor con mediciones, conservar regresiones y preservar el portal. Hardware real, escucha real, accesibilidad, dispositivos y partidas humanas aún pendientes.

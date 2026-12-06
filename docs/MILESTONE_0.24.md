@@ -14,6 +14,6 @@
 - Unitarias: **130/130**; arena: **11/11**; nueve verificaciones legacy de power-ups, combate e IA pasaron.
 - Build y auditoría `dist`: aprobados; 65 archivos, 4.629.286 bytes raw y 1.610.002 gzip estimados.
 - Auditoría `public`: 79 archivos, 429.219 bytes raw y 151.309 gzip estimados, cero fallos.
-- `test:physics` pasó **1/1** en Chromium/SwiftShader, con Rapier optativo y ciclos de arena.
+- `test:physics` pasó **1/1** en Chromium/SwiftShader, con Rapier optativo y ciclos de arena. Maven/JUnit real: **30/30**; runner `check_local.py`: **16/16 suites**, 223 checks HTTP contra el preview Java/JDBC local (no Spring/PostgreSQL).
 
 `engine.js` sigue siendo el coordinador de fase y estado. Persisten la extracción del estado completo de ronda, countdown/timers, colisiones y un núcleo de simulación portable.

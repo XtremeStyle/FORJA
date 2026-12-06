@@ -119,6 +119,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Regresión: unitarias **130/130**, arena **11/11**, nueve verificaciones legacy y build/auditorías public/dist aprobados. `dist`: 65 archivos (4.629.286 raw, 1.610.002 gzip estimados); `public`: 79 archivos (429.219 raw, 151.309 gzip estimados).
 - `test:physics` pasó **1/1** en Chromium/SwiftShader. Aún faltan estado y timers completos, colisión, y el núcleo portable que habilite migración del renderer/física.
 
+### Backend y revisión local — 6-dic-2026
+
+- `mise exec -- mvn -f backend/pom.xml clean verify -DfailIfNoTests=true`: **BUILD SUCCESS**, 52 fuentes Java, 8 clases de prueba, **30/30 JUnit**. `python3 scripts/check_junit_reports.py backend/target`: XML frescos aprobados, cero fallos, errores, skips o retries.
+- `python3 scripts/check_local.py --output /tmp/forja-local-check-0.24-fixed`: **16/16 suites**. Diez suites HTTP con DBs efímeras `java-jdbc-local` suman **223 checks**, incluido contrato 35/35; también 254 resultados de programas Java/JS, cinco catálogos, unitarias 130/130, arena/replay/cinemática 28/28, quality gate, regresiones y presupuesto público.
+- El runner prueba el preview Java/JDBC con HSQLDB, no el servidor de producto Spring/PostgreSQL. PostgreSQL/Flyway real, HTTP Spring con DB desechable, GitHub Actions remoto y seguridad de producción siguen pendientes. Ver el estado P0 actualizado en [`TRANSFER_AUDIT.md`](TRANSFER_AUDIT.md).
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
