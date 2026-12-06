@@ -28,7 +28,7 @@ La compilación de producción divide la entrada Arena (84,4 kB / 32,7 kB gzip) 
 
 ## Comprobación en la arena existente
 
-Se repitió la partida práctica en Chromium/SwiftShader a viewport de escritorio (1280×800) y móvil emulado (390×844), 7 s por renderer, con la misma arena y controles. En esta escena integrada Three quedó por debajo del WebGL existente: 9 vs. 13 FPS escritorio y 19 vs. 27 FPS móvil emulado; el escalado adaptativo quedó en 60%. No hubo errores JS y ambos iniciaron el combate. Capturas: `docs/evidence/0.15/arena-three-desktop.png` y `arena-three-mobile.png`. Estos números de SwiftShader no predicen GPU real; sí impiden justificar que Three se vuelva predeterminado con la evidencia actual. La ruta Three queda experimental y opt-in.
+La partida práctica completa se ejecutó en Chromium/SwiftShader con viewports 1280×800 y 390×844. En una captura manual inicial (7 s por renderer), Three dio 9/19 FPS frente a 13/27 del WebGL existente; en el gate repetible `npm run test:browser` el HUD dio 4/11 frente a 8/20, con escalado adaptativo al 90%. La variación muestra que la animación headless/software no sirve para certificar rendimiento. Ambas rutas abrieron partida, pausa y reanudación sin errores JS ni fallos de assets; el gate guardado está en `docs/evidence/0.15/browser-check.json`. Capturas: `docs/evidence/0.15/arena-three-desktop.png` y `arena-three-mobile.png`. En estas dos corridas Three quedó debajo del renderer existente, por eso sigue experimental y opt-in; falta medir GPU real.
 
 ## Siguientes gates técnicos
 
