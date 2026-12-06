@@ -34,6 +34,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "bot-timers.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "ai-policy.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
