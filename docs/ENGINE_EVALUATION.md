@@ -17,6 +17,23 @@ Son corridas únicas, consecutivas, sensibles a carga/temperatura del equipo y r
 
 La medición mantiene Three + Rapier como la mejor pareja en este perfil limitado. No se promovió a producción: sigue experimental y opcional; el renderer existente sigue por defecto y Rapier/Havok no controlan combates reales.
 
+## Perfil GPU local: 6 de diciembre de 2026
+
+Se repitió una corrida por candidato en Chromium 158 visible/headful con WebGL2 acelerado. `WEBGL_debug_renderer_info` confirmó Intel HD Graphics 4600 (Haswell), ANGLE/Mesa Intel OpenGL ES 3.2; OpenGL del sistema Mesa 26.3.1. Resolución 1280×720, DPR 1, 15 s de calentamiento y 60 s medidos. El equipo usa refresco/vsync de 60 Hz y **las cuatro variantes quedaron limitadas a 59,97 FPS**. Por eso el FPS/p95 no separa su capacidad máxima en esta escena.
+
+| Pareja | FPS / p95 / p99 | Física ms/paso | Heap JS | JS/WASM transferidos | Inicialización | Geometría expuesta |
+|---|---:|---:|---:|---:|---:|---:|
+| PlayCanvas + Rapier | 59,97 / 16,8 / 16,8 ms | 0,216 | 45,0 MB | 11,71 MB | 2,88 s | no expuesta |
+| PlayCanvas + Ammo | 59,97 / 16,8 / 16,8 ms | 0,235 | 66,5 MB | 14,55 MB | 1,90 s | no expuesta |
+| Three.js + Rapier | 59,97 / 16,8 / 16,8 ms | 0,223 | 19,1 MB | 1,81 MB | 0,49 s | 33 draw calls / 4.764 triángulos |
+| Babylon.js + Havok | 59,97 / 16,8 / 16,8 ms | 0,283 | 40,0 MB | 12,35 MB | 3,45 s | 35 draw calls; triángulos no expuestos |
+
+Cada prueba terminó sin errores JS/WASM ni error al disponer. Es **una corrida por variante**, no perfil térmico sostenido; el contador de FPS está sincronizado con 60 Hz y no representa un límite superior sin vsync. No se midieron memoria GPU, temperatura, carga optimizada de red ni dispositivos móviles. El heap, importes y física de este prototipo no sustituyen el profiling de la partida completa.
+
+También se lanzó Quick Practice en la arena real para 12 lecturas de HUD por renderer en Chromium visible, mismo GPU y viewport 1280×800. Legacy/WebGL informó 53 FPS iniciales y después 60 de forma sostenida; Three inició en 46 FPS/90 % de escala y alcanzó 60 FPS/100 %, manteniéndolos durante las lecturas restantes. Cero excepciones de página en ambos. Es una muestra corta con bots y escala adaptativa, no una partida humana ni una prueba de calor/red prolongada. No se guardaron capturas ni videos.
+
+El ciclo de vida se ejercitó 10 veces por renderer de juego: iniciar práctica, dejar simular, pausar y volver al hangar. Hubo cero excepciones de página en legacy y Three. El heap JS osciló 4,4–9,2 MB en legacy y 7,9–14,6 MB en Three durante las 10 muestras; `performance.memory` incluye recolección variable y no mide GPU, así que **no prueba ni descarta fugas**. Falta repetir 10 ciclos para Workshop y repetición y revisar memoria con herramientas nativas.
+
 ## Prototipo comparable
 
 `frontend/tests/engine/` contiene una escena de diagnóstico temporal: estadio básico, dos cuerpos rectangulares dinámicos, piso, cuatro paredes y 28 parachoques esféricos. Las cuatro parejas ejecutan la misma secuencia de impulsos y paso fijo de física a 60 Hz. El visor y el runner son herramientas locales; no forman parte de `frontend/public` ni de Angular `dist`.

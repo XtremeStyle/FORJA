@@ -4,6 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { resolve } from 'node:path';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
+const profile = process.env.FORJA_BENCH_PROFILE || 'swiftshader';
+if (!['swiftshader', 'hardware'].includes(profile)) throw new Error('FORJA_BENCH_PROFILE must be swiftshader or hardware');
 const seconds = Math.max(60, Number(process.env.FORJA_BENCH_SECONDS || 60));
 const warmup = Math.max(15, Number(process.env.FORJA_BENCH_WARMUP_SECONDS || 15));
 const repetitions = Math.max(1, Number(process.env.FORJA_BENCH_REPETITIONS || 3));
@@ -27,7 +29,10 @@ try {
     await delay(250);
   }
   if (!ready) throw new Error('Engine lab dev server failed to start');
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browserArgs = profile === 'hardware'
+    ? ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-gpu-blocklist', '--disable-software-rasterizer']
+    : ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: profile !== 'hardware', args: browserArgs });
   const results = [];
   for (const [renderer, physics] of selectedCandidates) {
     for (let repetition = 1; repetition <= repetitions; repetition++) {
@@ -56,7 +61,7 @@ try {
   const report = {
     generatedAt: new Date().toISOString(),
     machine: { platform: process.platform, arch: process.arch },
-    browser: 'Chromium SwiftShader WebGL2 (software renderer)',
+    browser: profile === 'hardware' ? 'Chromium headed WebGL2 (renderer reported per candidate)' : 'Chromium SwiftShader WebGL2 (software renderer)',
     viewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
     warmupSeconds: warmup,
     measuredSeconds: seconds,

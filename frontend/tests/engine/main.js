@@ -230,6 +230,8 @@ async function main(){
   function finish(now) {
     frameSamples.sort((a, b) => a - b);
     const seconds = (now - measurementStart) / 1000;
+    const gl = canvas.getContext('webgl2');
+    const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
     const report = {
       renderer, physics, seconds, warmupSeconds, initializationMs: initMs, frames,
       fps: frames / seconds,
@@ -241,7 +243,9 @@ async function main(){
       jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
       simulatedSeconds: simTime,
       scene: { robots: robotCount, staticBumpers },
-      webgl: canvas.getContext('webgl2') ? 'WebGL2' : 'unknown',
+      webgl: gl ? 'WebGL2' : 'unknown',
+      glVendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : null,
+      glRenderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : null,
       userAgent: navigator.userAgent,
     };
     let disposeError = null;
