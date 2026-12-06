@@ -3,6 +3,10 @@ import { chromium } from 'playwright-core';
 const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
 const executablePath = process.env.FORJA_CHROMIUM_PATH || '/usr/bin/chromium';
 const durationSeconds = Math.max(30, Number(process.env.FORJA_ARENA_PROFILE_SECONDS || 30));
+const renderers = (process.env.FORJA_PROFILE_RENDERERS || 'legacy,three').split(',').map(value => value.trim()).filter(Boolean);
+if (!renderers.length || renderers.some(renderer => !['legacy', 'three'].includes(renderer)) || new Set(renderers).size !== renderers.length) {
+  throw new Error('FORJA_PROFILE_RENDERERS accepts unique values from: legacy,three');
+}
 
 const browser = await chromium.launch({
   headless: false,
@@ -10,10 +14,11 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-gpu-blocklist', '--disable-software-rasterizer'],
 });
 try {
-  for (const renderer of ['legacy', 'three']) {
+  for (const renderer of renderers) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error' && !message.text().includes('status of 401 (Unauthorized)')) errors.push(`console: ${message.text()}`); });
     page.on('response', response => {
       if (response.status() >= 400 && /\.(js|wasm)(\?|$)/.test(response.url())) errors.push(`HTTP ${response.status()}: ${response.url()}`);
     });

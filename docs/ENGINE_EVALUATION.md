@@ -103,6 +103,17 @@ La partida práctica completa se ejecutó en Chromium/SwiftShader con viewports 
 
 Perfil real actualizado, sin capturas: `npm run profile:arena:gpu` jugó Quick Practice contra IA en Chromium 158 visible, Intel HD Graphics 4600/Mesa 26.3.1, viewport 1280×800, DPR 1, WebGL y Three. Tras 15 s de calentamiento se tomaron 30 muestras de cada renderer durante 30 s; ambos reportaron 60 FPS en min/p10/mediana/p90/máximo, cero errores JS/assets y no requirieron bajar la escala. El canvas midió 1186×439 en legado y 1185×438 en Three. `performance.memory` varió 6,1–13,2 MB y 8,7–17,6 MB, respectivamente; no mide VRAM y no permite concluir ausencia de fugas. Con este monitor limitado a 60 Hz no se observó que Three perdiera FPS frente al renderer anterior en la arena real. Es una prueba corta y una sola pareja de corridas consecutivas, no prueba térmica prolongada, comparación sin vsync ni teléfono físico; tampoco identifica CPU/GPU por componente.
 
+### Lotes opacos Three — perfil comparativo 6-dic-2026
+
+El adapter Three agrupa ahora los objetos opacos por forma y nivel de brillo, y conserva el color individual en `instanceColor`; el material/emisión aplica ese tinte por instancia. Los elementos transparentes mantienen su agrupación anterior por material para preservar orden y alpha. La práctica Quick Practice contra IA se midió en Chromium visible, Intel HD Graphics 4600/Mesa 26.3.1, WebGL, 1280×800, DPR 1, canvas 1185×438. Cada variante tuvo 15 s de calentamiento y 30 muestras de un segundo; el bundle se reconstruyó desde cada versión antes de perfilar.
+
+| Three en la misma arena | FPS min/mediana/p90/máx. | Draw calls mediana/p95 | Triángulos mediana | Heap JS observado |
+|---|---:|---:|---:|---:|
+| Commit anterior, lotes por material/color | 60/60/60/60 | 42/42 | 14.616 | 8,5–17,3 MiB |
+| Lotes opacos por brillo + color de instancia | 60/60/60/60 | 20/20 | 14.616 | 7,5–14,6 MiB |
+
+En esta muestra los draw calls bajaron 52,4% y la geometría enviada no cambió. El monitor quedó limitado a 60 Hz, por lo que no se atribuye una mejora de FPS; el heap es de JavaScript, fluctúa y no mide VRAM. No se guardaron capturas ni reportes. El runner ahora acepta `FORJA_PROFILE_RENDERERS=legacy` o `three` para aislar una ruta y reporta fallos de consola además de excepciones y respuestas de recursos. Esta medición corta no sustituye repeticiones prolongadas, teléfonos físicos ni pruebas de fugas.
+
 ## Siguientes gates técnicos
 
 1. Instrumentar draw calls y memoria GPU en la partida completa; aislar coste de sombras, tone mapping y resolución.

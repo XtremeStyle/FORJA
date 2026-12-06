@@ -75,6 +75,13 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - No se produjeron ni guardaron capturas o videos nuevos en esta continuación.
 - El benchmark es todavía una muestra por candidato y perfil, ambos con una sola repetición. Faltan dos repeticiones, prueba prolongada bajo límite térmico, medición optimizada de red, ciclos de 10 entradas/salidas de Workshop/replay y perfiles físicos en Android/iOS. La arena real ya completó diez ciclos por renderer sin errores, aunque sus lecturas de heap no bastan para evaluar fugas. El profiling breve no equivale a partidas humanas. No cambiar renderer por defecto ni autoridad física hasta pasar esos gates.
 
+### Continuidad de profiling de arena — 6-dic-2026
+
+- `ThreeRenderer` ahora agrupa los meshes opacos por forma/brillo y conserva el tinte en `instanceColor`, reduciendo el conteo de lotes sin alterar triángulos. Una comparación del mismo bundle y arena midió 42→20 draw calls medianos (−52,4%); ambos mantuvieron 60 FPS por límite de refresco y 14.616 triángulos. No inferir una mejora de FPS ni VRAM. Procedimiento y heap JS en `ENGINE_EVALUATION.md`.
+- `profile:arena:gpu` acepta `FORJA_PROFILE_RENDERERS=legacy` o `three`, y falla si detecta errores de consola, excepciones o recursos JS/WASM fallidos. La pasada final midió legado 6 llamadas, Three 20; el perfil Three previo al cambio dio 42. Cada corrida fue una muestra de 30 s después de 15 s de calentamiento en Intel HD 4600/Mesa, Chromium visible.
+- Comprobación de esta sesión: frontend unitario 103/103; Angular build y auditor `dist` pasaron (59 archivos, 4.618.350 bytes raw, 1.605.422 gzip estimados); perfil A/B real terminó con cero errores. `git diff --check` pasó. Sin capturas ni videos nuevos.
+- Revisión local reactivada en `http://192.168.1.16:4200/`; `/api/health` responde `spring-postgresql`. Comprueba la IP de nuevo al reiniciar el equipo. El renderer/física de producción siguen siendo los predeterminados; el slice experimental no se promocionó.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

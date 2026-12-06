@@ -36,7 +36,7 @@ export class ThreeRenderer {
     this.staticBatches = new Map();
     this.tempMatrix = new THREE.Matrix4(); this.tempPosition = new THREE.Vector3();
     this.tempAxis = new THREE.Vector3(0, 1, 0);
-    this.tempQuaternion = new THREE.Quaternion(); this.tempScale = new THREE.Vector3();
+    this.tempQuaternion = new THREE.Quaternion(); this.tempScale = new THREE.Vector3(); this.tempColor = new THREE.Color();
     this.reset();
   }
 
@@ -57,6 +57,12 @@ export class ThreeRenderer {
     if (!material) {
       const c = new THREE.Color().setRGB(color[0], color[1], color[2], THREE.LinearSRGBColorSpace);
       material = new THREE.MeshStandardMaterial({ color: c, metalness: .68, roughness: .3, emissive: c, emissiveIntensity: Math.min(.7, glow * .12), transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1, side: THREE.DoubleSide });
+      if (alpha >= 1) {
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');
+        };
+        material.customProgramCacheKey = () => 'forja-instance-emissive-v1';
+      }
       this.materials.set(key, material);
     }
     return material;
@@ -81,11 +87,11 @@ export class ThreeRenderer {
   renderBatch(list, shape, alpha, isStatic = false) {
     const groups = new Map();
     for (const item of list) {
-      const key = materialKey(item.color, item.glow, item.alpha);
+      const key = alpha >= 1 ? `glow/${Math.round(item.glow * 100)}` : materialKey(item.color, item.glow, item.alpha);
       let group = groups.get(key); if (!group) groups.set(key, group = []); group.push(item);
     }
     for (const group of groups.values()) {
-      const first = group[0], batch = this.getBatch(shape, first.color, first.glow, alpha, isStatic);
+      const first = group[0], color = alpha >= 1 ? [1, 1, 1] : first.color, batch = this.getBatch(shape, color, first.glow, alpha, isStatic);
       if (batch.mesh.count < group.length) {
         const replacement = new THREE.InstancedMesh(this.geometry[shape], batch.mesh.material, group.length);
         replacement.frustumCulled = false; this.scene.remove(batch.mesh); batch.mesh.dispose(); this.scene.add(replacement); batch.mesh = replacement;
@@ -93,8 +99,14 @@ export class ThreeRenderer {
       batch.mesh.count = group.length; batch.mesh.visible = true; batch.mesh.renderOrder = alpha < 1 ? 2 : 0;
       for (let i = 0; i < group.length; i++) {
         this.tempMatrix.fromArray(group[i].matrix); batch.mesh.setMatrixAt(i, this.tempMatrix);
+        if (alpha >= 1) {
+          const [r, g, b] = group[i].color;
+          this.tempColor.setRGB(r, g, b, THREE.LinearSRGBColorSpace);
+          batch.mesh.setColorAt(i, this.tempColor);
+        }
       }
       batch.mesh.instanceMatrix.needsUpdate = true;
+      if (alpha >= 1) batch.mesh.instanceColor.needsUpdate = true;
     }
   }
   cacheStatic(scene) {
