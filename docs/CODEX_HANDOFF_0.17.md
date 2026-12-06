@@ -1,6 +1,6 @@
 # FORJA — traspaso de continuidad 0.17
 
-**Actualizado:** 6 de diciembre de 2026. **Repositorio:** `FORJA_Etapa13`. **Base acumulativa:** FORJA 0.13.0. **Último checkpoint confirmado:** `1a43244 feat: improve touch controls and LAN review safety`. El trabajo 0.17 de abajo está en curso y puede seguir sin commit si la sesión actual terminó antes del checkpoint siguiente. Antes de modificarlo, inspeccionar `git status`, no descartar cambios y leer este documento junto con `PROMPT_CODEX.md`, `AGENTS.md`, `CODEX_START_HERE.md`, `docs/CODEX_HANDOFF.md`, `docs/TRANSFER_AUDIT.md`, `docs/ENGINE_DECISION.md`, `docs/ENGINE_EVALUATION.md`, `docs/ARCHITECTURE.md`, `docs/QUALITY_GATES.md`, `docs/AULAS_DE_CIUDAD.md`, `docs/DEPLOY.md`, `docs/HOSTING_RESEARCH.md` y `README.md`. El contexto privado del titular está en `docs/DEVELOPER_CONTEXT.md`: léelo para entender preferencias, pero no lo publiques ni lo muevas al bundle.
+**Actualizado:** 6 de diciembre de 2026. **Repositorio:** `FORJA_Etapa13`. **Base acumulativa:** FORJA 0.13.0. **Último checkpoint:** `293c766 feat: simplify combat HUD for mobile play`. Incluye el HUD 0.17 y la regresión agregada 16/16. La continuación agregó un banco local de cuatro candidatos de motor; los cambios del banco están pendientes de commit. Antes de modificarlo, inspeccionar `git status`, no descartar cambios y leer este documento junto con `PROMPT_CODEX.md`, `AGENTS.md`, `CODEX_START_HERE.md`, `docs/CODEX_HANDOFF.md`, `docs/TRANSFER_AUDIT.md`, `docs/ENGINE_DECISION.md`, `docs/ENGINE_EVALUATION.md`, `docs/ARCHITECTURE.md`, `docs/QUALITY_GATES.md`, `docs/AULAS_DE_CIUDAD.md`, `docs/DEPLOY.md`, `docs/HOSTING_RESEARCH.md` y `README.md`. El contexto privado del titular está en `docs/DEVELOPER_CONTEXT.md`: léelo para entender preferencias, pero no lo publiques ni lo muevas al bundle.
 
 Este documento actualiza el estado operativo y añade prioridades concretas. **No reemplaza ni reduce las metas del Prompt Maestro V3**, que sigue siendo el encargo completo. Varias instrucciones históricas de `CODEX_START_HERE.md`, `TRANSFER_AUDIT.md` y documentos previos dicen que Angular/Spring/Maven/PostgreSQL/PlayCanvas/Three no se han ejecutado. Esas frases quedaron obsoletas por 0.14–0.16: usa los resultados fechados de cada milestone y las evidencias reales más recientes.
 
@@ -42,6 +42,16 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - **Comprueba antes de afirmar que sigue activo**: la sesión de herramienta puede cerrar el servidor; `curl http://<IP-actual>:4200/api/health`, `ss -ltnp` y `docker compose ps`. Para iniciar: `scripts/run_lan_review.sh`. Requiere `.env` local y dependencias ya instaladas; no copiar `.env` a Git ni revelar valores.
 - La herramienta CUA integrada no pudo abrir una pestaña visible (el host de automatización de navegador reportó indisponibilidad). Chromium headless/Playwright sí verificó y guardó evidencia; esto no equivale a haber navegado visualmente en la ventana de Chromium del usuario. Si CUA está disponible en la siguiente sesión, úsala; entretanto entrega URL de revisión directa.
 
+### Continuación de motor 0.18 — 6-dic-2026
+
+- Se fijaron como dependencias **de desarrollo únicamente** `@babylonjs/core` 9.38.1 (Apache-2.0) y `@babylonjs/havok` 1.3.14 (MIT). La auditoría npm después de instalar informó cero vulnerabilidades.
+- `frontend/tests/engine/main.js` ahora contiene escena Babylon + Havok con el mismo paso fijo y secuencia de impulsos. `vite.config.js` excluye Havok de prebundling para servir el WASM del paquete. El runner imprime JSON por stdout; no escribe PNG, video ni reporte a disco. Usa 15 s de calentamiento, 60 s medidos y tres repeticiones por defecto; se puede filtrar `FORJA_BENCH_CANDIDATES` y fijar `FORJA_BENCH_REPETITIONS`.
+- Corrida única SwiftShader (no GPU): PlayCanvas/Rapier 13,87 FPS; PlayCanvas/Ammo 13,89; Three/Rapier 24,40; Babylon/Havok 10,01. P95: 100, 100, 66,7 y 100 ms respectivamente. Transferencia JS/WASM sin comprimir: 11,70; 21,74; 6,22 y 12,34 MB. Todos los resultados terminaron sin errores JS/WASM ni error de dispose. Heap, inicialización y método están en `docs/ENGINE_EVALUATION.md`; no extrapolar a hardware físico.
+- El primer ensayo de Havok falló porque Vite devolvió HTML en la ruta del WASM. La exclusión del optimizador resolvió la ruta y el benchmark final cargó física y liberó recursos sin errores. Un primer log de PlayCanvas fue invalidado por cronometraje incorrecto del paso físico; se corrigió y se repitió la serie completa.
+- `mise exec -- npm run test:unit`: 102/102, cero fallos, cancelaciones, omitidas y TODO. `mise exec -- npm audit --omit=optional`: cero vulnerabilidades. `mise exec -- npm run build`: Angular y auditor de publicación aprobaron; `dist/forja/browser` mantiene 57 archivos, 1.249.343 bytes raw/377.950 gzip estimados y no incluye Babylon/Havok. Vite conserva su aviso de chunk Three de 523 KB raw.
+- No se produjeron ni guardaron capturas o videos nuevos en esta continuación.
+- El benchmark es todavía una muestra única por candidato en SwiftShader. Faltan dos repeticiones, GPU visible, medición optimizada de red, ciclo de 10 entradas/salidas, perfil de arena real y hardware físico. No cambiar renderer por defecto ni autoridad física hasta pasar esos gates.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
@@ -59,7 +69,7 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 
 ## Prioridades siguientes: avanzar con rapidez y mantener integridad
 
-### P0 — cerrar 0.17 y mantener entorno verificable
+### P0 — cerrado en esta continuación
 
 1. Revisa todo el diff 0.17, `git diff --check`, dependencia pública permitida y scripts de calidad; confirma que el paquete `dist` no incluye evidencia, `docs/DEVELOPER_CONTEXT.md`, secretos ni archivos del banco de motores.
 2. Captura los logs reales de la pasada final 102/102, build/public audit, `npm audit` y browser-check 6/6 en `docs/evidence/0.17/tests/`. No inventes logs retrospectivos: conserva los actuales o vuelve a ejecutar y guarda stdout completo.
@@ -70,7 +80,7 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 
 ### P1 — motor gráfico y física, migración efectiva
 
-1. Ejecuta benchmark comparable Babylon/Havok y documenta MERIDIAN con hechos/fuentes y limitaciones.
+1. Completa dos repeticiones adicionales por variante con el runner actual; añade perfil de GPU visible y mantiene SwiftShader separado. Documenta MERIDIAN con hechos/fuentes y limitaciones.
 2. Perfila la arena real en GPU local, no solo la escena vacía; identifica si Three pierde rendimiento por draw calls, DPR, materiales, sombras, estructura del escenario, copia canvas o coste de postprocesado. Haz `before/after` reproducible.
 3. Diseña `game-core` TS independiente de render, `RenderAdapter`, `PhysicsAdapter`, IA, inputs, audio, UI, networking, persistencia. No corras dos físicas a la vez. Añade fase temporal fija, interpolación, pausa/oculto, dispose y recuperación de contexto.
 4. Migra un vertical slice de arena con colisiones 3D estables, gravedad/fricción, movimiento y respuesta, vuelco/recuperación, cámaras, daño/partículas/audio y bots. Sigue el resultado de 0.15 y no quites el renderer anterior hasta aprobar paridad y rendimiento.

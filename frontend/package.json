@@ -33,6 +33,8 @@
     "@angular/build": "~21.2.0",
     "@angular/cli": "~21.2.0",
     "@angular/compiler-cli": "~21.2.0",
+    "@babylonjs/core": "9.38.1",
+    "@babylonjs/havok": "1.3.14",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "ammojs-typed": "^1.1.0",
     "playcanvas": "^2.24.3",

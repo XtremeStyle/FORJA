@@ -1,12 +1,29 @@
-# Evaluación inicial del motor — 0.15
+# Evaluación de motores — 0.15 y medición 0.18
+
+## Comparación ampliada: 6 de diciembre de 2026
+
+Se incorporó Babylon.js + Havok al banco aislado de desarrollo (Babylon Core 9.38.1, Apache-2.0; Havok 1.3.14, MIT). El renderer predeterminado y los assets públicos no importan estos paquetes. Vite excluye el módulo Havok de optimización para que su archivo WASM se resuelva desde el paquete local.
+
+El runner ya no guarda PNG, video ni reporte en disco: imprime resultados en stdout. Cada corrida usó Chromium headless con SwiftShader, WebGL2, 1280×720, DPR 1, 15 s de calentamiento y 60 s medidos; una repetición por pareja. La escena de referencia tiene dos cuerpos dinámicos, piso, cuatro paredes y 28 parachoques, entrada determinista e intervalo físico de 1/60 s. La geometría y la iluminación son equivalentes en intención, no una igualación artística exacta. Heap es `performance.memory` de Chromium; transferencia son bytes JS/WASM sin comprimir observados, no bundle gzip de producción. El conteo de draw calls no está expuesto por el adaptador PlayCanvas del prototipo.
+
+| Pareja | FPS | Frame p50 / p95 / p99 | Física ms/paso | Heap JS | JS/WASM transferidos | Inicialización | Draw calls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PlayCanvas + Rapier | 13,87 | 66,7 / 100 / 100 ms | 0,089 | 33,3 MB | 11,70 MB | 3,08 s | no expuesto |
+| PlayCanvas + Ammo | 13,89 | 66,7 / 100 / 100 ms | 0,104 | 59,1 MB | 21,74 MB | 1,99 s | no expuesto |
+| Three.js + Rapier | 24,40 | 33,4 / 66,7 / 83,4 ms | 0,125 | 17,6 MB | 6,22 MB | 0,40 s | 33 |
+| Babylon.js + Havok | 10,01 | 100 / 100 / 100 ms | 0,113 | 40,1 MB | 12,34 MB | 3,55 s | 35 |
+
+Son corridas únicas, consecutivas, sensibles a carga/temperatura del equipo y renderizadas por software. Las cuatro terminaron sin errores JS, WASM ni errores de liberación. **No bastan para escoger renderer ni física**: faltan dos repeticiones, GPU visible, carga fría medida por red, calidad visual revisada, salida optimizada de producción y teléfono físico. No comparar estos bytes con estimaciones gzip ni con corridas históricas del runner de 0.15, cuya instrumentación y duración eran distintas. El primer ensayo de Babylon encontró que Vite servía una página HTML en vez del WASM de Havok; se corrigió excluyendo Havok del optimizer. Ese intento fallido no se incluye como resultado.
+
+La medición mantiene Three + Rapier como la mejor pareja en este perfil limitado. No se promovió a producción: sigue experimental y opcional; el renderer existente sigue por defecto y Rapier/Havok no controlan combates reales.
 
 ## Prototipo comparable
 
-`frontend/tests/engine/` contiene una escena de diagnóstico temporal: estadio básico, dos cuerpos rectangulares dinámicos, piso y 28 parachoques esféricos. Los tres candidatos ejecutan la misma secuencia de impulsos y paso fijo de física a 60 Hz. El visor y el runner son herramientas locales; no forman parte de `frontend/public` ni de Angular `dist`.
+`frontend/tests/engine/` contiene una escena de diagnóstico temporal: estadio básico, dos cuerpos rectangulares dinámicos, piso, cuatro paredes y 28 parachoques esféricos. Las cuatro parejas ejecutan la misma secuencia de impulsos y paso fijo de física a 60 Hz. El visor y el runner son herramientas locales; no forman parte de `frontend/public` ni de Angular `dist`.
 
 Prueba: `cd frontend && mise exec -- npm run engine:bench`. Chromium headless usa WebGL2 SwiftShader por software, viewport 1280×720, 10 s por candidato. `performance.memory` es heap JS del proceso, y `moduleBytes` suma respuestas JS/WASM sin comprimir del servidor Vite. No mide descarga gzip de producción. GPU, teléfonos, temperatura y navegador visible no se han medido.
 
-## Resultado observado (una pasada)
+## Resultado histórico 0.15 (una pasada)
 
 | Pareja | FPS medio | Frame p50 / p95 / p99 | Física por paso | Heap JS | Módulos transferidos | Triángulos / draw calls |
 |---|---:|---:|---:|---:|---:|---:|
