@@ -107,6 +107,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Regresión: unitarias **124/124**, arena **11/11**, nueve verificaciones legacy y build/auditoría `dist` aprobadas (63 archivos, 4.627.568 raw, 1.609.091 gzip estimados). `test:physics` completó **1/1** (Chromium/SwiftShader).
 - Quedan coordinación de contactos/colisión, pickups, estado, timers y paridad extendida. Sin evidencia visual nueva.
 
+### Reglas de power-ups — milestone 0.23
+
+- `pickup-core.js` comparte elegibilidad entre IA y juego, selecciona colector con desempate justo y calcula cambios de estado sin efectos visuales. Game conserva cooldown, modo, estadísticas y presentación. Ver [`MILESTONE_0.23.md`](MILESTONE_0.23.md).
+- Regresión: unitarias **127/127**, arena **11/11**, nueve verificaciones legacy y build/auditorías public/dist aprobados. El dist contiene 64 archivos (4.628.850 raw, 1.609.713 gzip estimados); public, 77 archivos (428.423 raw, 150.852 gzip estimados).
+- `test:physics` completó **1/1** en Chromium/SwiftShader con Rapier integrado; queda extraer cooldowns, estado de partida, colisiones y coordinación. Sin evidencia visual nueva.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

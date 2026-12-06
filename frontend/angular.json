@@ -64,6 +64,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "pickup-core.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "render3d.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
