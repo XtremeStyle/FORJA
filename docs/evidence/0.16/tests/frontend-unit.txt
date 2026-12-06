@@ -1,0 +1,516 @@
+TAP version 13
+# Subtest: catalog puzzle first has a valid bounded solution
+ok 1 - catalog puzzle first has a valid bounded solution
+  ---
+  duration_ms: 1.574787
+  ...
+# Subtest: catalog puzzle route has a valid bounded solution
+ok 2 - catalog puzzle route has a valid bounded solution
+  ---
+  duration_ms: 0.382066
+  ...
+# Subtest: catalog puzzle precision has a valid bounded solution
+ok 3 - catalog puzzle precision has a valid bounded solution
+  ---
+  duration_ms: 0.200269
+  ...
+# Subtest: catalog puzzle cycles has a valid bounded solution
+ok 4 - catalog puzzle cycles has a valid bounded solution
+  ---
+  duration_ms: 0.269017
+  ...
+# Subtest: catalog puzzle sensor has a valid bounded solution
+ok 5 - catalog puzzle sensor has a valid bounded solution
+  ---
+  duration_ms: 0.256372
+  ...
+# Subtest: collision rejects and does not move through a wall
+ok 6 - collision rejects and does not move through a wall
+  ---
+  duration_ms: 0.206317
+  ...
+# Subtest: unknown instruction, empty and instruction budget rejected
+ok 7 - unknown instruction, empty and instruction budget rejected
+  ---
+  duration_ms: 0.304677
+  ...
+# Subtest: unfinished route is not completion
+ok 8 - unfinished route is not completion
+  ---
+  duration_ms: 0.183508
+  ...
+# Subtest: four unique public cosmetic missions
+ok 9 - four unique public cosmetic missions
+  ---
+  duration_ms: 1.192191
+  ...
+# Subtest: guest never appears to own reward
+ok 10 - guest never appears to own reward
+  ---
+  duration_ms: 0.345197
+  ...
+# Subtest: valid initial server snapshot
+ok 11 - valid initial server snapshot
+  ---
+  duration_ms: 0.444728
+  ...
+# Subtest: rejected duplicated mission IDs
+ok 12 - rejected duplicated mission IDs
+  ---
+  duration_ms: 0.228863
+  ...
+# Subtest: rejected claimed but ineligible
+ok 13 - rejected claimed but ineligible
+  ---
+  duration_ms: 3.412343
+  ...
+# Subtest: status changes with server state
+ok 14 - status changes with server state
+  ---
+  duration_ms: 0.238705
+  ...
+# Subtest: malformed counters rejected
+ok 15 - malformed counters rejected
+  ---
+  duration_ms: 0.218978
+  ...
+# Subtest: rankings allow correct ties and count before efficiency
+ok 16 - rankings allow correct ties and count before efficiency
+  ---
+  duration_ms: 3.399466
+  ...
+# Subtest: invalid ranks, duplicate aliases, impossible scores rejected
+ok 17 - invalid ranks, duplicate aliases, impossible scores rejected
+  ---
+  duration_ms: 0.60838
+  ...
+# Subtest: empty public board is valid and row cap enforced
+ok 18 - empty public board is valid and row cap enforced
+  ---
+  duration_ms: 0.302549
+  ...
+# Subtest: private profile totals match stored bests
+ok 19 - private profile totals match stored bests
+  ---
+  duration_ms: 0.625739
+  ...
+# Subtest: three different local stages, progressive difficulty
+ok 20 - three different local stages, progressive difficulty
+  ---
+  duration_ms: 1.475905
+  ...
+# Subtest: cannot advance without completed win; duplicate finish ignored
+ok 21 - cannot advance without completed win; duplicate finish ignored
+  ---
+  duration_ms: 0.43781
+  ...
+# Subtest: draw retries same stage, loss resets all wins
+ok 22 - draw retries same stage, loss resets all wins
+  ---
+  duration_ms: 0.33519
+  ...
+# Subtest: only three wins produce championship, then restart
+ok 23 - only three wins produce championship, then restart
+  ---
+  duration_ms: 0.265374
+  ...
+# Subtest: valid default profile
+ok 24 - valid default profile
+  ---
+  duration_ms: 1.654316
+  ...
+# Subtest: reject locked equipped item
+ok 25 - reject locked equipped item
+  ---
+  duration_ms: 0.340266
+  ...
+# Subtest: reject duplicate catalog
+ok 26 - reject duplicate catalog
+  ---
+  duration_ms: 0.201271
+  ...
+# Subtest: reject malformed server colors
+ok 27 - reject malformed server colors
+  ---
+  duration_ms: 0.245042
+  ...
+# Subtest: choose only unlocked items of correct slot
+ok 28 - choose only unlocked items of correct slot
+  ---
+  duration_ms: 2.611322
+  ...
+# Subtest: detect selection change
+ok 29 - detect selection change
+  ---
+  duration_ms: 0.243964
+  ...
+# Subtest: orbital puzzle verifies with bounded cycles
+ok 30 - orbital puzzle verifies with bounded cycles
+  ---
+  duration_ms: 4.830924
+  ...
+# Subtest: sensor puzzle exercises both outcomes
+ok 31 - sensor puzzle exercises both outcomes
+  ---
+  duration_ms: 0.884052
+  ...
+# Subtest: explicit path alone cannot satisfy the sensor lesson
+ok 32 - explicit path alone cannot satisfy the sensor lesson
+  ---
+  duration_ms: 0.345411
+  ...
+# Subtest: legacy stages reject advanced instructions
+ok 33 - legacy stages reject advanced instructions
+  ---
+  duration_ms: 0.337199
+  ...
+# Subtest: nested loops expand deterministically
+ok 34 - nested loops expand deterministically
+  ---
+  duration_ms: 0.374098
+  ...
+# Subtest: rejects invalid bounded program ["B2","E"]
+ok 35 - rejects invalid bounded program ["B2","E"]
+  ---
+  duration_ms: 0.208838
+  ...
+# Subtest: rejects invalid bounded program ["B3","F"]
+ok 36 - rejects invalid bounded program ["B3","F"]
+  ---
+  duration_ms: 0.245095
+  ...
+# Subtest: rejects invalid bounded program ["E","F"]
+ok 37 - rejects invalid bounded program ["E","F"]
+  ---
+  duration_ms: 0.152774
+  ...
+# Subtest: rejects invalid bounded program ["B2","B2","B2","F","E","E","E"]
+ok 38 - rejects invalid bounded program ["B2","B2","B2","F","E","E","E"]
+  ---
+  duration_ms: 0.552542
+  ...
+# Subtest: rejects invalid bounded program ["F","eval"]
+ok 39 - rejects invalid bounded program ["F","eval"]
+  ---
+  duration_ms: 0.664054
+  ...
+# Subtest: rejects invalid bounded program ["F",null]
+ok 40 - rejects invalid bounded program ["F",null]
+  ---
+  duration_ms: 0.261033
+  ...
+# Subtest: rejects invalid bounded program ["B3","B3","F","F","F","F","F","F","F","F","E","E"]
+ok 41 - rejects invalid bounded program ["B3","B3","F","F","F","F","F","F","F","F","E","E"]
+  ---
+  duration_ms: 0.154611
+  ...
+# Subtest: finite, deterministic PCM, below peak limit and correct duration
+ok 42 - finite, deterministic PCM, below peak limit and correct duration
+  ---
+  duration_ms: 213.270045
+  ...
+# Subtest: opening foley stays quiet before the slide and ends without a click
+ok 43 - opening foley stays quiet before the slide and ends without a click
+  ---
+  duration_ms: 56.795279
+  ...
+# Subtest: opening sample budget and input bounds
+ok 44 - opening sample budget and input bounds
+  ---
+  duration_ms: 115.463015
+  ...
+# Subtest: opening plays on the first visible supported visit
+ok 45 - opening plays on the first visible supported visit
+  ---
+  duration_ms: 1.646461
+  ...
+# Subtest: opening does not block when seen=true
+ok 46 - opening does not block when seen=true
+  ---
+  duration_ms: 5.407745
+  ...
+# Subtest: opening does not block when reducedMotion=true
+ok 47 - opening does not block when reducedMotion=true
+  ---
+  duration_ms: 0.207526
+  ...
+# Subtest: opening does not block when supported=false
+ok 48 - opening does not block when supported=false
+  ---
+  duration_ms: 0.159268
+  ...
+# Subtest: opening does not block when visible=false
+ok 49 - opening does not block when visible=false
+  ---
+  duration_ms: 0.167395
+  ...
+# Subtest: opening lasts below three seconds
+ok 50 - opening lasts below three seconds
+  ---
+  duration_ms: 0.29458
+  ...
+# Subtest: cold start message appears before request timeout
+ok 51 - cold start message appears before request timeout
+  ---
+  duration_ms: 0.277674
+  ...
+# Subtest: rate limit has human-readable feedback
+ok 52 - rate limit has human-readable feedback
+  ---
+  duration_ms: 0.780402
+  ...
+# Subtest: client error retains server validation
+ok 53 - client error retains server validation
+  ---
+  duration_ms: 0.542588
+  ...
+# Subtest: server and network failures do not expose internals
+ok 54 - server and network failures do not expose internals
+  ---
+  duration_ms: 0.661107
+  ...
+# Subtest: catalog has six options across two categories
+ok 55 - catalog has six options across two categories
+  ---
+  duration_ms: 1.472537
+  ...
+# Subtest: standard is unchanged
+ok 56 - standard is unchanged
+  ---
+  duration_ms: 5.451203
+  ...
+# Subtest: agility trades HP for speed without mutating the base
+ok 57 - agility trades HP for speed without mutating the base
+  ---
+  duration_ms: 0.246463
+  ...
+# Subtest: reserve tradeoff offsets agility
+ok 58 - reserve tradeoff offsets agility
+  ---
+  duration_ms: 0.282933
+  ...
+# Subtest: point cap cannot be bypassed
+ok 59 - point cap cannot be bypassed
+  ---
+  duration_ms: 0.200137
+  ...
+# Subtest: invalid category falls back to base
+ok 60 - invalid category falls back to base
+  ---
+  duration_ms: 0.186183
+  ...
+# Subtest: query requires explicit lab mode
+ok 61 - query requires explicit lab mode
+  ---
+  duration_ms: 0.552773
+  ...
+# Subtest: link contains ids only, no numerical stats
+ok 62 - link contains ids only, no numerical stats
+  ---
+  duration_ms: 1.827674
+  ...
+# Subtest: every valid combination has a bounded tradeoff and unchanged impact
+ok 63 - every valid combination has a bounded tradeoff and unchanged impact
+  ---
+  duration_ms: 1.017072
+  ...
+# Subtest: Angular asset declaration matches the production runtime allowlist
+ok 64 - Angular asset declaration matches the production runtime allowlist
+  ---
+  duration_ms: 3.064057
+  ...
+# Subtest: staged production assets keep the shared renderer and exclude obsolete UI
+ok 65 - staged production assets keep the shared renderer and exclude obsolete UI
+  ---
+  duration_ms: 60.834172
+  ...
+# Subtest: staged JS static relative imports resolve without the standalone legacy UI
+ok 66 - staged JS static relative imports resolve without the standalone legacy UI
+  ---
+  duration_ms: 13.833276
+  ...
+# Subtest: publish accepts lightweight application assets
+ok 67 - publish accepts lightweight application assets
+  ---
+  duration_ms: 9.074518
+  ...
+# Subtest: publish rejects evidence, secrets and compiled review artifacts
+ok 68 - publish rejects evidence, secrets and compiled review artifacts
+  ---
+  duration_ms: 4.678306
+  ...
+# Subtest: publish refuses links without reading the target
+ok 69 - publish refuses links without reading the target
+  ---
+  duration_ms: 3.513777
+  ...
+# Subtest: publish refuses an oversized individual asset
+ok 70 - publish refuses an oversized individual asset
+  ---
+  duration_ms: 2.762165
+  ...
+# Subtest: publish refuses total size beyond budget even with small individual files
+ok 71 - publish refuses total size beyond budget even with small individual files
+  ---
+  duration_ms: 13.992595
+  ...
+# Subtest: publish refuses empty tree
+ok 72 - publish refuses empty tree
+  ---
+  duration_ms: 5.804209
+  ...
+# Subtest: production audit has its own explicit budget
+ok 73 - production audit has its own explicit budget
+  ---
+  duration_ms: 7.613218
+  ...
+# Subtest: production refuses the obsolete standalone login and review UI
+ok 74 - production refuses the obsolete standalone login and review UI
+  ---
+  duration_ms: 4.925479
+  ...
+# Subtest: production refuses private handoff files even outside docs
+ok 75 - production refuses private handoff files even outside docs
+  ---
+  duration_ms: 1.386838
+  ...
+# Subtest: strict TAP gate accepts only a complete green suite
+ok 76 - strict TAP gate accepts only a complete green suite
+  ---
+  duration_ms: 3.420054
+  ...
+# Subtest: strict TAP gate rejects a skipped test despite successful exit
+ok 77 - strict TAP gate rejects a skipped test despite successful exit
+  ---
+  duration_ms: 2.577355
+  ...
+# Subtest: strict TAP gate rejects TODO even if the process exits successfully
+ok 78 - strict TAP gate rejects TODO even if the process exits successfully
+  ---
+  duration_ms: 0.331548
+  ...
+# Subtest: strict TAP gate rejects failures and cancellations
+ok 79 - strict TAP gate rejects failures and cancellations
+  ---
+  duration_ms: 0.42072
+  ...
+# Subtest: strict TAP gate rejects incomplete summaries or unsuccessful exit
+ok 80 - strict TAP gate rejects incomplete summaries or unsuccessful exit
+  ---
+  duration_ms: 0.710979
+  ...
+# Subtest: strict TAP gate rejects an empty suite
+ok 81 - strict TAP gate rejects an empty suite
+  ---
+  duration_ms: 0.430357
+  ...
+# Subtest: touch settings accept only supported layouts and clamp numeric controls
+ok 82 - touch settings accept only supported layouts and clamp numeric controls
+  ---
+  duration_ms: 2.064958
+  ...
+# Subtest: joystick deadzone is quiet and sensitivity preserves the normalized output bound
+ok 83 - joystick deadzone is quiet and sensitivity preserves the normalized output bound
+  ---
+  duration_ms: 0.490632
+  ...
+# Subtest: independent fingers can steer, hold a mechanism and boost simultaneously
+ok 84 - independent fingers can steer, hold a mechanism and boost simultaneously
+  ---
+  duration_ms: 0.748573
+  ...
+# Subtest: a control cannot be claimed by two fingers and one player cannot affect the other
+ok 85 - a control cannot be claimed by two fingers and one player cannot affect the other
+  ---
+  duration_ms: 0.352143
+  ...
+# Subtest: reconfiguring sensitivity and deadzone applies to the next joystick sample
+ok 86 - reconfiguring sensitivity and deadzone applies to the next joystick sample
+  ---
+  duration_ms: 0.577926
+  ...
+# Subtest: valid registration
+ok 87 - valid registration
+  ---
+  duration_ms: 2.992608
+  ...
+# Subtest: invalid handle
+ok 88 - invalid handle
+  ---
+  duration_ms: 0.59755
+  ...
+# Subtest: invalid email
+ok 89 - invalid email
+  ---
+  duration_ms: 0.364619
+  ...
+# Subtest: short password
+ok 90 - short password
+  ---
+  duration_ms: 0.245387
+  ...
+# Subtest: password confirmation
+ok 91 - password confirmation
+  ---
+  duration_ms: 0.416318
+  ...
+# Subtest: control characters
+ok 92 - control characters
+  ---
+  duration_ms: 2.287955
+  ...
+# Subtest: valid login
+ok 93 - valid login
+  ---
+  duration_ms: 0.408605
+  ...
+# Subtest: empty identifier
+ok 94 - empty identifier
+  ---
+  duration_ms: 0.174744
+  ...
+# Subtest: six unique preset finishes
+ok 95 - six unique preset finishes
+  ---
+  duration_ms: 1.084798
+  ...
+# Subtest: valid design including accented characters
+ok 96 - valid design including accented characters
+  ---
+  duration_ms: 1.455878
+  ...
+# Subtest: slot limited to five
+ok 97 - slot limited to five
+  ---
+  duration_ms: 1.233916
+  ...
+# Subtest: unsafe name rejected
+ok 98 - unsafe name rejected
+  ---
+  duration_ms: 0.616316
+  ...
+# Subtest: unknown options rejected
+ok 99 - unknown options rejected
+  ---
+  duration_ms: 0.225566
+  ...
+# Subtest: paint preserves original attributes
+ok 100 - paint preserves original attributes
+  ---
+  duration_ms: 0.248449
+  ...
+# Subtest: guest arena handoff uses only whitelisted cosmetic parameters
+ok 101 - guest arena handoff uses only whitelisted cosmetic parameters
+  ---
+  duration_ms: 1.350025
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 701.997423
+QUALITY PASS: 101/101; zero failures, cancellations, skips or TODOs.

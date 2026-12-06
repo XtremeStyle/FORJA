@@ -1,0 +1,36 @@
+PASS 1 | expected adapter (not silently substituted)
+PASS 2 | API responses not cached
+PASS 3 | anonymous profile denied
+PASS 4 | missing CSRF header rejected
+PASS 5 | foreign origin rejected
+PASS 6 | malformed JSON rejected
+PASS 7 | oversized JSON rejected before domain validation
+PASS 8 | extra privileged fields rejected
+PASS 9 | registered isolated account without exposing secrets
+PASS 10 | registered isolated account without exposing secrets
+PASS 11 | duplicate account rejected
+PASS 12 | wrong password rejected
+PASS 13 | session cookie and correct identity
+PASS 14 | session cookie and correct identity
+PASS 15 | independent sessions
+PASS 16 | guest cannot save design
+PASS 17 | client cannot choose owner
+PASS 18 | save blueprint
+PASS 19 | design persisted and isolated
+PASS 20 | cannot delete another account design
+PASS 21 | update design
+PASS 22 | delete own design
+PASS 23 | XP cannot be supplied by client
+PASS 24 | collision cannot award XP
+PASS 25 | verified completion awards XP
+PASS 26 | repeating completion cannot duplicate XP
+PASS 27 | progress isolated by account
+PASS 28 | verified score
+PASS 29 | alias private by default
+PASS 30 | explicit opt-in publishes alias
+PASS 31 | opt-out immediately removes alias
+PASS 32 | cookie exists in client
+PASS 33 | logout succeeds
+PASS 34 | revoked token rejected even if replayed
+PASS 35 | other session unaffected
+TOTAL: 35 contract checks passed against java-jdbc-local; dispose of the test database.

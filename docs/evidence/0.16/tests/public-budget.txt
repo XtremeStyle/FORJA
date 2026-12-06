@@ -1,0 +1,43 @@
+{
+  "tree": "public",
+  "fileCount": 69,
+  "raw": 1027479,
+  "gzipEstimate": 309819,
+  "limits": {
+    "total": 1572864,
+    "single": 524288
+  },
+  "largest": [
+    {
+      "path": "arena/runtime/chunks/three-core-BWs-6j3Y.js",
+      "raw": 523337,
+      "gzip": 129724
+    },
+    {
+      "path": "arena/runtime/app.js",
+      "raw": 88471,
+      "gzip": 34010
+    },
+    {
+      "path": "legacy/styles.css",
+      "raw": 46195,
+      "gzip": 11352
+    },
+    {
+      "path": "arena/arena.css",
+      "raw": 34338,
+      "gzip": 8384
+    },
+    {
+      "path": "legacy/app.js",
+      "raw": 31234,
+      "gzip": 10889
+    },
+    {
+      "path": "arena/app.js",
+      "raw": 29877,
+      "gzip": 10383
+    }
+  ],
+  "failures": []
+}

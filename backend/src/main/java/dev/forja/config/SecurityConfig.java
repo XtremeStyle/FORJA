@@ -6,7 +6,10 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,12 +25,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Configuration
 public class SecurityConfig {
     @Bean SecurityFilterChain security(HttpSecurity http,AuthService auth,SessionCookies cookies,@Value("${forja.public-origin}") String origin)throws Exception {
-        // Custom CSRF defense: exact trusted Origin + non-simple header, no cross-origin CORS.
+        // Custom CSRF defense: exact allowlisted Origins + non-simple header, no cross-origin CORS.
+        Set<String> trustedOrigins=Arrays.stream(origin.split(",")).map(String::trim).filter(s->!s.isEmpty()).collect(Collectors.toUnmodifiableSet());
+        if(trustedOrigins.isEmpty())throw new IllegalStateException("At least one trusted frontend origin is required.");
         var guard=new OncePerRequestFilter(){
             @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException {
                 if(req.getRequestURI().startsWith("/api/")) {
                     res.setHeader("Cache-Control","no-store");
-                    if(!List.of("GET","HEAD","OPTIONS").contains(req.getMethod())&&(!origin.equals(req.getHeader("Origin"))||!"1".equals(req.getHeader("X-Forja-Client")))){write(res,403,"CSRF_REJECTED","Origen de solicitud no permitido.");return;}
+                    if(!List.of("GET","HEAD","OPTIONS").contains(req.getMethod())&&(!trustedOrigins.contains(req.getHeader("Origin"))||!"1".equals(req.getHeader("X-Forja-Client")))){write(res,403,"CSRF_REJECTED","Origen de solicitud no permitido.");return;}
                     if(List.of("/api/auth/me","/api/pilot/loadout","/api/workshop","/api/workshop/save","/api/workshop/delete","/api/workshop/modules","/api/academy","/api/academy/complete","/api/career","/api/career/claim","/api/equipment","/api/championship/me","/api/championship/submit","/api/championship/visibility").contains(req.getRequestURI())){
                         try{Pilot pilot=auth.me(cookies.read(req));var context=SecurityContextHolder.createEmptyContext();context.setAuthentication(new UsernamePasswordAuthenticationToken(pilot.id(),null,List.of(new SimpleGrantedAuthority("ROLE_PILOT"))));SecurityContextHolder.setContext(context);}catch(AuthException e){write(res,401,e.code(),e.getMessage());return;}
                     }

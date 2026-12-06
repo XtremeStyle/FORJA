@@ -32,3 +32,21 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
 @media(max-width:680px){.broadcast{gap:8px;min-height:32px;padding:5px 8px;margin-top:4px;font-size:10px}.broadcast-label{font-size:9px;letter-spacing:.04em}.broadcast-label svg{width:12px;height:12px}}
 @media(max-height:480px) and (orientation:landscape){.broadcast{min-height:25px;padding:3px 8px;margin-top:3px}.battle:has(.touch-deck:not([hidden])):has(.broadcast:not([hidden])) .field-view{height:calc(100dvh - 254px);min-height:145px}}
 @media(prefers-reduced-motion:reduce){.modal{animation:none!important}}.reduce-motion .modal{animation:none!important}
+
+/* Thumb-first controls: safe areas, a true handedness switch and usable action targets. */
+.touch-deck{--touch-scale:1;--touch-opacity:.9;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);opacity:var(--touch-opacity)}
+.touch-deck[data-layout="left"] .touch-player:not([data-player="1"]){flex-direction:row-reverse}
+.stick{width:calc(112px * var(--touch-scale));height:calc(112px * var(--touch-scale));background-position:center}
+.stick{background:radial-gradient(circle at var(--origin-x,50%) var(--origin-y,50%),#152635 0 18px,#213846 19px 20px,#152635 21px 38px,#213846 39px 40px,#152635 41px 58px,#213846 59px 60px,#152635 61px 100%)}
+.stick:before,.stick:after{left:var(--origin-x,50%);top:var(--origin-y,50%)}.stick:before{transform:translate(-50%,-50%)}.stick:after{transform:translate(-50%,-50%) rotate(90deg)}
+.stick .nub{transform:translate(calc(var(--origin-x, 50%) - 50% + var(--x, 0px)),calc(var(--origin-y, 50%) - 50% + var(--y, 0px)))}
+.touch-button{min-height:50px;padding:7px 8px;font-size:11px;user-select:none;-webkit-user-select:none}
+.touch-button[data-touch="action"]{min-height:54px}
+.touch-button small{font-size:9px}
+.touch-player{border-color:#344653;background:#101d28d9}
+.settings-heading{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.range-option{display:grid;grid-template-columns:minmax(95px,1fr) minmax(110px,1.4fr) 42px}.range-option input{width:100%;accent-color:var(--accent);touch-action:pan-y}.range-option output{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+@media(max-width:600px){.touch-deck{padding-bottom:env(safe-area-inset-bottom)}.touch-player{padding:7px 9px}.stick{width:calc(104px * var(--touch-scale));height:calc(104px * var(--touch-scale))}.touch-buttons{gap:6px}.touch-button{min-height:50px}.touch-button[data-touch="action"]{min-height:54px}.touch-deck:has(.touch-player:nth-child(2)) .touch-player{flex-direction:column}.touch-deck[data-layout="left"] .touch-player:not([data-player="1"]){flex-direction:column-reverse}}
+@media(max-width:600px) and (orientation:portrait){.battle:has(.touch-deck:not([hidden])) .field-view{height:clamp(170px,26dvh,240px);min-height:170px}.battle:has(.touch-deck:not([hidden])) .power-chip small{display:none}.battle:has(.touch-deck:not([hidden])) .power-chip{padding:3px 4px}.battle:has(.touch-deck:not([hidden])) .touch-player{padding-block:3px}}
+@media(max-width:600px){.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-player{flex-direction:row}.touch-deck[data-layout="left"]:not(:has(.touch-player:nth-child(2))) .touch-player{flex-direction:row-reverse}.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-label{display:none}.touch-deck:not(:has(.touch-player:nth-child(2))) .touch-buttons{width:58%;max-width:none}}
+@media(max-height:550px) and (orientation:landscape){.touch-deck{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));padding:0}.touch-player{flex-direction:row!important}.touch-player .stick{width:calc(94px * var(--touch-scale));height:calc(94px * var(--touch-scale))}.touch-buttons{max-width:156px;width:22vw;gap:5px}.touch-button,.touch-button[data-touch="action"]{min-height:48px;font-size:9px;padding:4px}.touch-player:only-child .touch-buttons{margin-left:auto}.touch-deck[data-layout="left"] .touch-player:not([data-player="1"]){flex-direction:row-reverse!important}.touch-deck:has(.touch-player:nth-child(2)) .touch-player{flex-direction:row!important}}

@@ -1,0 +1,25 @@
+PASS 1 | authenticated atlas_demo
+PASS 2 | authenticated lynx_demo
+PASS 3 | anonymous list rejected
+PASS 4 | anonymous save rejected
+PASS 5 | CSRF header/origin required
+PASS 6 | new pilot list empty
+PASS 7 | create valid blueprint
+PASS 8 | list returns saved configuration
+PASS 9 | other pilot isolated
+PASS 10 | other pilot cannot delete owner design
+PASS 11 | sixth slot rejected
+PASS 12 | unknown chassis rejected
+PASS 13 | arbitrary color rejected
+PASS 14 | markup rejected
+PASS 15 | unexpected owner field rejected
+PASS 16 | unexpected combat stat rejected
+PASS 17 | update chosen slot
+PASS 18 | no duplicate after update
+PASS 19 | same slot for other account
+PASS 20 | delete succeeds
+PASS 21 | delete scoped to owner
+PASS 22 | cleanup test data
+PASS 23 | logout
+PASS 24 | revoked session rejected
+TOTAL: 24 HTTP checks passed

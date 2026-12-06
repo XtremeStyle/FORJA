@@ -1,0 +1,13 @@
+Node v22.12.0 (mise project pin)
+Angular CLI 21.2.32
+glob 14.0.6
+minimatch 11.0.10
+tar 8.0.2
+
+Procedure:
+1. npm install --package-lock-only
+2. npm ci
+3. npm audit
+
+Result: clean install; 0 vulnerabilities.
+The package overrides apply to transitive development/build tools. No direct production dependency was added or replaced.

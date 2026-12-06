@@ -1,0 +1,22 @@
+PASS 1 | authenticated Volt
+PASS 2 | authenticated Lynx
+PASS 3 | guest cannot submit
+PASS 4 | initial progress
+PASS 5 | rejects B2,E
+PASS 6 | rejects B2,B2,B2,F,E,E,E
+PASS 7 | rejects B3,F
+PASS 8 | rejects E,F
+PASS 9 | rejects B3,B3,F,F,F,F,F,F,F,F,E,E
+PASS 10 | rejects F,eval
+PASS 11 | sensor objective enforced
+PASS 12 | collision rejected
+PASS 13 | no XP from errors
+PASS 14 | loop reward
+PASS 15 | sensor reward
+PASS 16 | repeat idempotent
+PASS 17 | separate accounts
+PASS 18 | career integrates five circuits
+PASS 19 | original graduation cannot be skipped
+PASS 20 | logout
+PASS 21 | revoked session
+TOTAL: 21 checks passed

@@ -1,0 +1,9 @@
+PASS: repair cap, disabled at full health, respawn and damage-stage recovery
+PASS: shield mitigation, regular contact damage and skill combo without damage bonus
+PASS: energy cap, charge-rate boost and timed expiration
+PASS: simultaneous pickup tie, fair nearest collector, reset and pad rotation
+PASS: easy AI active simulation, hits=7, modules=0
+PASS: normal AI active simulation, hits=16, modules=0
+PASS: hard AI active simulation, hits=12, modules=4
+PASS: difficulty cadence and complete control mapping
+PASS: workshop paint reaches actual game bot without altering game stats or P2

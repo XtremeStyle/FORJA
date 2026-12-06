@@ -5,6 +5,7 @@ This does not replace native browser, HTTPS, concurrency, migration or security 
 """
 import argparse
 import http.cookiejar
+import ipaddress
 import json
 import urllib.error
 import urllib.request
@@ -19,10 +20,25 @@ def loopback_origin(value):
     return value
 
 
+def review_origin(value):
+    parsed = urlsplit(value)
+    if parsed.scheme != 'http' or not parsed.port or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        raise argparse.ArgumentTypeError('Use an explicit HTTP origin with port, without path.')
+    if parsed.hostname in ('127.0.0.1', 'localhost', '::1'):
+        return value
+    try:
+        address = ipaddress.ip_address(parsed.hostname)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('Review origins must be loopback or a private IPv4 address.') from error
+    if address.version != 4 or not any(address in network for network in (ipaddress.ip_network('10.0.0.0/8'), ipaddress.ip_network('172.16.0.0/12'), ipaddress.ip_network('192.168.0.0/16'))):
+        raise argparse.ArgumentTypeError('Review origins must be loopback or a private IPv4 address.')
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', type=loopback_origin, default='http://127.0.0.1:8080')
-    parser.add_argument('--origin', type=loopback_origin, default='http://localhost:4200')
+    parser.add_argument('--origin', type=review_origin, default='http://localhost:4200')
     parser.add_argument('--adapter', choices=['spring-postgresql', 'java-jdbc-local'], default='spring-postgresql')
     parser.add_argument('--disposable', action='store_true', required=True, help='Confirm the DB is isolated and can be discarded.')
     args = parser.parse_args()

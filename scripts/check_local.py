@@ -98,7 +98,7 @@ def main():
         else:
             build_ok = record('java-sql-parity', ['sh','RECONSTRUIR_PREVIEW.sh'])
             record('frontend-unit', ['node','frontend/scripts/strict-tests.mjs'])
-            record('quality-gate-unit', [sys.executable,'-m','unittest','discover','-s','tests','-p','test_quality_gate.py'])
+            record('quality-gate-unit', [sys.executable,'-m','unittest','discover','-s','tests','-p','test_*.py'])
             record('arena-unit', ['node','frontend/scripts/strict-tests.mjs','tests/arena/units.mjs','tests/arena/replay.test.mjs','tests/cinematic/units.mjs'])
             record('legacy-regression', ['node','tests/legacy/powerups.mjs'])
             record('public-budget', ['node','frontend/scripts/audit-publish.mjs'])

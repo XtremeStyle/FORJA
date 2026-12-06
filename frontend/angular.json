@@ -56,7 +56,8 @@
             ],
             "styles": [
               "src/tailwind.css",
-              "src/styles.css"
+              "src/styles.css",
+              "public/assets/scenes.css"
             ],
             "outputPath": "dist/forja"
           },

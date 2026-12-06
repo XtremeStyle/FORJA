@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: dev.forja.career.MissionTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in dev.forja.career.MissionTest

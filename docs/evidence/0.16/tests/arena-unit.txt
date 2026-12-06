@@ -1,0 +1,151 @@
+TAP version 13
+# Subtest: sampling remains bounded even in unlimited training
+ok 1 - sampling remains bounded even in unlimited training
+  ---
+  duration_ms: 39.971192
+  ...
+# Subtest: snapshot does not share mutable bot, power or particle fields
+ok 2 - snapshot does not share mutable bot, power or particle fields
+  ---
+  duration_ms: 0.530587
+  ...
+# Subtest: strongest recorded impact retains context after later rounds
+ok 3 - strongest recorded impact retains context after later rounds
+  ---
+  duration_ms: 2.482068
+  ...
+# Subtest: greater impact replaces highlight, not old round footage
+ok 4 - greater impact replaces highlight, not old round footage
+  ---
+  duration_ms: 1.172536
+  ...
+# Subtest: interpolated positions and shortest angle, clamp boundaries
+ok 5 - interpolated positions and shortest angle, clamp boundaries
+  ---
+  duration_ms: 1.032994
+  ...
+# Subtest: pause cancels scheduling and resume schedules exactly once
+ok 6 - pause cancels scheduling and resume schedules exactly once
+  ---
+  duration_ms: 1.64153
+  ...
+# Subtest: empty and duplicate timestamps never create invalid clip
+ok 7 - empty and duplicate timestamps never create invalid clip
+  ---
+  duration_ms: 0.67836
+  ...
+# Subtest: dead zone and finite inputs
+ok 8 - dead zone and finite inputs
+  ---
+  duration_ms: 2.776235
+  ...
+# Subtest: joystick direction and radial clamp
+ok 9 - joystick direction and radial clamp
+  ---
+  duration_ms: 0.380764
+  ...
+# Subtest: pointer ownership and simultaneous buttons
+ok 10 - pointer ownership and simultaneous buttons
+  ---
+  duration_ms: 0.66588
+  ...
+# Subtest: two touch players remain independent; reset cancels all
+ok 11 - two touch players remain independent; reset cancels all
+  ---
+  duration_ms: 0.354633
+  ...
+# Subtest: invalid controls rejected
+ok 12 - invalid controls rejected
+  ---
+  duration_ms: 0.275101
+  ...
+# Subtest: touch and keyboard merge without exceeding bounds
+ok 13 - touch and keyboard merge without exceeding bounds
+  ---
+  duration_ms: 0.770046
+  ...
+# Subtest: adaptive resolution stays in range
+ok 14 - adaptive resolution stays in range
+  ---
+  duration_ms: 0.435678
+  ...
+# Subtest: guided steps require actual game telemetry
+ok 15 - guided steps require actual game telemetry
+  ---
+  duration_ms: 0.26676
+  ...
+# Subtest: narration throttled and explicitly opt-in
+ok 16 - narration throttled and explicitly opt-in
+  ---
+  duration_ms: 0.94038
+  ...
+# Subtest: narrator degrades safely without device voice
+ok 17 - narrator degrades safely without device voice
+  ---
+  duration_ms: 0.821111
+  ...
+# Subtest: match result clearly separates local and AI
+ok 18 - match result clearly separates local and AI
+  ---
+  duration_ms: 0.418903
+  ...
+# Subtest: broadcast uses contextual name and round
+ok 19 - broadcast uses contextual name and round
+  ---
+  duration_ms: 2.070242
+  ...
+# Subtest: commentary cooldown does not hide start or final
+ok 20 - commentary cooldown does not hide start or final
+  ---
+  duration_ms: 0.422014
+  ...
+# Subtest: identity and humor opt-out
+ok 21 - identity and humor opt-out
+  ---
+  duration_ms: 5.063092
+  ...
+# Subtest: module and streak labels from whitelisted game events
+ok 22 - module and streak labels from whitelisted game events
+  ---
+  duration_ms: 0.60381
+  ...
+# Subtest: unknown events and malformed payloads rejected
+ok 23 - unknown events and malformed payloads rejected
+  ---
+  duration_ms: 0.303346
+  ...
+# Subtest: KO priority; repeat suppressed
+ok 24 - KO priority; repeat suppressed
+  ---
+  duration_ms: 0.290281
+  ...
+# Subtest: reset permits new match announcements
+ok 25 - reset permits new match announcements
+  ---
+  duration_ms: 0.494699
+  ...
+# Subtest: speech lifecycle ducks and unducks; stale callbacks ignored
+ok 26 - speech lifecycle ducks and unducks; stale callbacks ignored
+  ---
+  duration_ms: 0.964024
+  ...
+# Subtest: pending voice queue and disabled speech do not accumulate
+ok 27 - pending voice queue and disabled speech do not accumulate
+  ---
+  duration_ms: 0.566212
+  ...
+# Subtest: short scene animation is nonblocking and reduced-motion safe
+ok 28 - short scene animation is nonblocking and reduced-motion safe
+  ---
+  duration_ms: 0.714542
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.493957
+QUALITY PASS: 28/28; zero failures, cancellations, skips or TODOs.

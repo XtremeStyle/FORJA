@@ -1,0 +1,64 @@
+{
+  "origin": "http://192.168.1.16:4200",
+  "browser": "Chromium + SwiftShader (software)",
+  "passed": 6,
+  "results": [
+    {
+      "device": "desktop",
+      "renderer": "webgl",
+      "size": [
+        1201,
+        438
+      ],
+      "performance": "WebGL · 8 FPS · 90%",
+      "screenshot": "desktop.png"
+    },
+    {
+      "device": "mobile-portrait",
+      "renderer": "webgl",
+      "size": [
+        372,
+        217
+      ],
+      "performance": "WebGL · 22 FPS · 90%",
+      "screenshot": "mobile-portrait.png"
+    },
+    {
+      "device": "mobile-landscape",
+      "renderer": "webgl",
+      "size": [
+        826,
+        143
+      ],
+      "performance": "WebGL · 13 FPS · 90%",
+      "screenshot": "mobile-landscape.png"
+    },
+    {
+      "device": "desktop",
+      "renderer": "three",
+      "size": [
+        1201,
+        438
+      ],
+      "performance": "Three.js · 4 FPS · 90%"
+    },
+    {
+      "device": "mobile-portrait",
+      "renderer": "three",
+      "size": [
+        372,
+        217
+      ],
+      "performance": "Three.js · 12 FPS · 90%"
+    },
+    {
+      "device": "mobile-landscape",
+      "renderer": "three",
+      "size": [
+        826,
+        143
+      ],
+      "performance": "Three.js · 14 FPS · 90%"
+    }
+  ]
+}

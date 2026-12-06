@@ -1,0 +1,24 @@
+PASS 1 | login atlas_demo
+PASS 2 | login lynx_demo
+PASS 3 | anonymous get blocked
+PASS 4 | anonymous write blocked
+PASS 5 | CSRF blocked
+PASS 6 | must save blueprint first
+PASS 7 | saved blueprint
+PASS 8 | other account cannot use owner slot
+PASS 9 | catalog and point cap
+PASS 10 | initial unlocks
+PASS 11 | locked module rejected
+PASS 12 | over budget rejected
+PASS 13 | wrong category rejected
+PASS 14 | client stats rejected
+PASS 15 | owner override rejected
+PASS 16 | save module
+PASS 17 | read back saved module
+PASS 18 | owner isolation
+PASS 19 | verified academy circuit
+PASS 20 | claim unlock
+PASS 21 | unlocked module persists
+PASS 22 | delete cascades
+PASS 23 | session revocation
+TOTAL: 23 HTTP checks passed
