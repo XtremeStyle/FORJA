@@ -38,6 +38,18 @@ test('production audit has its own explicit budget', t => {
   const dir = fixture(t); writeFileSync(join(dir, 'bundle.js'), Buffer.alloc(600 * 1024));
   assert.deepEqual(auditPublish(dir, { production: true }).failures, []);
 });
+test('production permits only the bounded lazy Rapier WASM exception', t => {
+  const dir = fixture(t); mkdirSync(join(dir, 'arena', 'runtime', 'assets'), { recursive: true });
+  const wasm = join(dir, 'arena', 'runtime', 'assets', 'rapier_wasm3d_bg-a1b2c3d4.wasm');
+  writeFileSync(wasm, Buffer.alloc(3 * 1024 * 1024));
+  assert.deepEqual(auditPublish(dir, { production: true }).failures, []);
+  assert.match(auditPublish(dir).failures.join(' '), /File exceeds budget/);
+  writeFileSync(join(dir, 'arena', 'runtime', 'assets', 'other.wasm'), Buffer.alloc(2 * 1024 * 1024));
+  assert.match(auditPublish(dir, { production: true }).failures.join(' '), /File exceeds budget/);
+  writeFileSync(wasm, Buffer.alloc(3.6 * 1024 * 1024));
+  const oversized = auditPublish(dir, { production: true });
+  assert.match(oversized.failures.join(' '), /File exceeds budget/);
+});
 
 test('production refuses the obsolete standalone login and review UI', t => {
   const dir = fixture(t); mkdirSync(join(dir, 'legacy'));

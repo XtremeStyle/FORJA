@@ -25,7 +25,11 @@ export function auditPublish(directory, { production = false } = {}) {
       if (e.isDirectory()) walk(p);
       else if (e.isFile()) {
         const raw = lstatSync(p).size;
-        if (raw > limits.single) { failures.push(`File exceeds budget: ${name}`); entries.push({ path: name, raw, gzip: null }); continue; }
+        // Rapier's opt-in physics runtime is one WASM module; keep its exception
+        // bounded and retain the aggregate production budget.
+        if (raw > limits.single && !(production && name.startsWith('arena/runtime/assets/rapier_wasm3d_bg-') && name.endsWith('.wasm') && raw <= 3.5 * 1024 * 1024)) {
+          failures.push(`File exceeds budget: ${name}`); entries.push({ path: name, raw, gzip: null }); continue;
+        }
         entries.push({ path: name, raw, gzip: gzipSync(readFileSync(p)).length });
       } else failures.push(`Unsupported file: ${name}`);
     }

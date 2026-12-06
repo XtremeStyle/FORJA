@@ -2,6 +2,10 @@
 
 Entrega acumulativa 0.13.0 — portal, arena multiplataforma, taller, academia, carrera con progreso SQL y audio procedural. Proyecto académico Aulas de Ciudad. El objetivo es una aplicación web multiplataforma, no un ejecutable ligado a Windows. El portal nuevo no depende del antiguo LocalStorage para autenticar cuentas.
 
+## Revisión jugable actual
+
+En el entorno local activo, abre [Arena FORJA](http://192.168.1.16:4200/arena/) para la ruta estable. El prototipo de física Rapier se activa con [Arena + Rapier experimental](http://192.168.1.16:4200/arena/index.html?physics=rapier). Rapier se descarga solo al comenzar una partida con ese parámetro; mantén la ruta estable para una partida de referencia. Esta dirección es una IP privada de la sesión actual y puede cambiar al reiniciar el servidor. El motor Rapier aún no está seleccionado para producción.
+
 ## Inicio para Codex
 
 **Paquete final de traspaso:** leer `PROMPT_CODEX.md` y `docs/TRANSFER_AUDIT.md`; verificar `sha256sum -c MANIFEST.sha256` desde la raíz extraída. La puerta de calidad exige todas las pruebas unitarias ejecutadas y aprobadas, sin omitidas, canceladas, TODO ni errores. Una suite no ejecutada no pasa. Las instrucciones actuales de esos documentos prevalecen sobre las notas históricas.

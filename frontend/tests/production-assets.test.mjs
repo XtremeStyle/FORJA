@@ -20,12 +20,18 @@ function stage(t) {
     if (name.startsWith('legacy/') && !LEGACY_RUNTIME.includes(name.slice(7))) continue;
     const target = join(dir, name); mkdirSync(dirname(target), { recursive: true }); copyFileSync(file, target);
   }
+  const arenaRuntime = join(root, 'build/arena/runtime');
+  if (existsSync(arenaRuntime)) for (const file of list(arenaRuntime)) {
+    const name = relative(arenaRuntime, file), target = join(dir, 'arena/runtime', name);
+    mkdirSync(dirname(target), { recursive: true }); copyFileSync(file, target);
+  }
   return dir;
 }
 test('Angular asset declaration matches the production runtime allowlist', () => {
   assert.deepEqual(assets[0], {glob:'**/*',input:'public',output:'/',ignore:['legacy/**','**/package.json']});
-  assert.deepEqual(assets.slice(1).map(e=>e.glob).sort(), [...LEGACY_RUNTIME].sort());
-  assert.ok(assets.slice(1).every(e=>e.input==='public/legacy'&&e.output==='/legacy/'));
+  assert.deepEqual(assets[1], {glob:'**/*',input:'build/arena/runtime',output:'/arena/runtime'});
+  assert.deepEqual(assets.slice(2).map(e=>e.glob).sort(), [...LEGACY_RUNTIME].sort());
+  assert.ok(assets.slice(2).every(e=>e.input==='public/legacy'&&e.output==='/legacy/'));
 });
 test('staged production assets keep the shared renderer and exclude obsolete UI', t => {
   const dir=stage(t);

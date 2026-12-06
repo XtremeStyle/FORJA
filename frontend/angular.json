@@ -24,6 +24,11 @@
                 ]
               },
               {
+                "glob": "**/*",
+                "input": "build/arena/runtime",
+                "output": "/arena/runtime"
+              },
+              {
                 "glob": "audio.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

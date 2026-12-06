@@ -34,6 +34,18 @@ También se lanzó Quick Practice en la arena real para 12 lecturas de HUD por r
 
 El ciclo de vida se ejercitó 10 veces por renderer de juego: iniciar práctica, dejar simular, pausar y volver al hangar. Hubo cero excepciones de página en legacy y Three. El heap JS osciló 4,4–9,2 MB en legacy y 7,9–14,6 MB en Three durante las 10 muestras; `performance.memory` incluye recolección variable y no mide GPU, así que **no prueba ni descarta fugas**. Falta repetir 10 ciclos para Workshop y repetición y revisar memoria con herramientas nativas.
 
+## Slice de física Rapier en la arena: 6 de diciembre de 2026
+
+`/arena/index.html?physics=rapier` activa un adaptador experimental para las partidas actuales. Rapier 3D aporta gravedad, cuerpos de chasis, suelo, límites y obstáculos; la actualización fija existente sigue marcando 60 pasos/s. Controles, IA, energía, carga, daño, puntuación, golpes, HUD, cámara, partículas, audio y rondas continúan bajo las reglas actuales de FORJA. Al iniciar una ronda se recolocan los cuerpos y al salir se libera el mundo Rapier. El parámetro no cambia el renderer. La URL sin parámetro conserva la física cinemática y no descarga el WASM.
+
+La compilación carga el adaptador de forma diferida: el JS adicional mide 280 KB raw (49 KB gzip estimados) y el WASM 3,08 MB raw (1,18 MB gzip estimados). La salida temporal de Vite vive en `frontend/build/arena/runtime`; Angular la copia a `/arena/runtime`. La auditoría de publicación conserva su límite agregado y permite únicamente ese WASM Rapier acotado hasta 3,5 MiB dentro de `dist`. La carpeta fuente `public/` conserva su presupuesto original. `vite-plugin-wasm` habilita el import ESM y la licencia de Rapier es Apache-2.0.
+
+Prueba headless/SwiftShader, sin guardar capturas: el humo de navegador inició Rapier, recibió el WASM con HTTP 200, movió el piloto con teclado y no tuvo excepciones; la ruta predeterminada también se movió y no solicitó archivos Rapier. Resultado estricto: 1/1 suite de integración. Ambas variantes rondaron 9 FPS bajo SwiftShader en esa ejecución; no es rendimiento de GPU. La arena con GPU local probada en la sección anterior correspondía a la física cinemática anterior, así que **no** valida todavía el rendimiento, balance, impactos, volteo/recuperación, repetición, copa ni ciclos de destrucción de Rapier en hardware.
+
+La misma suite se amplió a diez salidas al hangar y reinicios seguidos de Rapier (diez ciclos completos después de la primera partida). El renderer y la física se volvieron a inicializar en cada vuelta y no hubo errores de página ni de WASM. Esto comprueba el flujo de dispose/recreación en Chromium headless; no demuestra ausencia de fugas ni mide memoria/GPU. `npm run test:physics` ejecuta esa prueba contra `FORJA_BROWSER_URL` y no toma ni guarda capturas.
+
+Estado: slice de movimiento y colisiones de arena utilizable de forma optativa para revisión; no seleccionado para producción. La ruta predeterminada y el fallback siguen intactos. Antes de promoverlo faltan regresiones de impactos/recuperación y repetición, 10 ciclos de vida para Workshop/replay, perfiles de GPU prolongados, dispositivo físico y validación manual de sensación.
+
 ## Prototipo comparable
 
 `frontend/tests/engine/` contiene una escena de diagnóstico temporal: estadio básico, dos cuerpos rectangulares dinámicos, piso, cuatro paredes y 28 parachoques esféricos. Las cuatro parejas ejecutan la misma secuencia de impulsos y paso fijo de física a 60 Hz. El visor y el runner son herramientas locales; no forman parte de `frontend/public` ni de Angular `dist`.

@@ -4,6 +4,7 @@ preview/classes/
 preview/site/
 frontend/node_modules/
 frontend/dist/
+frontend/build/
 frontend/.angular/
 frontend/public/_redirects
 backend/target/

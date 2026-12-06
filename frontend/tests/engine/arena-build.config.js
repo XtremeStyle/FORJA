@@ -1,16 +1,19 @@
 import { defineConfig } from 'vite';
+import wasm from 'vite-plugin-wasm';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export default defineConfig({
+  plugins: [wasm()],
+  optimizeDeps: { exclude: ['@dimforge/rapier3d'] },
   root: frontend,
   base: './',
   publicDir: false,
   build: {
-    outDir: resolve(frontend, 'public/arena/runtime'),
+    outDir: resolve(frontend, 'build/arena/runtime'),
     emptyOutDir: true,
-    target: 'es2020',
+    target: 'esnext',
     rollupOptions: {
       input: resolve(frontend, 'public/arena/app.js'),
       output: {

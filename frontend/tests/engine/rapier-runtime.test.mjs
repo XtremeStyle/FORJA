@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
+const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium';
+
+test('Rapier is opt-in, initializes the arena, and moves the pilot', async () => {
+  const browser = await chromium.launch({ headless: true, executablePath,
+    args: ['--use-gl=swiftshader', '--enable-webgl', '--no-sandbox'] });
+  try {
+    for (const physics of ['rapier', 'default']) {
+      const page = await browser.newPage();
+      const errors = [], assets = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('response', response => {
+        const path = new URL(response.url()).pathname;
+        if (path.includes('rapier') || path.endsWith('.wasm')) assets.push({ path, status: response.status() });
+      });
+      await page.goto(`${origin}/arena/index.html${physics === 'rapier' ? '?physics=rapier' : ''}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => typeof document.querySelector('#quick-practice')?.onclick === 'function');
+      await page.evaluate(() => document.querySelector('#quick-practice').click());
+      await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+      await page.locator('#game').click();
+      const before = Number(await page.locator('#radar-a').getAttribute('cx'));
+      await page.keyboard.down('KeyW');
+      await page.waitForTimeout(900);
+      await page.keyboard.up('KeyW');
+      const after = Number(await page.locator('#radar-a').getAttribute('cx'));
+      assert.ok(Math.abs(after - before) > 0.8, `${physics}: pilot did not move`);
+      assert.deepEqual(errors, [], `${physics}: browser runtime errors`);
+      assert.equal(await page.locator('#game').getAttribute('data-renderer'), 'webgl');
+      if (physics === 'rapier') {
+        assert.ok(assets.some(asset => asset.path.endsWith('.wasm') && asset.status === 200), 'Rapier WASM did not load');
+        for (let cycle = 0; cycle < 10; cycle++) {
+          await page.locator('#pause').click();
+          await page.locator('#modal-content [data-command="hangar"]').click();
+          await page.waitForFunction(() => document.querySelector('#battle')?.hidden === true);
+          await page.evaluate(() => document.querySelector('#quick-practice').click());
+          await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+        }
+      } else {
+        assert.deepEqual(assets, [], 'default physics unexpectedly loaded Rapier');
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
