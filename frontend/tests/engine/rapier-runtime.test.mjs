@@ -52,19 +52,25 @@ test('Rapier is opt-in, initializes the arena, and moves the pilot', async () =>
           const { createRapierAdapter } = await import(moduleUrl);
           const physics = await createRapierAdapter({ obstacles: [] });
           const bot = { i: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, face: 0, flip: 0, roll: 0, m: { kind: 'flipper' } };
-          physics.reset([bot]);
-          physics.tip(bot, 1, 0);
-          for (let step = 0; step < 24; step++) { physics.step(); physics.sync([bot]); }
-          const overturned = Math.hypot(bot.flip, bot.roll);
-          physics.recover(bot);
-          for (let step = 0; step < 60; step++) { physics.step(); physics.sync([bot]); }
-          const recovered = Math.hypot(bot.flip, bot.roll);
+          const orientations = [];
+          for (const face of [0, Math.PI / 2, -Math.PI / 2]) {
+            bot.face = face;
+            physics.reset([bot]);
+            physics.tip(bot, 1, 0);
+            for (let step = 0; step < 24; step++) { physics.step(); physics.sync([bot]); }
+            const tilted = Math.hypot(bot.flip, bot.roll);
+            physics.recover(bot);
+            for (let step = 0; step < 60; step++) { physics.step(); physics.sync([bot]); }
+            orientations.push({ tilted, recovered: Math.hypot(bot.flip, bot.roll) });
+          }
           physics.dispose();
-          return { overturned, recovered };
+          return orientations;
         }, rapierAdapterUrl);
-        assert.ok(recovery.overturned > 0.2, `Rapier tip impulse did not produce a measurable body tilt (${recovery.overturned})`);
-        assert.ok(recovery.recovered < 0.1 && recovery.recovered < recovery.overturned * 0.25,
-          `Rapier recovery did not return the body upright (${recovery.overturned} -> ${recovery.recovered})`);
+        for (const [index, result] of recovery.entries()) {
+          assert.ok(result.tilted > 0.2, `Rapier tip impulse did not produce measurable tilt at yaw ${index} (${result.tilted})`);
+          assert.ok(result.recovered < 0.1 && result.recovered < result.tilted * 0.25,
+            `Rapier recovery did not return the body upright at yaw ${index} (${result.tilted} -> ${result.recovered})`);
+        }
         const robotX = await page.locator('#radar-a, #radar-b').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cx'))));
         assert.ok(robotX.every(x => x < 203), `a robot crossed the arena wall: ${robotX.join(', ')}`);
         const parentModal = await page.locator('#modal-title').textContent();
@@ -88,6 +94,32 @@ test('Rapier is opt-in, initializes the arena, and moves the pilot', async () =>
           await page.evaluate(() => document.querySelector('#quick-practice').click());
           await page.waitForFunction(() => document.querySelector('#game')?.dataset.renderer === 'webgl', { timeout: 20000 });
         }
+        await page.locator('#pause').click();
+        await page.locator('#modal-content [data-command="hangar"]').click();
+        await page.waitForFunction(() => document.querySelector('#battle')?.hidden === true);
+        await page.locator('[data-mode="local"]').click();
+        await page.locator('[data-pilot="1"]').click();
+        await page.locator('[data-robot="0"]').click();
+        await page.locator('#start').click();
+        await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+        await page.locator('#game').click();
+        for (const key of ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ']) await page.keyboard.down(key);
+        let playerOverturned = false;
+        for (let sample = 0; sample < 60; sample++) {
+          await page.waitForTimeout(200);
+          if ((await page.locator('#p1-hud [data-condition]').textContent()).includes('VOLCADO')) {
+            playerOverturned = true;
+            break;
+          }
+        }
+        for (const key of ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ']) await page.keyboard.up(key);
+        assert.ok(playerOverturned, 'local duel did not physically overturn P1 after the Atlas collision');
+        await page.keyboard.down('KeyR');
+        await page.waitForTimeout(150);
+        await page.keyboard.up('KeyR');
+        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), { timeout: 3000 });
+        await page.waitForFunction(() => !document.querySelector('#p1-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
+        assert.deepEqual(errors, [], 'Rapier local recovery produced browser runtime errors');
       } else {
         assert.deepEqual(assets, [], 'default physics unexpectedly loaded Rapier');
       }

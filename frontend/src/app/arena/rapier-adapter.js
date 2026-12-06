@@ -69,7 +69,8 @@ export async function createRapierAdapter(arena) {
     },
     recover(bot) {
       const body = bodyFor(bot), tilt = relativeTilt(body.rotation(), bot.face), velocity = body.angvel();
-      body.setAngvel({ x: velocity.x - tilt.pitch * 3.2, y: velocity.y, z: velocity.z - tilt.roll * 3.2 }, true);
+      const localX = -tilt.pitch * 3.2, localZ = -tilt.roll * 3.2, c = Math.cos(bot.face), s = Math.sin(bot.face);
+      body.setAngvel({ x: velocity.x + c * localX + s * localZ, y: velocity.y, z: velocity.z - s * localX + c * localZ }, true);
     },
     step() { world.step(); },
     sync(bots) {
