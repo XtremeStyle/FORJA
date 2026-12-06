@@ -7,7 +7,8 @@ import {replayFrame} from '../legacy/replay.js';
 export function createReplayView({canvas,range,toggle,clock,game,clip,motion}) {
   const r=new (game.r.kind==='Three.js'?game.r.constructor:LegacyRenderer)(canvas);r.cacheStatic?.(game.staticScene);
   const scene={r,canvas,arena:game.arena,staticScene:game.staticScene,
-    shared:true,config:{quality:'auto',motion:false,mode:'replay'},renderScale:r.kind==='CPU 3D'?.85:1,shake:0};
+    shared:true,config:{quality:'auto',motion:false,mode:'replay'},renderScale:r.kind==='CPU 3D'?.85:1,shake:0,
+    posePrevious:[],poseCurrent:[],frameAlpha:1};
   let position=0,playing=false,disposed=false,raf=0,previous=0,lastDraw=0;
   const draw=()=>{
     if(disposed)return;

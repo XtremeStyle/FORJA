@@ -82,6 +82,13 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Comprobación de esta sesión: frontend unitario 103/103; Angular build y auditor `dist` pasaron (59 archivos, 4.618.350 bytes raw, 1.605.422 gzip estimados); perfil A/B real terminó con cero errores. `git diff --check` pasó. Sin capturas ni videos nuevos.
 - Revisión local reactivada en `http://192.168.1.16:4200/`; `/api/health` responde `spring-postgresql`. Comprueba la IP de nuevo al reiniciar el equipo. El renderer/física de producción siguen siendo los predeterminados; el slice experimental no se promocionó.
 
+### Continuidad de simulación — milestone 0.19
+
+- `frontend/public/legacy/fixed-step.js` extrae `FixedStepClock` y `interpolatePose`; `engine.js` conserva la simulación a 60 Hz y limita los saltos de tiempo, mientras interpola posición y orientación solo para render. HUD, reglas, replay y estado Rapier siguen leyendo el estado autoritativo.
+- Se actualizó la allowlist de assets Angular/auditor para incluir el módulo, y el viewer de replay declara su pose completa. Un primer pase detectó que faltaba el asset y luego que el renderer compartido esperaba snapshots en el viewer; ambos problemas quedaron corregidos antes del pase final.
+- Pase final: unitarias **110/110**; `test:physics` **1/1** incluyendo replay y ciclos de vida; build Angular/auditor `dist` pasó con 60 archivos y 4.623.027 bytes raw/1.607.086 gzip estimados; auditoría pública 69 archivos sin fallos. Ver [`MILESTONE_0.19.md`](MILESTONE_0.19.md).
+- Esto prepara la extracción progresiva de `game-core`, pero `engine.js` todavía combina reglas, IA y presentación. No hay afirmación de prueba física móvil; la emulación fue Chromium/SwiftShader. Revisión activa: `http://192.168.1.16:4200/`.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

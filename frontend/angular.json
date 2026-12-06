@@ -44,6 +44,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "fixed-step.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "render3d.js",
                 "input": "public/legacy",
                 "output": "/legacy/"
