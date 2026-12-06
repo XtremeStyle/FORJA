@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
 const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium';
 
-test('Rapier is opt-in, initializes the arena, and moves the pilot', async () => {
+test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives arena lifecycles', async () => {
   const browser = await chromium.launch({ headless: true, executablePath,
     args: ['--use-gl=swiftshader', '--enable-webgl', '--no-sandbox'] });
   try {
@@ -114,11 +114,17 @@ test('Rapier is opt-in, initializes the arena, and moves the pilot', async () =>
         }
         for (const key of ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ']) await page.keyboard.up(key);
         assert.ok(playerOverturned, 'local duel did not physically overturn P1 after the Atlas collision');
+        await page.waitForFunction(() => document.querySelector('#p2-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
         await page.keyboard.down('KeyR');
         await page.waitForTimeout(150);
         await page.keyboard.up('KeyR');
         await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), { timeout: 3000 });
         await page.waitForFunction(() => !document.querySelector('#p1-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
+        await page.keyboard.down('KeyK');
+        await page.waitForTimeout(150);
+        await page.keyboard.up('KeyK');
+        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), { timeout: 3000 });
+        await page.waitForFunction(() => !document.querySelector('#p2-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
         assert.deepEqual(errors, [], 'Rapier local recovery produced browser runtime errors');
       } else {
         assert.deepEqual(assets, [], 'default physics unexpectedly loaded Rapier');
