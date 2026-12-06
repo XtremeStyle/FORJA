@@ -144,6 +144,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Unitarias **138/138**, arena/replay/cinemática **28/28**, legacy **9/9**; build 67 archivos (4.631.405 raw, 1.611.044 gzip estimados), public 83 archivos (431.969 raw, 152.708 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
 - Combate todavía usa la coordinación de `Game`; no atribuir estos módulos a un núcleo portable completo.
 
+### Colisión de chasis — milestone 0.28
+
+- `collision-core.js` controla separación y velocidad normal de dos chasis; Game retiene la respuesta de ataque y feedback. Ver [`MILESTONE_0.28.md`](MILESTONE_0.28.md).
+- Unitarias **142/142**, arena/replay/cinemática **28/28**, legacy **9/9**; build 68 archivos (4.631.900 raw, 1.611.312 gzip estimados), public 85 archivos (432.587 raw, 153.089 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader, con movimiento, recuperación y lifecycle Rapier.
+- No extender este resultado a eventos físicos arbitrarios ni a paridad Havok/Ammo/PlayCanvas; siguen optativos.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
