@@ -40,12 +40,27 @@ try {
       const errors = [];
       let moduleBytes = 0;
       page.on('pageerror', e => errors.push(String(e)));
+      page.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+      page.on('requestfailed', request => errors.push(`request failed: ${request.url()} (${request.failure()?.errorText || 'unknown'})`));
       page.on('response', async response => {
+        if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`);
         if (/\.(js|wasm)(\?|$)/.test(response.url())) try { moduleBytes += (await response.body()).byteLength; } catch {}
       });
       const startedAt = Date.now();
       await page.goto(`http://127.0.0.1:4173/?renderer=${renderer}&physics=${physics}&seconds=${seconds}&warmup=${warmup}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => window.__BENCH_RESULT__ || window.__BENCH_ERROR__, null, { timeout: (seconds + warmup + 90) * 1000 });
+      if (profile === 'hardware') await page.bringToFront();
+      try {
+        await page.waitForFunction(() => window.__BENCH_RESULT__ || window.__BENCH_ERROR__, null, { timeout: (seconds + warmup + 90) * 1000 });
+      } catch (error) {
+        const diagnostics = await page.evaluate(() => ({
+          readyState: document.readyState,
+          visibility: document.visibilityState,
+          loading: document.querySelector('#loading')?.textContent,
+          benchmarkError: window.__BENCH_ERROR__ || null,
+          canvas: (() => { const c = document.querySelector('canvas'); return c ? { width: c.width, height: c.height, rect: c.getBoundingClientRect().toJSON(), webgl2: !!c.getContext('webgl2') } : null; })(),
+        })).catch(e => ({ evaluationError: String(e) }));
+        throw new Error(`${error.message}; benchmark diagnostics: ${JSON.stringify(diagnostics)}; browser errors: ${JSON.stringify(errors)}`);
+      }
       const result = await page.evaluate(() => window.__BENCH_RESULT__ || { error: window.__BENCH_ERROR__ });
       result.renderer = renderer;
       result.physics = physics;

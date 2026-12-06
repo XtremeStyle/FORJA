@@ -21,7 +21,6 @@ function material(color, metalness = .65, roughness = .32) {
 }
 
 async function setupRapier(RAPIER) {
-  await RAPIER.init();
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.timestep = fixedDt;
   const ground = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, -.22, 0));
@@ -209,7 +208,7 @@ async function main(){
   const initStart = performance.now();
   const [renderEngine, physicsEngine] = renderer === 'babylon'
     ? await Promise.all([import('@babylonjs/core'), import('@babylonjs/havok')])
-    : await Promise.all([renderer === 'three' ? import('three') : import('playcanvas'), physics === 'rapier' ? import('@dimforge/rapier3d-compat') : Promise.resolve(null)]);
+    : await Promise.all([renderer === 'three' ? import('three') : import('playcanvas'), physics === 'rapier' ? import('@dimforge/rapier3d') : Promise.resolve(null)]);
   let freePhysics;
   if (renderer === 'babylon') {
     bodies = Array.from({ length: robotCount }, () => ({}));

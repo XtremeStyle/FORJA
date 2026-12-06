@@ -1,6 +1,6 @@
 # ADR-013 — elección del motor gráfico y físico
 
-Estado: propuesta de evaluación; **aún no hay motor nuevo seleccionado para producción**. Comparación inicial ejecutada el 6 de diciembre de 2026 en SwiftShader. Sustituye la antigua decisión automática Three.js/Rapier por una evaluación en Omarchy. El renderer heredado continúa siendo la referencia funcional hasta superar las pruebas. Ver los datos y límites en [`ENGINE_EVALUATION.md`](ENGINE_EVALUATION.md).
+Estado: propuesta de evaluación; **aún no hay motor nuevo seleccionado para producción**. Comparación repetida el 6 de diciembre de 2026 en SwiftShader y GPU local; los datos y límites están en [`ENGINE_EVALUATION.md`](ENGINE_EVALUATION.md). Sustituye la antigua decisión automática Three.js/Rapier por una evaluación en Omarchy. El renderer heredado continúa siendo la referencia funcional hasta superar las pruebas.
 
 ## Candidatos
 
@@ -11,7 +11,9 @@ Estado: propuesta de evaluación; **aún no hay motor nuevo seleccionado para pr
 | C | Three.js | Rapier WASM | Alternativa original, control granular del render |
 | D | Babylon.js 9.38.1 | Havok 1.3.14 WASM | Renderer/física integrados y flujo Physics V2 |
 
-La pareja D se fijó como dependencia de desarrollo para el banco aislado; ambas licencias fueron revisadas en los metadatos de npm (Apache-2.0 para Core, MIT para Havok). No se importa desde el bundle del juego. En la corrida única SwiftShader, C obtuvo 24,40 FPS (p95 66,7 ms), frente a 10,01 FPS (p95 100 ms) para D. Las cuatro variantes están por debajo de la meta en ese renderizado por software; el dato no permite inferir FPS en GPU. La comparación aún requiere dos repeticiones, perfil GPU visible, compilaciones optimizadas, carga y ciclo de vida repetido. No promover D ni C a producción con esta muestra.
+La pareja D se fijó como dependencia de desarrollo para el banco aislado; ambas licencias fueron revisadas en los metadatos de npm (Apache-2.0 para Core, MIT para Havok). No se importa desde el bundle del juego. La corrida única SwiftShader registrada antes de alinear el runner a Rapier actual (C: 24,40 FPS, D: 10,01 FPS) es histórica y no se mezcla con la matriz repetida que sigue.
+
+La matriz actual ya completó tres repeticiones por candidata y perfil (GPU Intel HD 4600 visible y SwiftShader) con el runner alineado a `@dimforge/rapier3d` 0.21.0. En GPU las cuatro parejas llegaron al límite de 60 Hz y p95 16,8 ms; SwiftShader mantuvo Three + Rapier en torno a 24,39 FPS, PlayCanvas + Rapier 13,94, PlayCanvas + Ammo 13,86 y Babylon + Havok 10,09. Esto mantiene a Three como opción eficiente para seguir perfilando, no como decisión de producción: el perfil GPU está limitado por vsync y el de software no predice rendimiento físico. Aún se requieren carga optimizada, juego real con geometría/assets equivalentes, ciclos completos, validación visual y dispositivos físicos. No cambiar renderer ni autoridad física por esta prueba.
 
 PlayCanvas Engine es MIT, disponible como ES modules con declaraciones TypeScript; no es necesario usar el editor web ni alojar el proyecto allí. El editor es opcional. WebGL 2 es el mínimo común de los candidatos; WebGPU se evalúa solo como mejora opcional. No exigir WebGPU para jugar. La documentación de PlayCanvas contempla Rapier como alternativa a Ammo mediante su capa de backend físico `PhysicsWorld`, pero dicha capa está marcada alfa. No construir el núcleo del juego sobre esa API inestable sin una prueba de integración y justificación.
 
@@ -34,10 +36,10 @@ Mantener `frontend/tests/engine/` fuera de `frontend/public`; moverlo a `experim
 4. Realizar 10 ciclos de entrar/salir de arena, taller y repetición. Verificar que se liberen buffers, observadores, audios y contextos; investigar crecimiento sostenido. Validar paridad de reglas con las pruebas existentes; capturas comparables y evaluación humana de legibilidad y calidad artística.
 5. Elaborar tabla con resultados reales, limitaciones, complejidad de mantenimiento, licencias, consumo, aceptación visual y coste de migración. Elegir un único motor para el producto. No elegir A solo porque sea la preferida inicial.
 
-| Métrica pendiente | A | B | C | D |
+| Gate | A | B | C | D |
 |---|---|---|---|---|
-| Tres repeticiones / perfil | Una corrida | Una corrida | Una corrida | Una corrida |
-| GPU visible / dispositivo físico | Sin medir | Sin medir | Sin medir | Sin medir |
+| Tres repeticiones / perfil | Completo en GPU y SwiftShader | Completo en GPU y SwiftShader | Completo en GPU y SwiftShader | Completo en GPU y SwiftShader |
+| GPU visible / dispositivo físico | Intel HD 4600; móvil sin medir | Intel HD 4600; móvil sin medir | Intel HD 4600; móvil sin medir | Intel HD 4600; móvil sin medir |
 | Carga fría/caliente optimizada | Sin medir | Sin medir | Sin medir | Sin medir |
 | Dispose al final de la corrida | Sin error | Sin error | Sin error | Sin error |
 | Vida útil de 10 ciclos | Sin medir | Sin medir | Sin medir | Sin medir |

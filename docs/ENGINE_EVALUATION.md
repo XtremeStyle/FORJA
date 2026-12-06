@@ -1,8 +1,8 @@
-# Evaluación de motores — 0.15 y medición 0.18
+# Evaluación de motores — 0.15 y mediciones 0.18
 
 ## Comparación ampliada: 6 de diciembre de 2026
 
-Se incorporó Babylon.js + Havok al banco aislado de desarrollo (Babylon Core 9.38.1, Apache-2.0; Havok 1.3.14, MIT). El renderer predeterminado y los assets públicos no importan estos paquetes. Vite excluye el módulo Havok de optimización para que su archivo WASM se resuelva desde el paquete local.
+Se incorporó Babylon.js + Havok al banco aislado de desarrollo (Babylon Core 9.38.1, Apache-2.0; Havok 1.3.14, MIT). El renderer predeterminado y los assets públicos no importan estos paquetes. Vite excluye el módulo Havok de optimización para que su archivo WASM se resuelva desde el paquete local. La tabla de una repetición que sigue es histórica; la matriz repetida y alineada al Rapier actual está más abajo.
 
 El runner ya no guarda PNG, video ni reporte en disco: imprime resultados en stdout. Cada corrida usó Chromium headless con SwiftShader, WebGL2, 1280×720, DPR 1, 15 s de calentamiento y 60 s medidos; una repetición por pareja. La escena de referencia tiene dos cuerpos dinámicos, piso, cuatro paredes y 28 parachoques, entrada determinista e intervalo físico de 1/60 s. La geometría y la iluminación son equivalentes en intención, no una igualación artística exacta. Heap es `performance.memory` de Chromium; transferencia son bytes JS/WASM sin comprimir observados, no bundle gzip de producción. El conteo de draw calls no está expuesto por el adaptador PlayCanvas del prototipo.
 
@@ -13,13 +13,13 @@ El runner ya no guarda PNG, video ni reporte en disco: imprime resultados en std
 | Three.js + Rapier | 24,40 | 33,4 / 66,7 / 83,4 ms | 0,125 | 17,6 MB | 6,22 MB | 0,40 s | 33 |
 | Babylon.js + Havok | 10,01 | 100 / 100 / 100 ms | 0,113 | 40,1 MB | 12,34 MB | 3,55 s | 35 |
 
-Son corridas únicas, consecutivas, sensibles a carga/temperatura del equipo y renderizadas por software. Las cuatro terminaron sin errores JS, WASM ni errores de liberación. **No bastan para escoger renderer ni física**: faltan dos repeticiones, GPU visible, carga fría medida por red, calidad visual revisada, salida optimizada de producción y teléfono físico. No comparar estos bytes con estimaciones gzip ni con corridas históricas del runner de 0.15, cuya instrumentación y duración eran distintas. El primer ensayo de Babylon encontró que Vite servía una página HTML en vez del WASM de Havok; se corrigió excluyendo Havok del optimizer. Ese intento fallido no se incluye como resultado.
+Estas corridas iniciales, únicas y consecutivas, son sensibles a carga/temperatura del equipo y renderizadas por software. Las cuatro terminaron sin errores JS, WASM ni errores de liberación. **No bastan por sí solas para escoger renderer ni física**; la matriz repetida está más abajo. No comparar estos bytes con estimaciones gzip ni con corridas históricas del runner de 0.15, cuya instrumentación y duración eran distintas. El primer ensayo de Babylon encontró que Vite servía una página HTML en vez del WASM de Havok; se corrigió excluyendo Havok del optimizer. Ese intento fallido no se incluye como resultado.
 
-La medición mantiene Three + Rapier como la mejor pareja en este perfil limitado. No se promovió a producción: sigue experimental y opcional; el renderer existente sigue por defecto y Rapier/Havok no controlan combates reales.
+La primera medición apuntó a Three + Rapier como pareja prometedora en este perfil limitado. No se promovió a producción: sigue experimental y opcional; el renderer existente sigue por defecto y Rapier/Havok no controlan combates reales.
 
 ## Perfil GPU local: 6 de diciembre de 2026
 
-Se repitió una corrida por candidato en Chromium 158 visible/headful con WebGL2 acelerado. `WEBGL_debug_renderer_info` confirmó Intel HD Graphics 4600 (Haswell), ANGLE/Mesa Intel OpenGL ES 3.2; OpenGL del sistema Mesa 26.3.1. Resolución 1280×720, DPR 1, 15 s de calentamiento y 60 s medidos. El equipo usa refresco/vsync de 60 Hz y **las cuatro variantes quedaron limitadas a 59,97 FPS**. Por eso el FPS/p95 no separa su capacidad máxima en esta escena.
+La primera pasada GPU se hizo en Chromium 158 visible/headful con WebGL2 acelerado. `WEBGL_debug_renderer_info` confirmó Intel HD Graphics 4600 (Haswell), ANGLE/Mesa Intel OpenGL ES 3.2; OpenGL del sistema Mesa 26.3.1. Resolución 1280×720, DPR 1, 15 s de calentamiento y 60 s medidos. El equipo usa refresco/vsync de 60 Hz y **las cuatro variantes quedaron limitadas a 59,97 FPS**. Por eso el FPS/p95 no separa su capacidad máxima en esta escena. La matriz actual de tres repeticiones se detalla más abajo.
 
 | Pareja | FPS / p95 / p99 | Física ms/paso | Heap JS | JS/WASM transferidos | Inicialización | Geometría expuesta |
 |---|---:|---:|---:|---:|---:|---:|
@@ -33,6 +33,25 @@ Cada prueba terminó sin errores JS/WASM ni error al disponer. Es **una corrida 
 También se lanzó Quick Practice en la arena real para 12 lecturas de HUD por renderer en Chromium visible, mismo GPU y viewport 1280×800. Legacy/WebGL informó 53 FPS iniciales y después 60 de forma sostenida; Three inició en 46 FPS/90 % de escala y alcanzó 60 FPS/100 %, manteniéndolos durante las lecturas restantes. Cero excepciones de página en ambos. Es una muestra corta con bots y escala adaptativa, no una partida humana ni una prueba de calor/red prolongada. No se guardaron capturas ni videos.
 
 El ciclo de vida se ejercitó 10 veces por renderer de juego: iniciar práctica, dejar simular, pausar y volver al hangar. Hubo cero excepciones de página en legacy y Three. El heap JS osciló 4,4–9,2 MB en legacy y 7,9–14,6 MB en Three durante las 10 muestras; `performance.memory` incluye recolección variable y no mide GPU, así que **no prueba ni descarta fugas**. Falta repetir 10 ciclos para Workshop y repetición y revisar memoria con herramientas nativas.
+
+## Benchmark comparable repetido con Rapier actual — 6 de diciembre de 2026
+
+Se corrigió `tests/engine/main.js` para importar el mismo paquete `@dimforge/rapier3d` que usa el producto (0.21.0); el runner anterior apuntaba a `@dimforge/rapier3d-compat`, ausente del lockfile vigente. `tests/engine/vite.config.js` usa `vite-plugin-wasm` para esa importación ESM. El runner ahora trae el perfil hardware al frente, informa fallos HTTP/red/consola y agrega diagnóstico legible si una página no termina. Se añadió un favicon de datos a la página de banco para quitar un 404 ajeno a los motores. Todo imprime a stdout; no escribe capturas, videos ni informes.
+
+Cada candidata tuvo tres repeticiones de 15 s de calentamiento y 60 s medidos, en SwiftShader y en la GPU local. Escena constante: dos cuerpos, piso, cuatro paredes y 28 parachoques; 1280×720, DPR 1, WebGL2, 60 Hz. Hardware: Chromium 158 headed, Intel HD Graphics 4600 (Haswell), ANGLE/Mesa 26.3.1. SwiftShader: Chromium 158 headless y WebGL2 por Vulkan. Valores de resumen: mediana de FPS y paso físico; rangos de heap, transferencia bruta y carga inicial muestran variación entre las tres corridas.
+
+| Perfil / pareja | FPS mediano (rango) | p95 de frame | Física mediana (ms/paso) | Heap JS (rango) | JS/WASM observado (rango) | Draw calls / triángulos |
+|---|---:|---:|---:|---:|---:|---:|
+| GPU · PlayCanvas + Rapier | 59,98 (59,98–59,98) | 16,8 ms | 0,204 | 35,8–61,8 MB | 7,30–12,18 MB | no expuestos |
+| GPU · PlayCanvas + Ammo | 59,97 (59,97–59,97) | 16,8 ms | 0,243 | 64,3–69,5 MB | 21,74 MB | no expuestos |
+| GPU · Three + Rapier | 59,97 (59,97–59,97) | 16,8 ms | 0,251 | 22,6–23,2 MB | 6,69 MB | 33 / 4.764 |
+| GPU · Babylon + Havok | 59,96 (59,62–59,96) | 16,8 ms | 0,385 | 39,9–40,5 MB | 12,34–12,50 MB | 35 / no expuestos |
+| SwiftShader · PlayCanvas + Rapier | 13,94 (13,79–13,95) | 100 ms | 0,097 | 34,2–36,3 MB | 12,07–12,18 MB | no expuestos |
+| SwiftShader · PlayCanvas + Ammo | 13,86 (13,69–13,89) | 100 ms | 0,114 | 57,3–59,3 MB | 14,55–21,74 MB | no expuestos |
+| SwiftShader · Three + Rapier | 24,39 (23,49–24,56) | 66,7–66,8 ms | 0,133 | 21,5–21,9 MB | 6,58–6,69 MB | 33 / 4.764 |
+| SwiftShader · Babylon + Havok | 10,09 (10,08–10,11) | 100 ms | 0,115 | 40,0–40,2 MB | 12,35–12,38 MB | 35 / no expuestos |
+
+Las ocho series terminaron sin error de página, HTTP ni `dispose`. En el GPU los FPS quedaron pegados al refresco de 60 Hz; la medición no distingue capacidad máxima ni prueba rendimiento sostenido sin vsync. En SwiftShader Three fue más rápido en esta geometría sintética, pero sigue muy por debajo del objetivo y eso no permite predecir una GPU de jugador. Los tiempos de física, heap y bytes observados no son intercambiables entre APIs; `performance.memory` no mide VRAM y los bytes cambian por caché del navegador/Vite. PlayCanvas no expone draw calls/triángulos en este adaptador. La nueva matriz reemplaza las muestras únicas como referencia comparativa; no sustituye la arena real, la carga fría de build optimizado, pruebas térmicas ni móvil físico. El renderer y la autoridad física actuales no cambian.
 
 ## Slice de física Rapier en la arena: 6 de diciembre de 2026
 
@@ -66,13 +85,13 @@ Evidencia renderizada y datos completos: `evidence/engine-bench/`. La cifra de f
 
 ## Decisión de trabajo
 
-Priorizar **Three.js + Rapier** para el primer adaptador de Arena. En esta prueba obtuvo 1,77× el FPS de PlayCanvas+Rapier y aproximadamente la mitad de heap y transferencia del prototipo PlayCanvas+Ammo. Rapier consumió tiempos muy próximos en Three y PlayCanvas; Ammo no obtuvo una ventaja de rendimiento que compensara su peso en este escenario. Esta es una selección para avanzar, no una validación de producción: debe repetirse con build optimizado y hardware/GPU visibles antes de retirar el renderer existente.
+Mantener el renderer WebGL legado y las reglas actuales como ruta predeterminada. Seguir desarrollando el adaptador Three + Rapier como candidata optativa, pues el banco controlado lo muestra eficiente en SwiftShader y con menor heap que las otras parejas en esta escena. El hardware local quedó limitado por vsync y no discrimina la capacidad máxima; estos datos no validan aún la arena completa, calidad visual, carga real, consumo sostenido ni teléfonos. No retirar el fallback ni hacer que Rapier controle todas las partidas hasta medir un build optimizado, completar paridad y probar equipos físicos.
 
 Tres razones de mantenimiento: el renderer Three desacopla objetos, materiales y cámara; Rapier mantiene una interfaz física fija y clara; el adaptador permite preservar las reglas JavaScript existentes mientras se migra el render. El adaptador Three.js ya dibuja la arena de juego completa mediante `?renderer=three`: conserva el estado del motor actual, cámaras, robots, HUD, partículas y entrada. La selección de Three es optativa; sin parámetro sigue el renderer WebGL anterior. El adaptador cachea la geometría fija del estadio en lotes instanciados. La física de partida continúa en las reglas cinemáticas existentes; Rapier sigue siendo candidato, aún no autoridad del combate.
 
 ## Compilación y carga diferida
 
-La compilación de producción divide la entrada Arena (84,4 kB / 32,7 kB gzip) y el renderer Three en dos chunks de carga diferida (528,3 kB / 131,2 kB gzip juntos). Al abrir FORJA con el renderer predeterminado no descarga el código Three. El chunk Three bruto ronda el límite de 512 KiB y provoca un warning de Vite >500 kB, pero mantiene el presupuesto público estricto por archivo. Build: `npm run engine:bundle`; la suite `npm run test:browser` valida que ambos chunks carguen sin errores en la variante optativa.
+La compilación de producción divide la entrada de Arena y los renderers de carga diferida. En el último build, el runtime de Arena fue 90,05 kB raw/34,55 kB gzip; `three-core` 523,29 kB raw/129,65 kB gzip y el conector Three 4,94 kB/2,06 kB. Al abrir FORJA con el renderer predeterminado no descarga el código Three. El chunk Three raw ronda 512 KiB y Vite advierte que supera 500 kB; el auditor de publicación mantiene el límite individual. Build: `npm run engine:bundle`; `npm run test:browser` valida la variante optativa.
 
 ## Comprobación en la arena existente
 
