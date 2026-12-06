@@ -10,6 +10,7 @@ backend/target/
 *.log
 preview/.sources
 preview/forja-preview.jar
+frontend/public/arena/runtime/
 
 # Private handoff context: retain locally, review before publication.
 docs/DEVELOPER_CONTEXT.md

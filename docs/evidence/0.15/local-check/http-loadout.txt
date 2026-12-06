@@ -1,0 +1,18 @@
+PASS 1 | anonymous GET denied
+PASS 2 | anonymous POST denied
+PASS 3 | Atlas login
+PASS 4 | Lynx login
+PASS 5 | default loadout
+PASS 6 | CSRF header required
+PASS 7 | foreign origin denied
+PASS 8 | request cannot choose owner
+PASS 9 | invalid arena denied
+PASS 10 | save valid favorite
+PASS 11 | second pilot unaffected
+PASS 12 | second pilot saves independently
+PASS 13 | first favorite unchanged
+PASS 14 | update existing favorite
+PASS 15 | second favorite unchanged
+PASS 16 | logout
+PASS 17 | session revoked
+TOTAL: 17 loadout HTTP checks passed

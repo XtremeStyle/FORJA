@@ -8,6 +8,12 @@
   },
   "scripts": {
     "start": "ng serve --proxy-config proxy.conf.json",
+    "prestart": "npm run engine:bundle",
+    "engine:lab": "vite --config tests/engine/vite.config.js",
+    "engine:bench": "node tests/engine/run-bench.mjs",
+    "test:browser": "node tests/engine/browser-check.mjs",
+    "engine:bundle": "vite build --config tests/engine/arena-build.config.js",
+    "prebuild": "npm run engine:bundle",
     "build": "node scripts/tailwind.mjs && ng build && node scripts/audit-publish.mjs --dist",
     "test:unit": "node scripts/strict-tests.mjs",
     "audit:public": "node scripts/audit-publish.mjs",
@@ -27,7 +33,13 @@
     "@angular/build": "~21.2.0",
     "@angular/cli": "~21.2.0",
     "@angular/compiler-cli": "~21.2.0",
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "ammojs-typed": "^1.1.0",
+    "playcanvas": "^2.24.3",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "4.1.10",
-    "typescript": "~5.9.3"
+    "three": "^0.187.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
   }
 }

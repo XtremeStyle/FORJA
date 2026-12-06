@@ -1,0 +1,104 @@
+{
+  "scope": "loopback preview; not Angular/Spring/PostgreSQL or physical devices",
+  "browserRequested": false,
+  "httpOnly": null,
+  "browserOnly": null,
+  "suites": [
+    {
+      "suite": "java-sql-parity",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 72.07
+    },
+    {
+      "suite": "frontend-unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.07
+    },
+    {
+      "suite": "quality-gate-unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.16
+    },
+    {
+      "suite": "arena-unit",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.37
+    },
+    {
+      "suite": "legacy-regression",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.22
+    },
+    {
+      "suite": "public-budget",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 0.11
+    },
+    {
+      "suite": "http-identity",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 5.98
+    },
+    {
+      "suite": "http-loadout",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "suite": "http-workshop",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "suite": "http-academy",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "suite": "http-career",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.77
+    },
+    {
+      "suite": "http-equipment",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "suite": "http-modules",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.77
+    },
+    {
+      "suite": "http-intelligence",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.77
+    },
+    {
+      "suite": "http-championship",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 1.82
+    },
+    {
+      "suite": "http-contract",
+      "status": "pass",
+      "exit": 0,
+      "seconds": 4.88
+    }
+  ]
+}

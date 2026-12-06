@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-06T02:43:41.816Z",
+  "machine": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "browser": "Chromium SwiftShader WebGL2 (software renderer)",
+  "candidates": [
+    {
+      "renderer": "playcanvas",
+      "physics": "rapier",
+      "seconds": 10.036799999999628,
+      "frames": 129,
+      "fps": 12.852702056432806,
+      "frameMsP50": 66.70000000000073,
+      "frameMsP95": 100,
+      "frameMsP99": 100,
+      "physicsMsPerStep": 0.26832412521167903,
+      "drawCalls": {
+        "drawCalls": 0
+      },
+      "jsHeapBytes": 32974130,
+      "simulatedSeconds": 9.05000000000003,
+      "scene": {
+        "robots": 2,
+        "staticBumpers": 28
+      },
+      "webgl": "WebGL2",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "errors": [],
+      "moduleBytes": 11664898
+    },
+    {
+      "renderer": "playcanvas",
+      "physics": "ammo",
+      "seconds": 10.004399999998883,
+      "frames": 137,
+      "fps": 13.69397465115502,
+      "frameMsP50": 66.69999999999982,
+      "frameMsP95": 100,
+      "frameMsP99": 100,
+      "physicsMsPerStep": 0.48496376810109487,
+      "drawCalls": {
+        "drawCalls": 0
+      },
+      "jsHeapBytes": 70812220,
+      "simulatedSeconds": 9.200000000000037,
+      "scene": {
+        "robots": 2,
+        "staticBumpers": 28
+      },
+      "webgl": "WebGL2",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "errors": [],
+      "moduleBytes": 21699237
+    },
+    {
+      "renderer": "three",
+      "physics": "rapier",
+      "seconds": 10.009300000000373,
+      "frames": 227,
+      "fps": 22.67890861498722,
+      "frameMsP50": 49.899999999999636,
+      "frameMsP95": 83.29999999999995,
+      "frameMsP99": 100,
+      "physicsMsPerStep": 0.3097972973010729,
+      "drawCalls": {
+        "drawCalls": 33,
+        "triangles": 4764
+      },
+      "jsHeapBytes": 16931012,
+      "simulatedSeconds": 9.866666666666736,
+      "scene": {
+        "robots": 2,
+        "staticBumpers": 28
+      },
+      "webgl": "WebGL2",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "errors": [],
+      "moduleBytes": 6179993
+    }
+  ]
+}

@@ -23,7 +23,7 @@ fi
 
 docker compose up --build -d database api
 echo "FORJA API: http://127.0.0.1:8080"
-echo "FORJA Angular: http://127.0.0.1:4200"
+echo "FORJA Angular: http://localhost:4200"
 echo "Ctrl+C stops Angular; run 'docker compose stop api database' to stop the backend and database."
 cd frontend
 exec mise exec -- npm start -- --host 127.0.0.1

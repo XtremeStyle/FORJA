@@ -1,0 +1,23 @@
+PASS 1 | authenticated atlas_demo
+PASS 2 | authenticated lynx_demo
+PASS 3 | guest progress read rejected
+PASS 4 | guest completion rejected
+PASS 5 | CSRF protected
+PASS 6 | zero initial progress
+PASS 7 | collision rejected
+PASS 8 | unfinished rejected
+PASS 9 | unknown command rejected
+PASS 10 | instruction limit rejected
+PASS 11 | unknown challenge rejected
+PASS 12 | client-provided XP rejected
+PASS 13 | client-provided owner rejected
+PASS 14 | failed submissions award no XP
+PASS 15 | first completion verified
+PASS 16 | idempotent repeat
+PASS 17 | isolated pilot progress
+PASS 18 | verified route
+PASS 19 | verified precision
+PASS 20 | server-derived total and level
+PASS 21 | logout
+PASS 22 | revoked token cannot submit
+TOTAL: 22 HTTP checks passed

@@ -1,0 +1,179 @@
+TAP version 13
+# Subtest: sampling remains bounded even in unlimited training
+ok 1 - sampling remains bounded even in unlimited training
+  ---
+  duration_ms: 39.619441
+  type: 'test'
+  ...
+# Subtest: snapshot does not share mutable bot, power or particle fields
+ok 2 - snapshot does not share mutable bot, power or particle fields
+  ---
+  duration_ms: 0.769964
+  type: 'test'
+  ...
+# Subtest: strongest recorded impact retains context after later rounds
+ok 3 - strongest recorded impact retains context after later rounds
+  ---
+  duration_ms: 3.060513
+  type: 'test'
+  ...
+# Subtest: greater impact replaces highlight, not old round footage
+ok 4 - greater impact replaces highlight, not old round footage
+  ---
+  duration_ms: 1.093383
+  type: 'test'
+  ...
+# Subtest: interpolated positions and shortest angle, clamp boundaries
+ok 5 - interpolated positions and shortest angle, clamp boundaries
+  ---
+  duration_ms: 2.001049
+  type: 'test'
+  ...
+# Subtest: pause cancels scheduling and resume schedules exactly once
+ok 6 - pause cancels scheduling and resume schedules exactly once
+  ---
+  duration_ms: 1.527612
+  type: 'test'
+  ...
+# Subtest: empty and duplicate timestamps never create invalid clip
+ok 7 - empty and duplicate timestamps never create invalid clip
+  ---
+  duration_ms: 0.485945
+  type: 'test'
+  ...
+# Subtest: dead zone and finite inputs
+ok 8 - dead zone and finite inputs
+  ---
+  duration_ms: 4.649024
+  type: 'test'
+  ...
+# Subtest: joystick direction and radial clamp
+ok 9 - joystick direction and radial clamp
+  ---
+  duration_ms: 0.513828
+  type: 'test'
+  ...
+# Subtest: pointer ownership and simultaneous buttons
+ok 10 - pointer ownership and simultaneous buttons
+  ---
+  duration_ms: 0.661446
+  type: 'test'
+  ...
+# Subtest: two touch players remain independent; reset cancels all
+ok 11 - two touch players remain independent; reset cancels all
+  ---
+  duration_ms: 0.351923
+  type: 'test'
+  ...
+# Subtest: invalid controls rejected
+ok 12 - invalid controls rejected
+  ---
+  duration_ms: 0.437484
+  type: 'test'
+  ...
+# Subtest: touch and keyboard merge without exceeding bounds
+ok 13 - touch and keyboard merge without exceeding bounds
+  ---
+  duration_ms: 0.789472
+  type: 'test'
+  ...
+# Subtest: adaptive resolution stays in range
+ok 14 - adaptive resolution stays in range
+  ---
+  duration_ms: 0.316033
+  type: 'test'
+  ...
+# Subtest: guided steps require actual game telemetry
+ok 15 - guided steps require actual game telemetry
+  ---
+  duration_ms: 0.325797
+  type: 'test'
+  ...
+# Subtest: narration throttled and explicitly opt-in
+ok 16 - narration throttled and explicitly opt-in
+  ---
+  duration_ms: 1.096996
+  type: 'test'
+  ...
+# Subtest: narrator degrades safely without device voice
+ok 17 - narrator degrades safely without device voice
+  ---
+  duration_ms: 0.809044
+  type: 'test'
+  ...
+# Subtest: match result clearly separates local and AI
+ok 18 - match result clearly separates local and AI
+  ---
+  duration_ms: 0.449422
+  type: 'test'
+  ...
+# Subtest: broadcast uses contextual name and round
+ok 19 - broadcast uses contextual name and round
+  ---
+  duration_ms: 3.668813
+  type: 'test'
+  ...
+# Subtest: commentary cooldown does not hide start or final
+ok 20 - commentary cooldown does not hide start or final
+  ---
+  duration_ms: 0.433189
+  type: 'test'
+  ...
+# Subtest: identity and humor opt-out
+ok 21 - identity and humor opt-out
+  ---
+  duration_ms: 0.338934
+  type: 'test'
+  ...
+# Subtest: module and streak labels from whitelisted game events
+ok 22 - module and streak labels from whitelisted game events
+  ---
+  duration_ms: 0.433587
+  type: 'test'
+  ...
+# Subtest: unknown events and malformed payloads rejected
+ok 23 - unknown events and malformed payloads rejected
+  ---
+  duration_ms: 0.343167
+  type: 'test'
+  ...
+# Subtest: KO priority; repeat suppressed
+ok 24 - KO priority; repeat suppressed
+  ---
+  duration_ms: 0.271774
+  type: 'test'
+  ...
+# Subtest: reset permits new match announcements
+ok 25 - reset permits new match announcements
+  ---
+  duration_ms: 0.236246
+  type: 'test'
+  ...
+# Subtest: speech lifecycle ducks and unducks; stale callbacks ignored
+ok 26 - speech lifecycle ducks and unducks; stale callbacks ignored
+  ---
+  duration_ms: 1.721732
+  type: 'test'
+  ...
+# Subtest: pending voice queue and disabled speech do not accumulate
+ok 27 - pending voice queue and disabled speech do not accumulate
+  ---
+  duration_ms: 1.31291
+  type: 'test'
+  ...
+# Subtest: short scene animation is nonblocking and reduced-motion safe
+ok 28 - short scene animation is nonblocking and reduced-motion safe
+  ---
+  duration_ms: 1.428289
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211.517296
+QUALITY PASS: 28/28; zero failures, cancellations, skips or TODOs.

@@ -1,0 +1,11 @@
+import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+export default defineConfig({
+  root: here,
+  define: { __AMMO_SCRIPT_URL__: JSON.stringify('/@fs' + resolve(here, '../../node_modules/ammojs-typed/ammo/ammo.js')) },
+  server: { host: '127.0.0.1', port: 4173, strictPort: true },
+  build: { outDir: resolve(here, '../../../dist/engine-lab'), emptyOutDir: true },
+});
