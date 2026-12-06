@@ -39,7 +39,8 @@ public class SecurityConfig {
             .sessionManagement(c->c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(c->c.requestMatchers("/api/health","/api/championship/leaderboard","/api/auth/register","/api/auth/login","/api/auth/logout","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html").permitAll().requestMatchers("/api/auth/me","/api/pilot/loadout","/api/workshop","/api/workshop/**","/api/academy","/api/academy/**","/api/career","/api/career/**","/api/equipment","/api/championship/**").hasRole("PILOT").anyRequest().denyAll())
             .exceptionHandling(c->c.authenticationEntryPoint((req,res,e)->write(res,401,"UNAUTHORIZED","Inicia sesión.")).accessDeniedHandler((req,res,e)->write(res,403,"FORBIDDEN","Acceso no permitido.")))
-            .addFilterBefore(guard,UsernamePasswordAuthenticationFilter.class).build();
+            .addFilterBefore(new JsonBodyLimitFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(guard, JsonBodyLimitFilter.class).build();
     }
     private static void write(HttpServletResponse res,int status,String code,String message)throws IOException{res.setStatus(status);res.setContentType("application/json");res.setCharacterEncoding(StandardCharsets.UTF_8.name());res.setHeader("Cache-Control","no-store");res.getWriter().write("{\"code\":\""+code+"\",\"message\":\""+message+"\"}");}
 }

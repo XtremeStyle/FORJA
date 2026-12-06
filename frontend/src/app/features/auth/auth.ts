@@ -1,10 +1,11 @@
-import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { Component, Directive, inject, signal, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { SessionService, friendlyError } from '../../core/session.service';
 import { validateRegistration, validateLogin } from '../../core/validation.js';
 import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS } from '../../core/auth-feedback.js';
 
+@Directive()
 abstract class AuthForm implements OnDestroy {
   protected readonly session=inject(SessionService);
   protected readonly router=inject(Router);
