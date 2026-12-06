@@ -79,6 +79,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "pilot-simulation.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "render3d.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

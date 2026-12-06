@@ -162,6 +162,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Unitarias **146/146**, arena/replay/cinemática **28/28**, legacy **9/9**; build 68 archivos (4.632.969 raw, 1.611.660 gzip estimados), public 85 archivos (434.095 raw, 153.555 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
 - No se afirma aún simulación independiente ni migración del motor.
 
+### Paso fijo de piloto — milestone 0.31
+
+- `pilot-simulation.js` avanza un robot con timers, física arcade/adapter, movimiento y recursos, sin renderer; devuelve eventos para Game. Ver [`MILESTONE_0.31.md`](MILESTONE_0.31.md).
+- Unitarias **149/149**, arena/replay/cinemática **28/28**, legacy **9/9**; build 69 archivos (4.634.249 raw, 1.612.218 gzip estimados), public 87 archivos (436.071 raw, 154.465 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
+- La orquestación del match, combate entre bots, selección de pickups, replay y finalización aún no se mueve a un `GameCore`.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.
