@@ -66,3 +66,29 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
   .telemetry-toggle{padding:7px 8px}
   .condition{font-size:7px;margin-top:3px}
 }
+
+/* Hangar presentation: calm, scene-first selection with the existing FORJA industrial palette. */
+.hangar{padding-top:clamp(24px,4vh,46px)}
+.hangar .intro{margin-bottom:clamp(16px,2.5vh,26px)}
+.hangar .tag{border-radius:999px;background:#1b2425a8}
+.hangar-grid{gap:12px}
+.hangar .panel{border-radius:10px;background:linear-gradient(155deg,#191e22eF,#13171beF);border-color:#343a40}
+.hangar .showcase{border-color:#41474b;background:linear-gradient(155deg,#191d21,#121619)}
+.hangar .show-head{padding:22px 24px 0}
+.hangar .stage{min-height:260px;background:radial-gradient(ellipse at 50% 76%,color-mix(in srgb,var(--robot) 13%,#171a1c),#0d1013 72%)}
+.hangar .stage-label{font-size:8px;letter-spacing:.11em;color:#c0c6c9}
+.hangar .stage-label span{padding:5px 7px;background:#0d1013b8;border:1px solid #30363b;border-radius:3px}
+.hangar .robot-card,.hangar .mode-card{transition:background .2s,border-color .2s,transform .2s}
+.hangar .robot-card:hover,.hangar .mode-card:hover{transform:translateY(-1px);border-color:#596269}
+.hangar .robot-card[aria-pressed=true]{border-color:color-mix(in srgb,var(--c) 55%,#343a40);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,#171c20),#15191d);box-shadow:inset 2px 0 var(--c)}
+.hangar .section-label{color:#9ea8ad}
+.hangar .modules{margin-top:20px}
+@media(max-width:1000px){.hangar .stage{min-height:230px}}
+@media(max-width:600px){
+  .hangar{padding-top:22px}
+  .hangar-grid{gap:10px}
+  .hangar .show-head{padding:16px 16px 0}
+  .hangar .stage{min-height:206px}
+  .hangar .stage-label{font-size:7px}
+  .hangar .tag{display:none}
+}

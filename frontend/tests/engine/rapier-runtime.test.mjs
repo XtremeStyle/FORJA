@@ -32,12 +32,36 @@ test('Rapier is opt-in, initializes the arena, and moves the pilot', async () =>
       assert.equal(await page.locator('#game').getAttribute('data-renderer'), 'webgl');
       if (physics === 'rapier') {
         assert.ok(assets.some(asset => asset.path.endsWith('.wasm') && asset.status === 200), 'Rapier WASM did not load');
+        const hpBefore = Number(await page.locator('#p2-hud [data-life]').textContent());
+        await page.keyboard.down('KeyW');
+        await page.keyboard.down('KeyF');
+        await page.waitForTimeout(7500);
+        await page.keyboard.up('KeyW');
+        await page.keyboard.up('KeyF');
+        const hpAfter = Number(await page.locator('#p2-hud [data-life]').textContent());
+        assert.ok(hpAfter < hpBefore, `Rapier collision did not trigger the existing combat damage rules (${hpBefore} -> ${hpAfter})`);
+        const robotX = await page.locator('#radar-a, #radar-b').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cx'))));
+        assert.ok(robotX.every(x => x < 203), `a robot crossed the arena wall: ${robotX.join(', ')}`);
+        const parentModal = await page.locator('#modal-title').textContent();
+        if (!parentModal || await page.locator('#modal').isHidden()) await page.locator('#pause').click();
+        const replayParent = await page.locator('#modal-title').textContent();
+        await page.locator('#modal-content [data-command="highlight"]').click();
+        await page.locator('#replay-canvas').waitFor({ state: 'visible' });
+        assert.ok(Number(await page.locator('#replay-range').getAttribute('max')) > 0, 'Rapier impact replay has no duration');
+        await page.locator('#modal-content [data-command="back-highlight"]').click();
+        assert.equal(await page.locator('#modal-title').textContent(), replayParent);
+        for (let replayCycle = 0; replayCycle < 10; replayCycle++) {
+          await page.locator('#modal-content [data-command="highlight"]').click();
+          await page.locator('#replay-canvas').waitFor({ state: 'visible' });
+          await page.locator('#modal-content [data-command="back-highlight"]').click();
+          assert.equal(await page.locator('#modal-title').textContent(), replayParent);
+        }
         for (let cycle = 0; cycle < 10; cycle++) {
-          await page.locator('#pause').click();
+          if (await page.locator('#modal').isHidden()) await page.locator('#pause').click();
           await page.locator('#modal-content [data-command="hangar"]').click();
           await page.waitForFunction(() => document.querySelector('#battle')?.hidden === true);
           await page.evaluate(() => document.querySelector('#quick-practice').click());
-          await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+          await page.waitForFunction(() => document.querySelector('#game')?.dataset.renderer === 'webgl', { timeout: 20000 });
         }
       } else {
         assert.deepEqual(assets, [], 'default physics unexpectedly loaded Rapier');
