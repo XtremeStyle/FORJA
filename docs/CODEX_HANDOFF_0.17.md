@@ -123,7 +123,8 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 
 - `mise exec -- mvn -f backend/pom.xml clean verify -DfailIfNoTests=true`: **BUILD SUCCESS**, 52 fuentes Java, 8 clases de prueba, **30/30 JUnit**. `python3 scripts/check_junit_reports.py backend/target`: XML frescos aprobados, cero fallos, errores, skips o retries.
 - `python3 scripts/check_local.py --output /tmp/forja-local-check-0.24-fixed`: **16/16 suites**. Diez suites HTTP con DBs efímeras `java-jdbc-local` suman **223 checks**, incluido contrato 35/35; también 254 resultados de programas Java/JS, cinco catálogos, unitarias 130/130, arena/replay/cinemática 28/28, quality gate, regresiones y presupuesto público.
-- El runner prueba el preview Java/JDBC con HSQLDB, no el servidor de producto Spring/PostgreSQL. PostgreSQL/Flyway real, HTTP Spring con DB desechable, GitHub Actions remoto y seguridad de producción siguen pendientes. Ver el estado P0 actualizado en [`TRANSFER_AUDIT.md`](TRANSFER_AUDIT.md).
+- Aparte, se probó `tests/stack_contract.py` contra Spring Boot real + PostgreSQL 17 desechable, con `FORJA_COOKIE_SECURE=false` solo para loopback: Flyway migró la base vacía y pasaron **35/35** (CSRF/origen hostil, JSON inválido y 413, sesiones separadas, owner/aislamiento, XP verificado, cookies/logout/revocación, privacidad). Contenedor y backend temporal se eliminaron. No tocaron la base del servicio existente.
+- El runner 16/16 prueba el preview Java/JDBC con HSQLDB; la pasada Spring/PostgreSQL fue separada y desechable. GitHub Actions remoto, concurrencia, proxy, recuperación/rate limiting y seguridad de producción siguen pendientes. Ver el estado P0 actualizado en [`TRANSFER_AUDIT.md`](TRANSFER_AUDIT.md).
 
 ## Renderers y benchmark: decisión pendiente
 
