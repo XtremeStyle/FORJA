@@ -156,6 +156,12 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Unitarias **144/144**, arena/replay/cinemática **28/28**, legacy **9/9**; build 68 archivos (4.632.171 raw, 1.611.411 gzip estimados), public 85 archivos (432.993 raw, 153.246 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
 - Adaptadores físicos no producen eventos de ataque; sincronía de autoridad y paridad online siguen fuera de alcance.
 
+### Consecuencias de combate — milestone 0.30
+
+- `applyMeleeContact` aplica daño, impulsos, cooldown y combo; efectos y port físico permanecen en Game. Ver [`MILESTONE_0.30.md`](MILESTONE_0.30.md).
+- Unitarias **146/146**, arena/replay/cinemática **28/28**, legacy **9/9**; build 68 archivos (4.632.969 raw, 1.611.660 gzip estimados), public 85 archivos (434.095 raw, 153.555 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
+- No se afirma aún simulación independiente ni migración del motor.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

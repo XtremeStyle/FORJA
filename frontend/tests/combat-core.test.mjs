@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { damageLevel, resolveMeleeImpact, selectMeleeContacts } from '../public/legacy/combat-core.js';
+import { applyMeleeContact, damageLevel, resolveMeleeImpact, selectMeleeContacts } from '../public/legacy/combat-core.js';
 
 const bot=(values={})=>({hp:100,damageStage:0,flipTimer:0,buffs:{shield:0},m:{hp:100,damage:20,kind:'rammer'},...values});
 
@@ -51,4 +51,23 @@ test('KO, overturn, cooldown and uncharged action suppress each pilot independen
  assert.deepEqual(selectMeleeContacts(pilot(0,{actionHeld:false}),pilot(1,{actionHeld:false})),[]);
  const attacker=pilot(1),cooling=pilot(0,{cd:.01});
  assert.deepEqual(selectMeleeContacts(cooling,attacker),[[attacker,cooling,-1]]);
+});
+
+const stateful=(i,values={})=>({i,vx:0,vy:0,vz:0,charge:.8,cd:0,active:0,roll:0,hit:0,impactFlash:0,combo:0,comboTime:0,...bot(),...values});
+
+test('selected contact applies damage, impulses, lockouts and hit statistics',()=>{
+ const attacker=stateful(0),defender=stateful(1),stats=[{hits:0,damage:0,bestCombo:0},{hits:0,damage:0,bestCombo:0}];
+ const result=applyMeleeContact(attacker,defender,stats,0,{nx:1,nz:0},1);
+ assert.equal(defender.hp,80);assert.equal(defender.vx,3.8);assert.equal(attacker.vx,-1.3);
+ assert.equal(attacker.charge,0);assert.equal(attacker.cd,.78);assert.equal(attacker.active,1);
+ assert.equal(defender.hit,.25);assert.equal(defender.impactFlash,.5);assert.equal(defender.roll,.23);
+ assert.equal(stats[0].hits,1);assert.equal(stats[0].damage,20);assert.equal(attacker.combo,1);assert.equal(attacker.comboTime,10);
+ assert.equal(result.skillTriggered,false);assert.equal(result.oldStage,0);
+});
+
+test('flipper contacts set launch state and combo events use prior combo time',()=>{
+ const attacker=stateful(0,{m:{damage:12,kind:'flipper'},combo:1,comboTime:4}),defender=stateful(1),stats=[{hits:2,damage:12,bestCombo:1},{hits:0,damage:0,bestCombo:0}];
+ const result=applyMeleeContact(attacker,defender,stats,2,{nx:0,nz:1},-1);
+ assert.equal(defender.vy,4.1);assert.equal(defender.flipTimer,2.4);assert.equal(defender.vz,-3.8);
+ assert.equal(attacker.combo,2);assert.equal(stats[0].bestCombo,2);assert.equal(result.skillTriggered,true);
 });
