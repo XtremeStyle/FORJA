@@ -39,13 +39,18 @@ try {
       samples.push(await page.evaluate(() => ({
         atSeconds: Math.round(performance.now() / 1000),
         hud: document.querySelector('#perf')?.textContent || '',
+        drawCalls: Number(document.querySelector('#perf')?.dataset.drawCalls),
+        triangles: Number(document.querySelector('#perf')?.dataset.triangles),
         heapBytes: performance.memory?.usedJSHeapSize ?? null,
       })));
       await page.waitForTimeout(1000);
     }
     const fps = samples.map(sample => Number(sample.hud.match(/(\d+)\s+FPS/)?.[1])).filter(Number.isFinite).sort((a, b) => a - b);
+    const drawCalls = samples.map(sample => sample.drawCalls).filter(Number.isFinite).sort((a, b) => a - b);
+    const triangles = samples.map(sample => sample.triangles).filter(Number.isFinite).sort((a, b) => a - b);
     const heaps = samples.map(sample => sample.heapBytes).filter(Number.isFinite);
     const percentile = p => fps[Math.min(fps.length - 1, Math.floor((fps.length - 1) * p))] ?? null;
+    const metricSummary = values => ({ median: values[Math.floor((values.length - 1) * .5)] ?? null, p95: values[Math.floor((values.length - 1) * .95)] ?? null, max: values.at(-1) ?? null });
     console.log(JSON.stringify({
       renderer,
       mode: 'quick-practice vs IA',
@@ -53,11 +58,12 @@ try {
       metadata,
       samples: samples.length,
       fps: { min: fps[0] ?? null, median: percentile(.5), p10: percentile(.1), p90: percentile(.9), max: fps.at(-1) ?? null },
+      renderWork: { drawCalls: metricSummary(drawCalls), triangles: metricSummary(triangles) },
       heapBytes: { min: heaps.length ? Math.min(...heaps) : null, max: heaps.length ? Math.max(...heaps) : null },
       errors,
     }));
     await page.close();
-    if (!samples.length || fps.length !== samples.length || errors.length) process.exitCode = 1;
+    if (!samples.length || fps.length !== samples.length || drawCalls.length !== samples.length || triangles.length !== samples.length || errors.length) process.exitCode = 1;
   }
 } finally {
   await browser.close();

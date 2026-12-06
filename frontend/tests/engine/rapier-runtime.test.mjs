@@ -23,6 +23,10 @@ test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives aren
       await page.waitForFunction(() => typeof document.querySelector('#quick-practice')?.onclick === 'function');
       await page.evaluate(() => document.querySelector('#quick-practice').click());
       await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+      await page.waitForFunction(() => {
+        const perf = document.querySelector('#perf');
+        return Number(perf?.dataset.drawCalls) > 0 && Number(perf?.dataset.triangles) > 0;
+      }, { timeout: 5000 });
       await page.locator('#game').click();
       const before = Number(await page.locator('#radar-a').getAttribute('cx'));
       await page.keyboard.down('KeyW');

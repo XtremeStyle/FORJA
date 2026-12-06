@@ -15,6 +15,7 @@ export class ThreeRenderer {
     this.camera = new THREE.PerspectiveCamera(61.9, 1, .08, 120);
     this.webgl = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.webgl.outputColorSpace = THREE.SRGBColorSpace;
+    this.webgl.info.autoReset = false;
     this.webgl.toneMapping = THREE.ACESFilmicToneMapping;
     this.webgl.toneMappingExposure = 1.05;
     this.webgl.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
@@ -103,6 +104,7 @@ export class ThreeRenderer {
     return true;
   }
   frame(cameras, fog = [.045, .072, .108], accent = [.16, .77, 1], quality = 1) {
+    this.webgl.info.reset();
     const [width, height] = this.resize(quality);
     for (const batch of this.batches.values()) batch.mesh.visible = false;
     for (const batch of this.staticBatches.values()) batch.mesh.visible = true;
@@ -121,6 +123,7 @@ export class ThreeRenderer {
       this.webgl.render(this.scene, this.camera);
     }
   }
+  metrics() { return { drawCalls: this.webgl.info.render.calls, triangles: this.webgl.info.render.triangles }; }
   dispose() {
     this.scene.traverse(object => { if (object.geometry) object.geometry.dispose(); if (object.material) object.material.dispose(); });
     for (const geometry of Object.values(this.geometry)) geometry.dispose();
