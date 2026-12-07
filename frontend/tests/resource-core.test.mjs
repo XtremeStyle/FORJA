@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advancePilotResources, resolveBoostState } from '../public/legacy/resource-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { advancePilotResources, resolveBoostState } = await loadArenaModule('resource-core');
 
 const bot=(values={})=>({energy:100,charge:0,spinAngle:0,boostHeld:false,actionHeld:false,flipTimer:0,hp:100,damageStage:0,cd:0,active:0,buffs:{charge:0},m:{charge:1,kind:'rammer'},...values});
 
@@ -11,6 +12,13 @@ test('boost starts once and is barred while empty or overturned',()=>{
  assert.deepEqual(resolveBoostState(b,{boost:false}),{boost:false,started:false});
  assert.deepEqual(resolveBoostState(bot({energy:8}),{boost:true}),{boost:false,started:false});
  assert.deepEqual(resolveBoostState(bot({flipTimer:.1}),{boost:true}),{boost:false,started:false});
+});
+
+test('pilots created before thermal fields existed safely initialize heat on their next step',()=>{
+ const legacy=bot();delete legacy.heat;delete legacy.overheated;delete legacy.boostHeld;
+ const boost=resolveBoostState(legacy,{boost:true});assert.deepEqual(boost,{boost:true,started:true});
+ advancePilotResources(legacy,{action:false},.1,boost.boost);
+ assert.ok(Math.abs(legacy.heat-3.4)<1e-12);assert.equal(!!legacy.overheated,false);assert.equal(legacy.boostHeld,true);
 });
 
 test('energy drain/recharge and charge rates preserve their clamps and modifiers',()=>{

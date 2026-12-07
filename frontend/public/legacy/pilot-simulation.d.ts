@@ -1,6 +1,6 @@
 import type { MotionPhysicsAdapter } from './motion-core.js';
 import type { TimedBot } from './bot-timers.js';
-import type { ResourceBot } from './resource-core.js';
+import type { ResourceBot } from '../../src/app/arena/resource-core.js';
 export type Pilot = TimedBot&ResourceBot&{i:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;face:number;flip:number;wheel:number;m:{hp:number;speed:number;scale:number;charge:number;kind:string};buffs:Record<string,number>}
 export type PilotPhysicsPort = MotionPhysicsAdapter&{recover?(bot:Pilot):void};
 export interface PilotControls {throttle:number;turn:number;action:boolean;recover:boolean;boost:boolean}

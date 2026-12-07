@@ -20,7 +20,7 @@
     "build": "node scripts/tailwind.mjs && ng build && node scripts/audit-publish.mjs --dist",
     "test:unit": "npm run typecheck:arena-domain && node scripts/strict-tests.mjs",
     "pretest:unit": "npm run engine:bundle",
-    "typecheck:arena-domain": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module ES2022 --moduleResolution bundler src/app/arena/combat-core.ts src/app/arena/match-step.ts src/app/arena/game-core.ts",
+    "typecheck:arena-domain": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module ES2022 --moduleResolution bundler src/app/arena/resource-core.ts src/app/arena/combat-core.ts src/app/arena/match-step.ts src/app/arena/game-core.ts",
     "audit:public": "node scripts/audit-publish.mjs",
     "hosting:prepare": "node scripts/configure-hosting.mjs"
   },
