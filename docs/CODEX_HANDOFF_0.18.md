@@ -35,3 +35,7 @@ El propietario de estado `GameCore` ya tiene fuente TypeScript en `frontend/src/
 ## Continuidad posterior — milestone 0.40
 
 Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`; el paso de partida consume ese módulo TS y el runtime conserva su JS generado. Ver [`MILESTONE_0.40.md`](MILESTONE_0.40.md). Unitarias 177/177, harness legacy 9/9, build/auditorías aprobados, Rapier 1/1 y dependencias sin vulnerabilidades. Arena, los módulos servidos y API responden 200. El servidor sigue abierto y no se generaron capturas/videos. Resta migrar movimiento, colisión, recursos, pickups y eventos; renderer heredado continúa por defecto.
+
+## Continuidad posterior — milestone 0.41
+
+`resource-core` ya tiene fuente TS en `frontend/src/app/arena/resource-core.ts`. Se conservan tarifas y umbrales térmicos; se cubre piloto legado sin campos térmicos. Ver [`MILESTONE_0.41.md`](MILESTONE_0.41.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, módulos y API responden 200. El servidor continúa activo y no se generaron capturas/videos. Quedan `pilot-simulation`, movimiento, temporizadores, colisión y pickups en JS.
