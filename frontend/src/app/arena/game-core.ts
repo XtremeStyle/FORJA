@@ -1,8 +1,8 @@
 import { advanceActiveMatch } from './match-step.js';
-import { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner } from '../../../public/legacy/round-core.js';
+import { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner } from './round-core.js';
 import type { Pilot, PilotControls, PilotPhysicsPort } from './pilot-simulation.js';
 import type { MatchStepEvents, MatchStepState } from './match-step.js';
-import type { ArenaSurge } from '../../../public/legacy/arena-event.js';
+import type { ArenaSurge } from './arena-event.js';
 
 export interface GameCoreState extends MatchStepState {
   config: { mode: string };

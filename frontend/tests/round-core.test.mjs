@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner, resolveRoundWinner } from '../public/legacy/round-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner, resolveRoundWinner } = await loadArenaModule('round-core');
 
 const bot=(i,hp=100,max=100)=>({i,hp,m:{hp:max}});
 const stats=(values={})=>[{damage:0,hits:0,control:0},{damage:0,hits:0,control:0}].map((s,i)=>({...s,...(values[i]||{})}));

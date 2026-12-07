@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arenaSurgeLabel, resolveArenaSurge } from '../public/legacy/arena-event.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { arenaSurgeLabel, resolveArenaSurge } = await loadArenaModule('arena-event');
 import { Broadcast } from '../public/arena/experience.js';
 
 test('arena surge has a six second warning and a bounded six second energy window',()=>{

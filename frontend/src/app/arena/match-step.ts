@@ -3,11 +3,11 @@ import type { MeleeImpact } from './combat-core.js';
 import { resolveBotCollision } from './collision-core.js';
 import { applyPowerUp, canCollectPower, selectPickupCollector } from './pickup-core.js';
 import type { Pickup, PickupType } from './pickup-core.js';
-import { resolveRoundWinner } from '../../../public/legacy/round-core.js';
+import { resolveRoundWinner } from './round-core.js';
 import { stepPilotSimulation } from './pilot-simulation.js';
 import type { Pilot, PilotControls, PilotPhysicsPort, PilotStepEvents } from './pilot-simulation.js';
-import { resolveArenaSurge } from '../../../public/legacy/arena-event.js';
-import type { ArenaSurge } from '../../../public/legacy/arena-event.js';
+import { resolveArenaSurge } from './arena-event.js';
+import type { ArenaSurge } from './arena-event.js';
 
 export interface MatchStat {
   actions: number;

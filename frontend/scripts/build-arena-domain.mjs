@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const modules = ['resource-core', 'bot-timers', 'motion-core', 'pilot-simulation', 'combat-core', 'collision-core', 'pickup-core', 'match-step', 'game-core'];
+const modules = ['resource-core', 'bot-timers', 'motion-core', 'pilot-simulation', 'combat-core', 'collision-core', 'pickup-core', 'arena-event', 'round-core', 'match-step', 'game-core'];
 const formatHost = {
   getCurrentDirectory: () => frontend,
   getCanonicalFileName: name => name,
