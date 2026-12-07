@@ -94,3 +94,18 @@ export class LocalCup {
  next(){if(this.status==='won'){this.index++;this.status='ready';return true;}if(this.status==='draw'){this.status='ready';return true;}if(['lost','champion'].includes(this.status)){this.index=0;this.wins=0;this.status='ready';return true;}return false;}
  get action(){return {won:'Siguiente duelo',draw:'Repetir duelo',lost:'Reiniciar copa',champion:'Nueva copa'}[this.status]||'';}
 }
+
+export const CAMPAIGN_STAGES=Object.freeze([
+ Object.freeze({name:'Turno de noche',difficulty:'easy',arena:0,opponent:4,briefing:'La Fundición 9 encendió su liga de mantenimiento. Tu primer rival, KESTREL, cree que el manual de seguridad es una sugerencia.',victory:'La cuadrilla te presta una llave ceremonial. No abre nada, pero da mucha confianza.'}),
+ Object.freeze({name:'Luces de emergencia',difficulty:'normal',arena:1,opponent:6,briefing:'Un corte de energía dejó el Hangar Neón en modo espectáculo. HARRIER patrulla el tablero y exige que alguien apague la música.',victory:'La energía vuelve. La música no: ahora suena una versión de ascensor, por orden del comité.'}),
+ Object.freeze({name:'Auditoría final',difficulty:'hard',arena:2,opponent:7,briefing:'El supervisor BULLDOZER cerró el hangar por exceso de confianza. La inspección final empieza cuando suene la campana.',victory:'Auditoría aprobada. El informe recomienda más descansos y menos discursos del supervisor.'})
+]);
+/** Session-only story run. Results never grant XP, ranking, or inventory. */
+export class LocalCampaign {
+ constructor(){this.kind='campaign';this.index=0;this.wins=0;this.status='ready';}
+ get stage(){return CAMPAIGN_STAGES[this.index];}
+ begin(){if(this.status!=='ready')return false;this.status='playing';return true;}
+ record(winner){if(this.status!=='playing'||![-1,0,1].includes(winner))return false;if(winner===0){this.wins++;this.status=this.index===CAMPAIGN_STAGES.length-1?'complete':'won';}else this.status=winner===-1?'draw':'lost';return true;}
+ next(){if(this.status==='won'){this.index++;this.status='ready';return true;}if(this.status==='draw'||this.status==='lost'){this.status='ready';return true;}if(this.status==='complete'){this.index=0;this.wins=0;this.status='ready';return true;}return false;}
+ get action(){return {won:'Siguiente capítulo',draw:'Repetir capítulo',lost:'Reintentar capítulo',complete:'Jugar campaña otra vez'}[this.status]||'';}
+}

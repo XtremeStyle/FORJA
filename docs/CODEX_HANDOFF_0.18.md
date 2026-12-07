@@ -67,3 +67,7 @@ Se formalizó el contrato TS `RenderAdapter` y se valida el renderer al iniciar 
 ## Continuidad posterior — milestone 0.48
 
 `createRenderFrame` ahora entrega poses interpoladas, cámaras/FOV, vibración, pulso de arena y escala de calidad desde TypeScript; `engine.js` consume el frame. Ver [`MILESTONE_0.48.md`](MILESTONE_0.48.md). Unitarias 184/184, harness 9/9, build/auditorías aprobados, Rapier 1/1 y smoke del frame con ambos renderers 1/1. Sin vulnerabilidades; Arena, módulo y API responden 200. Servidor activo y sin capturas/videos. La emisión de geometría y la composición completa siguen en JavaScript.
+
+## Continuidad posterior — milestone 0.49
+
+Arena ahora incluye una campaña local de tres capítulos con dificultad progresiva, rivales y diálogos breves. Derrota o empate reintentan el capítulo actual; victorias avanzan y la final reinicia la historia. No persiste ni entrega XP/clasificación. Se conservó Copa local. Ver [`MILESTONE_0.49.md`](MILESTONE_0.49.md). Unitarias 187/187, build/auditorías aprobados, Rapier 1/1 y smoke de campaña heredado/Three 1/1 cada uno. Arena y API responden 200; servidor PID 332289 activo, sin capturas ni videos.
