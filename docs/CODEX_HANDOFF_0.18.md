@@ -31,3 +31,7 @@ El propietario de estado `GameCore` ya tiene fuente TypeScript en `frontend/src/
 ## Continuidad posterior — milestone 0.39
 
 `match-step` ya se migró a `frontend/src/app/arena/match-step.ts`, con eventos tipados para pilotos, pickups, impactos y adaptación de física. Junto a `GameCore`, se genera runtime JS desde TypeScript durante build. Ver [`MILESTONE_0.39.md`](MILESTONE_0.39.md). Unitarias 177/177, harness legacy 9/9, build y auditorías aprobados, Rapier 1/1; Arena, módulos y API responden 200. No se crearon capturas ni videos y no se detuvo el servidor. Movimiento, combate, colisión, recursos y pickups aún tienen reglas JS; continúa extracción incremental y luego campaña, minijuego y mejoras web.
+
+## Continuidad posterior — milestone 0.40
+
+Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`; el paso de partida consume ese módulo TS y el runtime conserva su JS generado. Ver [`MILESTONE_0.40.md`](MILESTONE_0.40.md). Unitarias 177/177, harness legacy 9/9, build/auditorías aprobados, Rapier 1/1 y dependencias sin vulnerabilidades. Arena, los módulos servidos y API responden 200. El servidor sigue abierto y no se generaron capturas/videos. Resta migrar movimiento, colisión, recursos, pickups y eventos; renderer heredado continúa por defecto.
