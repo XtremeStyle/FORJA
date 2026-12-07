@@ -84,6 +84,16 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "match-step.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
+                "glob": "arena-event.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "render3d.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

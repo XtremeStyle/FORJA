@@ -168,6 +168,13 @@ La optimización debe ser medida; la seguridad, accesibilidad y experiencia del 
 - Unitarias **149/149**, arena/replay/cinemática **28/28**, legacy **9/9**; build 69 archivos (4.634.249 raw, 1.612.218 gzip estimados), public 87 archivos (436.071 raw, 154.465 gzip estimados). `test:physics` pasó **1/1** en Chromium/SwiftShader.
 - La orquestación del match, combate entre bots, selección de pickups, replay y finalización aún no se mueve a un `GameCore`.
 
+### Evento jugable de arena — milestone 0.32
+
+- `match-step.js` ahora coordina el paso activo entre pilotos, pickups, contactos y resultado de ronda. Ver [`MILESTONE_0.32.md`](MILESTONE_0.32.md).
+- La nueva sobrecarga tiene aviso de 6 s, ventana de 6 s con +60% de recarga y ciclos predecibles; aparece en HUD, anillos 3D y cabina. Landing/hub describen la regla. El entrenamiento no cambia.
+- La automatización encontró el rótulo de combate persistente; se fijó su limpieza a 0,8 s. Unitarias **157/157**, legacy **9/9**, Rapier **1/1**, navegador **6/6**, build/auditorías Angular y public aprobadas.
+- La prueba de evento usó tiempo de simulación controlado por el bajo frame rate del navegador SwiftShader; no equivale a un playtest humano ni a dispositivos físicos. La migración a `GameCore` completo, físicas elegidas y rendimiento en GPU real sigue pendiente.
+
 ## Renderers y benchmark: decisión pendiente
 
 - El producto sigue ejecutando el renderer WebGL heredado por defecto. Three.js es optativo mediante `?renderer=three`; su carga se aplaza. El benchmark de 0.15 usó una arena modesta equivalente, SwiftShader, un pase de 10 s por variante, WebGL2 1280×720. Una pasada informó PlayCanvas+Rapier 12.85 FPS, PlayCanvas+Ammo 13.69, Three+Rapier 22.68; todos con p95 de 100 ms en ese ambiente lento. No concluye calidad/RAM/GPU física.

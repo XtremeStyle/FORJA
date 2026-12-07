@@ -7,8 +7,8 @@ export function resolveBoostState(bot,controls){
  return {boost,started};
 }
 
-export function advancePilotResources(bot,controls,dt,boost){
- bot.energy=clamp(bot.energy+dt*(boost?-23:12),0,100);
+export function advancePilotResources(bot,controls,dt,boost,energyRegenMultiplier=1){
+ bot.energy=clamp(bot.energy+dt*(boost?-23:12*energyRegenMultiplier),0,100);
  bot.charge=clamp(bot.charge+dt*(controls.action&&bot.flipTimer<=0&&bot.hp>0?(bot.buffs.charge>0?1.55:1)/bot.m.charge:-1.1),0,1);
  bot.spinAngle+=dt*(bot.charge*22*(1-bot.damageStage*.11)+1);
  const actionStarted=!!controls.action&&!bot.actionHeld;

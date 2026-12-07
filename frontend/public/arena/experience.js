@@ -61,6 +61,7 @@ export class Broadcast {
     break;}
    case 'pickup':if(!Object.hasOwn(pickupLines,data.id)||![0,1].includes(data.player))return false;line=`Piloto ${data.player+1}. ${pickupLines[data.id]}`;break;
    case 'streak':if(![0,1].includes(data.player)||!Number.isInteger(data.count)||data.count<2)return false;line=`Piloto ${data.player+1}: racha de ${data.count}.`;break;
+   case 'arenaWarning':line='Sobrecarga de arena en seis segundos. Prepara tu siguiente impulso.';voiceLine='Sobrecarga de arena en seis segundos.';priority=true;break;
    default:return false;
   }
   if(typeof line!=='string'||!line||line.length>180)return false;

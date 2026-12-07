@@ -3,7 +3,7 @@ import {stepChassisMotion} from './motion-core.js';
 import {advancePilotResources,resolveBoostState} from './resource-core.js';
 
 /** Advance one pilot for a fixed step without renderer, audio, HUD or statistics ports. */
-export function stepPilotSimulation(bot,other,controls,dt,{physics=null,arena}={}){
+export function stepPilotSimulation(bot,other,controls,dt,{physics=null,arena,energyRegenMultiplier=1}={}){
  const timers=advanceBotTimers(bot,dt,controls.recover);
  let damageEffect=null;
  if(timers.damageEffect)damageEffect={x:bot.x+Math.sin(bot.face)*-.48,y:.65+bot.y,z:bot.z+Math.cos(bot.face)*-.48,stage:bot.damageStage};
@@ -15,6 +15,6 @@ export function stepPilotSimulation(bot,other,controls,dt,{physics=null,arena}={
  }
  const boostState=resolveBoostState(bot,controls);
  const motion=stepChassisMotion(bot,controls,dt,{physics,arena,boost:boostState.boost});
- const resources=advancePilotResources(bot,controls,dt,boostState.boost);
+ const resources=advancePilotResources(bot,controls,dt,boostState.boost,energyRegenMultiplier);
  return {damageEffect,recovered:timers.recovered,boostStarted:boostState.started,actionStarted:resources.actionStarted,boundaryHits:motion.boundaryHits,controlTime:Math.hypot(bot.x-other.x,bot.z-other.z)<4&&Math.abs(motion.drive)>.2?dt:0,drive:motion.drive};
 }

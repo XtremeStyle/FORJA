@@ -92,3 +92,5 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
   .hangar .stage-label{font-size:7px}
   .hangar .tag{display:none}
 }
+
+.arena-surge{display:block;min-height:1.1em;margin-top:5px;color:#ffbf7b;font-size:8px;font-weight:850;letter-spacing:.11em;text-shadow:0 0 12px #ff8c48a0;animation:surge-pulse .9s ease-in-out infinite alternate}.arena-surge[data-phase="warning"]{color:#ffbf7b}.arena-surge[data-phase="active"]{color:#76f1f1}@keyframes surge-pulse{to{opacity:.62}}@media(prefers-reduced-motion:reduce){.arena-surge{animation:none}}

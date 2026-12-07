@@ -5,4 +5,4 @@ export type Pilot = TimedBot&ResourceBot&{i:number;x:number;y:number;z:number;vx
 export type PilotPhysicsPort = MotionPhysicsAdapter&{recover?(bot:Pilot):void};
 export interface PilotControls {throttle:number;turn:number;action:boolean;recover:boolean;boost:boolean}
 export interface PilotStepEvents {damageEffect:null|{x:number;y:number;z:number;stage:number};recovered:boolean;boostStarted:boolean;actionStarted:boolean;boundaryHits:{x:number;z:number}[];controlTime:number;drive:number}
-export declare function stepPilotSimulation(bot:Pilot,other:Pilot,controls:PilotControls,dt:number,options:{physics?:PilotPhysicsPort|null;arena:{obstacles:[number,number,number,number][]} }):PilotStepEvents;
+export declare function stepPilotSimulation(bot:Pilot,other:Pilot,controls:PilotControls,dt:number,options:{physics?:PilotPhysicsPort|null;arena:{obstacles:[number,number,number,number][]};energyRegenMultiplier?:number }):PilotStepEvents;
