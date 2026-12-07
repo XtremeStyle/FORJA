@@ -75,3 +75,7 @@ Arena ahora incluye una campaña local de tres capítulos con dificultad progres
 ## Continuidad posterior — milestone 0.50
 
 Academy suma **Relevo de balizas**, un sexto reto con dos objetivos ordenados y ciclo obligatorio; Java y JS comparten validación y Championship/Career actualizan su total. Flyway V10 registra el nuevo ID. Ver [`MILESTONE_0.50.md`](MILESTONE_0.50.md). Suite estricta 190/190, paridad de 306 resultados, Maven/JUnit 31/31, PostgreSQL 17 temporal con V1–V10, HTTP loopback: inteligencia 23/23, Championship 27/27, contrato 35/35; build/auditorías aprobados, cero vulnerabilidades npm. Smoke en navegador real 1/1 y servicio/API 200; servidor PID 332289 sigue abierto. Sin capturas/videos. Continúa el roadmap de mejoras de web, recompensas y extracción gradual del renderer; heredado sigue predeterminado.
+
+## Continuidad posterior — milestone 0.51
+
+Scroll Motion ahora acompaña también el hub Angular con reveals, avance de lectura y limpieza al cambiar de ruta; el modo de movimiento reducido deja todo visible. Ver [`MILESTONE_0.51.md`](MILESTONE_0.51.md). Suite 190/190, navegador Chromium cubrió portada/hub, limpieza, reduced motion y recursos, build/auditorías aprobados, `npm audit` 0. Sin capturas. PID 332289 y API 200. Las vistas estáticas aún requieren integración compartida; el roadmap continúa.
