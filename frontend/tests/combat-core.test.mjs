@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyMeleeContact, damageLevel, resolveMeleeImpact, selectMeleeContacts } from '../public/legacy/combat-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { applyMeleeContact, damageLevel, resolveMeleeImpact, selectMeleeContacts } = await loadArenaModule('combat-core');
 
 const bot=(values={})=>({hp:100,damageStage:0,flipTimer:0,buffs:{shield:0},m:{hp:100,damage:20,kind:'rammer'},...values});
 

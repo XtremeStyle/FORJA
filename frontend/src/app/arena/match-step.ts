@@ -1,5 +1,5 @@
-import { applyMeleeContact, selectMeleeContacts } from '../../../public/legacy/combat-core.js';
-import type { MeleeImpact } from '../../../public/legacy/combat-core.js';
+import { applyMeleeContact, selectMeleeContacts } from './combat-core.js';
+import type { MeleeImpact } from './combat-core.js';
 import { resolveBotCollision } from '../../../public/legacy/collision-core.js';
 import { applyPowerUp, canCollectPower, selectPickupCollector } from '../../../public/legacy/pickup-core.js';
 import type { Pickup, PickupType } from '../../../public/legacy/pickup-core.js';

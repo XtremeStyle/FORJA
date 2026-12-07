@@ -9,7 +9,9 @@ export async function loadArenaModule(name) {
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
-  const runtime = compiled.outputText.replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'");
+  const runtime = compiled.outputText
+    .replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'")
+    .replaceAll("from './combat-core.js'", "from '../../../public/legacy/combat-core.js'");
   const testModulePath = join(dirname(fileURLToPath(sourcePath)), `.${name}-test-${process.pid}-${Date.now()}.mjs`);
   await writeFile(testModulePath, runtime, { flag: 'wx' });
   try {
