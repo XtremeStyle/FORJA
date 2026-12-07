@@ -55,3 +55,7 @@ Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`
 ## Continuidad posterior — milestone 0.45
 
 `collision-core` y `pickup-core` ya tienen fuentes TS; `match-step.ts` los consume directamente y el build genera sus módulos ESM estáticos. Se conservan corrección de solape/impulso y selección, empate, elegibilidad y efectos de pickups. Ver [`MILESTONE_0.45.md`](MILESTONE_0.45.md). Unitarias 178/178, harness 9/9, build/auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, runtime y API responden 200. Servidor activo; sin capturas/videos. La presentación de eventos, replay, HUD/audio y coordinación visual siguen en JavaScript.
+
+## Continuidad posterior — milestone 0.46
+
+`round-core` y `arena-event` ya tienen fuentes TS. `match-step.ts` consume el cierre de ronda y el pulso de arena; `game-core.ts` consume fases inactivas y cierre de campeonato. Se conserva la puntuación, KO, desempate y ventana de energía. Ver [`MILESTONE_0.46.md`](MILESTONE_0.46.md). Unitarias 178/178, harness 9/9, build/auditorías aprobados, Rapier 1/1 y cero vulnerabilidades. Arena, módulos y API responden 200. Servidor activo; sin capturas/videos. La presentación/replay/HUD/audio y coordinación visual siguen en JS.
