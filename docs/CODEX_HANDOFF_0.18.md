@@ -63,3 +63,7 @@ Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`
 ## Continuidad posterior — milestone 0.47
 
 Se formalizó el contrato TS `RenderAdapter` y se valida el renderer al iniciar Arena. El mismo engine conserva por ahora la construcción de escena y cámara; el siguiente trabajo puede extraer un frame de presentación tipado y desacoplar comandos de dibujo gradualmente. Ver [`MILESTONE_0.47.md`](MILESTONE_0.47.md). Unitarias 181/181, harness 9/9, build/auditorías aprobados, Rapier 1/1 y smoke heredado/Three 1/1. Cero vulnerabilidades; Arena, módulo y API responden 200. Servidor activo, sin capturas/videos.
+
+## Continuidad posterior — milestone 0.48
+
+`createRenderFrame` ahora entrega poses interpoladas, cámaras/FOV, vibración, pulso de arena y escala de calidad desde TypeScript; `engine.js` consume el frame. Ver [`MILESTONE_0.48.md`](MILESTONE_0.48.md). Unitarias 184/184, harness 9/9, build/auditorías aprobados, Rapier 1/1 y smoke del frame con ambos renderers 1/1. Sin vulnerabilidades; Arena, módulo y API responden 200. Servidor activo y sin capturas/videos. La emisión de geometría y la composición completa siguen en JavaScript.
