@@ -47,3 +47,7 @@ Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`
 ## Continuidad posterior — milestone 0.43
 
 `motion-core` ya tiene fuente TS en `frontend/src/app/arena/motion-core.ts`; `pilot-simulation.ts` la consume y el build genera el runtime ESM legado. Se conservan aceleración, giro, turbo/nitro, límites, respuesta a obstáculos y autoridad del adaptador físico. Ver [`MILESTONE_0.43.md`](MILESTONE_0.43.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, API y runtime responden 200. Sin capturas/videos y servidor activo. Temporizadores, colisiones entre robots, pickups y coordinación visual todavía requieren extracción; renderer heredado predeterminado.
+
+## Continuidad posterior — milestone 0.44
+
+`bot-timers` ya tiene fuente TS en `frontend/src/app/arena/bot-timers.ts`, consumida por `pilot-simulation.ts` y generada a runtime ESM para el engine legado. Se mantienen decrementos, cadencia de efectos y recuperación. Ver [`MILESTONE_0.44.md`](MILESTONE_0.44.md). Unitarias 178/178, build y auditorías aprobados, Rapier 1/1 y 0 vulnerabilidades. Arena, módulo y API responden 200; servidor activo, sin capturas/videos. Colisiones entre robots, pickups y distribución visual de eventos son el siguiente límite de dominio/runtime.
