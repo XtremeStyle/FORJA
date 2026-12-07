@@ -39,3 +39,7 @@ Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`
 ## Continuidad posterior — milestone 0.41
 
 `resource-core` ya tiene fuente TS en `frontend/src/app/arena/resource-core.ts`. Se conservan tarifas y umbrales térmicos; se cubre piloto legado sin campos térmicos. Ver [`MILESTONE_0.41.md`](MILESTONE_0.41.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, módulos y API responden 200. El servidor continúa activo y no se generaron capturas/videos. Quedan `pilot-simulation`, movimiento, temporizadores, colisión y pickups en JS.
+
+## Continuidad posterior — milestone 0.42
+
+`pilot-simulation` ya tiene fuente TS y tipos para eventos/puerto físico; consume `resource-core.ts` y es consumido por `match-step.ts`. Ver [`MILESTONE_0.42.md`](MILESTONE_0.42.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, runtime y API responden 200. Sin capturas/videos y servidor activo. Temporizadores, movimiento y colisión siguen en JS; renderer heredado por defecto.
