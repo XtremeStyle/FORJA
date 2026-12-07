@@ -1,4 +1,4 @@
-import type { PilotControls } from './pilot-simulation.js';
+import type { PilotControls } from '../../src/app/arena/pilot-simulation.js';
 
 export interface GamepadState {
   axes?: readonly number[];

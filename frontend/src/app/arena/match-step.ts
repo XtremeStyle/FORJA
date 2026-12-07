@@ -4,8 +4,8 @@ import { resolveBotCollision } from '../../../public/legacy/collision-core.js';
 import { applyPowerUp, canCollectPower, selectPickupCollector } from '../../../public/legacy/pickup-core.js';
 import type { Pickup, PickupType } from '../../../public/legacy/pickup-core.js';
 import { resolveRoundWinner } from '../../../public/legacy/round-core.js';
-import { stepPilotSimulation } from '../../../public/legacy/pilot-simulation.js';
-import type { Pilot, PilotControls, PilotPhysicsPort, PilotStepEvents } from '../../../public/legacy/pilot-simulation.js';
+import { stepPilotSimulation } from './pilot-simulation.js';
+import type { Pilot, PilotControls, PilotPhysicsPort, PilotStepEvents } from './pilot-simulation.js';
 import { resolveArenaSurge } from '../../../public/legacy/arena-event.js';
 import type { ArenaSurge } from '../../../public/legacy/arena-event.js';
 
