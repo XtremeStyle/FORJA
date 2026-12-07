@@ -71,3 +71,14 @@ test('flipper contacts set launch state and combo events use prior combo time',(
  assert.equal(defender.vy,4.1);assert.equal(defender.flipTimer,2.4);assert.equal(defender.vz,-3.8);
  assert.equal(attacker.combo,2);assert.equal(stats[0].bestCombo,2);assert.equal(result.skillTriggered,true);
 });
+
+test('new weapon mechs resolve heavy impacts by damage and keep flippers exclusive',()=>{
+ const cannon=bot({m:{damage:22,kind:'cannon'}});
+ const cannonOutcome=resolveMeleeImpact(cannon,bot({hp:60}));
+ assert.equal(cannonOutcome.damage,22);assert.equal(cannonOutcome.heavy,true);
+ assert.equal(cannonOutcome.flipDuration,0);assert.equal(cannonOutcome.verticalImpulse,0);
+ const brawler=bot({m:{damage:16,kind:'brawler'}});
+ const brawlerOutcome=resolveMeleeImpact(brawler,bot({hp:100}));
+ assert.equal(brawlerOutcome.damage,16);assert.equal(brawlerOutcome.heavy,false);
+ assert.equal(brawlerOutcome.flipDuration,0);assert.equal(brawlerOutcome.verticalImpulse,0);
+});

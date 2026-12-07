@@ -7,7 +7,7 @@ export const PAINTS=Object.freeze([
   {id:'violet',name:'Nebulosa',color:'#ad85ed',desc:'Violeta espectral'},
   {id:'titanium',name:'Titanio',color:'#c9d3df',desc:'Metal satinado'}
 ].map(Object.freeze));
-const chassisIds=new Set(['atlas','lynx','volt','specter']);
+const chassisIds=new Set(['atlas','lynx','volt','specter','kestrel','gavilan']);
 export function validBlueprint(b){return !!b&&typeof b.slot==='string'&&/^[1-5]$/.test(b.slot)&&typeof b.name==='string'&&b.name.trim().normalize('NFC').length<=24&&/^[\p{L}\p{N}][\p{L}\p{N} _-]{2,23}$/u.test(b.name.trim().normalize('NFC'))&&chassisIds.has(b.chassis)&&PAINTS.some(p=>p.id===b.paint);}
 export function cosmeticColor(mech,paint){return PAINTS.find(p=>p.id===paint)?.color||mech.color;}
 export function workshopLink(b){if(!validBlueprint(b))throw Error('Diseño inválido');return '/arena/index.html?'+new URLSearchParams({chassis:b.chassis,paint:b.paint});}

@@ -54,6 +54,8 @@ export function robot(r,b,t,preview=false){
  box(0,-.12,0,w,.37,len,dark);box(0,.11,-.11,w*.87,.40,len*.80,c);box(0,.33,-.15,w*.64,.09,len*.57,damage>=2?dark:steel);if(damage<3)box(0,.40,-.20,w*.45,.06,len*.36,dark);else{box(0,.39,-.20,w*.36,.04,len*.29,[.15,.10,.08]);for(let j=0;j<4;j++)box(-.24+j*.15,.43,-.18,.04,.055,.34,j%2?c:black,0,0,0,.2);}for(let side of [-1,1]){box(side*w*.47,.02,-.02,.30,.44,len*.91,steel);if(damage>=2&&side===1)box(side*w*.46,.16,-.04,.21,.085,len*.44,steel,0,0,0,-.32);else box(side*w*.47,.21,-.05,.20,.075,len*.66,c);box(side*w*.33,.22,-len*.47,.26,.075,.045,team,1.2);box(side*w*.31,.22,len*.45,.20,.075,.045,[.95,.84,.64],.6);for(let j=0;j<4;j++)part('cube',side*w*.30,.39,-.61+j*.13,.28,.018,.045,dark);for(let j of [-1,1])part('cyl',side*w*.32,.36,j*len*.26,.075,.028,.075,light)}
  for(let j=0;j<3;j++)part('cube',-.35+j*.33,.40,-.06,.16,.02,.46,kind==='horizontal'?[.24,.24,.32]:c,0,0,0,-.12);
  let spin=b.spinAngle??t*5,active=b.active||0;
+ if(kind==='cannon'){box(0,.05,0,w*.85,.36,len*.9,c);box(0,.02,len*.25,w*.8,.1,len*.42,steel);box(0,.02,len*.62,w*.18,.18,len*.18,dark)}
+ else if(kind==='brawler'){let arm=.5+Math.sin(spin*.8)*.12;box(0,.05,0,w*.62,.3,len*.75,c);box(-w*.4,.1,len*.3,w*.15,.24,arm,dark,0,spin*.5);box(w*.4,.1,len*.3,w*.15,.24,arm,dark,0,-spin*.5)}
  if(kind==='flipper'){
   let flap=mul(root,pose(0,.27,-.66,1,1,1,0,-.13-active*1.05));box(0,.03,.83,w*.88,.16,1.64,c,0,0,0,0,flap);box(0,-.01,1.60,w*.96,.085,.25,light,0,0,0,0,flap);for(let side of [-1,1])box(side*w*.37,.13,.86,.15,.085,1.25,dark,0,0,0,0,flap);
  }else if(kind==='drum'){
