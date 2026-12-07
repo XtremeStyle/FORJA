@@ -43,3 +43,7 @@ Las reglas de contacto y daño pasaron a `frontend/src/app/arena/combat-core.ts`
 ## Continuidad posterior — milestone 0.42
 
 `pilot-simulation` ya tiene fuente TS y tipos para eventos/puerto físico; consume `resource-core.ts` y es consumido por `match-step.ts`. Ver [`MILESTONE_0.42.md`](MILESTONE_0.42.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, runtime y API responden 200. Sin capturas/videos y servidor activo. Temporizadores, movimiento y colisión siguen en JS; renderer heredado por defecto.
+
+## Continuidad posterior — milestone 0.43
+
+`motion-core` ya tiene fuente TS en `frontend/src/app/arena/motion-core.ts`; `pilot-simulation.ts` la consume y el build genera el runtime ESM legado. Se conservan aceleración, giro, turbo/nitro, límites, respuesta a obstáculos y autoridad del adaptador físico. Ver [`MILESTONE_0.43.md`](MILESTONE_0.43.md). Unitarias 178/178, harness 9/9, build y auditorías aprobados, Rapier 1/1, cero vulnerabilidades. Arena, API y runtime responden 200. Sin capturas/videos y servidor activo. Temporizadores, colisiones entre robots, pickups y coordinación visual todavía requieren extracción; renderer heredado predeterminado.
