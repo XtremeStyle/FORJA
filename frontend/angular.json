@@ -59,6 +59,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "game-core.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "combat-core.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

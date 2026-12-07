@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import {Game} from '../../frontend/public/legacy/engine.js';
+import {GameCore,GAME_CORE_STATE_FIELDS} from '../../frontend/public/legacy/game-core.js';
 import {ArenaAIPolicy} from '../../frontend/public/legacy/ai-policy.js';
 import {ARENAS,POWERUPS,AI_LEVELS,CONTROL_GUIDE} from '../../frontend/public/legacy/data.js';
 const step=1/60;
 function newGame(mode='local',difficulty='normal'){
  const g=Object.create(Game.prototype);let events=[],skills=[];
- Object.assign(g,{config:{mode,mechs:[0,0],arena:0,difficulty,effects:true,motion:false},aiPolicy:new ArenaAIPolicy(difficulty),arena:ARENAS[0],score:[0,0],stats:[0,1].map(()=>({actions:0,hits:0,damage:0,control:0,pickups:0,bestCombo:0})),round:1,t:0,shared:true,keys:new Set(),pressed:new Set(),gamepads:[],audio:{play(){}},callbacks:{announce(){},feed(){},hud(){},powerEvent:e=>e&&events.push(e),skill:e=>e&&skills.push(e),finish(){}},particles:[],end:false,shake:0});
+ Object.assign(g,{config:{mode,mechs:[0,0],arena:0,difficulty,effects:true,motion:false},core:new GameCore(mode),aiPolicy:new ArenaAIPolicy(difficulty),arena:ARENAS[0],score:[0,0],stats:[0,1].map(()=>({actions:0,hits:0,damage:0,control:0,pickups:0,bestCombo:0})),round:1,t:0,shared:true,keys:new Set(),pressed:new Set(),gamepads:[],audio:{play(){}},callbacks:{announce(){},feed(){},hud(){},powerEvent:e=>e&&events.push(e),skill:e=>e&&skills.push(e),finish(){}},particles:[],end:false,shake:0});
+ for(const field of GAME_CORE_STATE_FIELDS)Object.defineProperty(g,field,{enumerable:true,get:()=>g.core.state[field],set:value=>{g.core.state[field]=value}});
+ g.stats=[0,1].map(()=>({actions:0,hits:0,damage:0,control:0,pickups:0,bestCombo:0}));
  g.resetRound();g.phase='active';return {g,events,skills};
 }
 const {g,events,skills}=newGame();let [a,b]=g.bots;
