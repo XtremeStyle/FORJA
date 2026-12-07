@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advanceBotTimers } from '../public/legacy/bot-timers.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { advanceBotTimers } = await loadArenaModule('bot-timers');
 
 const bot=(values={})=>({flipTimer:0,recover:0,roll:1,fxClock:1,damageStage:0,cd:1,active:1,hit:1,impactFlash:1,combo:3,comboTime:1,buffs:{shield:2,charge:.1},...values});
 

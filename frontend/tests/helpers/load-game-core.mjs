@@ -10,6 +10,7 @@ export async function loadArenaModule(name) {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
   const runtime = compiled.outputText
+    .replaceAll("from './bot-timers.js'", "from '../../../public/legacy/bot-timers.js'")
     .replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'")
     .replaceAll("from './pilot-simulation.js'", "from '../../../public/legacy/pilot-simulation.js'")
     .replaceAll("from './motion-core.js'", "from '../../../public/legacy/motion-core.js'")
