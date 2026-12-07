@@ -13,6 +13,8 @@ export interface AIPilot {
   face: number;
   hp: number;
   energy: number;
+  heat?: number;
+  overheated?: boolean;
   charge: number;
   flipTimer: number;
   m: { hp: number };

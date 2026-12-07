@@ -57,3 +57,18 @@ test('AI ignores unavailable pickups and clamps every movement command', () => {
   assert.ok(controls.turn >= -1 && controls.turn <= 1);
   assert.equal(controls.action, true);
 });
+
+test('AI cools its turbo before overheat and waits for the reset threshold', () => {
+  const policy = new ArenaAIPolicy('hard');
+  const self = pilot({ face: 0, heat: 69 });
+  const opponent = pilot({ z: 6 });
+  assert.equal(policy.decide(self, opponent, context()).boost, true);
+  self.heat = 70;
+  assert.equal(policy.decide(self, opponent, context(1.1)).boost, false);
+  self.heat = 43;
+  assert.equal(policy.decide(self, opponent, context(1.2)).boost, false);
+  self.heat = 42;
+  assert.equal(policy.decide(self, opponent, context(1.3)).boost, true);
+  policy.reset();
+  assert.equal(policy.decide(self, opponent, context(1.4)).boost, true);
+});
