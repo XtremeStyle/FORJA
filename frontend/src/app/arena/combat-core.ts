@@ -49,7 +49,7 @@ export interface CollisionNormal {
   nz: number;
 }
 
-export function damageLevel(bot: Pick<Combatant, 'hp' | 'm'>): 0 | 1 | 2 | 3 {
+export function damageLevel(bot: Pick<Combatant, 'hp'> & { m: Pick<Combatant['m'], 'hp'> }): 0 | 1 | 2 | 3 {
   return bot.hp <= 0 || bot.hp / bot.m.hp < 0.30 ? 3 : bot.hp / bot.m.hp < 0.60 ? 2 : bot.hp / bot.m.hp < 0.82 ? 1 : 0;
 }
 

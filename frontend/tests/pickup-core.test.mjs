@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPowerUp, canCollectPower, selectPickupCollector } from '../public/legacy/pickup-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { applyPowerUp, canCollectPower, selectPickupCollector } = await loadArenaModule('pickup-core');
 
 const bot=(i,values={})=>({i,x:0,y:0,z:0,hp:100,energy:100,flipTimer:0,buffs:{repair:0,shield:0,charge:0,nitro:0},m:{hp:100},...values});
 const type=(id,duration=10)=>({id,duration,respawn:8});

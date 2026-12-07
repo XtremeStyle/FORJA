@@ -11,7 +11,9 @@ export async function loadArenaModule(name) {
   });
   const runtime = compiled.outputText
     .replaceAll("from './bot-timers.js'", "from '../../../public/legacy/bot-timers.js'")
+    .replaceAll("from './collision-core.js'", "from '../../../public/legacy/collision-core.js'")
     .replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'")
+    .replaceAll("from './pickup-core.js'", "from '../../../public/legacy/pickup-core.js'")
     .replaceAll("from './pilot-simulation.js'", "from '../../../public/legacy/pilot-simulation.js'")
     .replaceAll("from './motion-core.js'", "from '../../../public/legacy/motion-core.js'")
     .replaceAll("from './combat-core.js'", "from '../../../public/legacy/combat-core.js'")

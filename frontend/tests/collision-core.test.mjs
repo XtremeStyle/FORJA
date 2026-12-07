@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveBotCollision } from '../public/legacy/collision-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { resolveBotCollision } = await loadArenaModule('collision-core');
 
 const bot=(x,values={})=>({x,y:0,z:0,vx:0,vz:0,m:{scale:1,weight:1},...values});
 

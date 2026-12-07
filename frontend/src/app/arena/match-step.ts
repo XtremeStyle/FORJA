@@ -1,8 +1,8 @@
 import { applyMeleeContact, selectMeleeContacts } from './combat-core.js';
 import type { MeleeImpact } from './combat-core.js';
-import { resolveBotCollision } from '../../../public/legacy/collision-core.js';
-import { applyPowerUp, canCollectPower, selectPickupCollector } from '../../../public/legacy/pickup-core.js';
-import type { Pickup, PickupType } from '../../../public/legacy/pickup-core.js';
+import { resolveBotCollision } from './collision-core.js';
+import { applyPowerUp, canCollectPower, selectPickupCollector } from './pickup-core.js';
+import type { Pickup, PickupType } from './pickup-core.js';
 import { resolveRoundWinner } from '../../../public/legacy/round-core.js';
 import { stepPilotSimulation } from './pilot-simulation.js';
 import type { Pilot, PilotControls, PilotPhysicsPort, PilotStepEvents } from './pilot-simulation.js';
