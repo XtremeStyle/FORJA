@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GameCore } from './helpers/load-game-core.mjs';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { GameCore } = await loadArenaModule('game-core');
 
 const pilot=(i,values={})=>({i,x:i?-2:2,y:0,z:0,vx:0,vy:0,vz:0,face:i?Math.PI:0,wheel:0,flip:0,roll:0,flipTimer:0,recover:0,fxClock:1,damageStage:0,cd:0,active:0,hit:0,impactFlash:0,combo:0,comboTime:0,charge:0,spinAngle:0,boostHeld:false,actionHeld:false,hp:100,energy:100,heat:0,overheated:false,buffs:{shield:0,charge:0,nitro:0},collected:0,m:{hp:100,speed:5,scale:1,weight:1,damage:20,charge:1,kind:'rammer',name:`P${i+1}`},...values});
 const state=(values={})=>({

@@ -3,18 +3,18 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
-const sourcePath = new URL('../../src/app/arena/game-core.ts', import.meta.url);
-const source = await readFile(sourcePath, 'utf8');
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-});
-const testModulePath = join(dirname(fileURLToPath(sourcePath)), `.game-core-test-${process.pid}-${Date.now()}.mjs`);
-await writeFile(testModulePath, compiled.outputText, { flag: 'wx' });
-let exports;
-try {
-  exports = await import(pathToFileURL(testModulePath).href);
-} finally {
-  await unlink(testModulePath);
+export async function loadArenaModule(name) {
+  const sourcePath = new URL(`../../src/app/arena/${name}.ts`, import.meta.url);
+  const source = await readFile(sourcePath, 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const runtime = compiled.outputText.replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'");
+  const testModulePath = join(dirname(fileURLToPath(sourcePath)), `.${name}-test-${process.pid}-${Date.now()}.mjs`);
+  await writeFile(testModulePath, runtime, { flag: 'wx' });
+  try {
+    return await import(pathToFileURL(testModulePath).href);
+  } finally {
+    await unlink(testModulePath);
+  }
 }
-
-export const { GameCore, GAME_CORE_STATE_FIELDS } = exports;
