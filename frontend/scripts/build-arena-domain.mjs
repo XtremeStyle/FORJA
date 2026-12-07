@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const modules = ['resource-core', 'bot-timers', 'motion-core', 'pilot-simulation', 'combat-core', 'collision-core', 'pickup-core', 'arena-event', 'round-core', 'match-step', 'game-core'];
+const modules = ['resource-core', 'bot-timers', 'motion-core', 'pilot-simulation', 'combat-core', 'collision-core', 'pickup-core', 'arena-event', 'round-core', 'render-adapter', 'match-step', 'game-core'];
 const formatHost = {
   getCurrentDirectory: () => frontend,
   getCanonicalFileName: name => name,
@@ -13,7 +13,8 @@ const formatHost = {
 
 for (const name of modules) {
   const sourcePath = resolve(frontend, `src/app/arena/${name}.ts`);
-  const outputPath = resolve(frontend, `public/legacy/${name}.js`);
+  const outputDirectory = name === 'render-adapter' ? 'public/arena' : 'public/legacy';
+  const outputPath = resolve(frontend, `${outputDirectory}/${name}.js`);
   const result = ts.transpileModule(readFileSync(sourcePath, 'utf8'), {
     fileName: sourcePath,
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -29,5 +30,5 @@ for (const name of modules) {
   if (runtime.includes('../../../public/legacy/')) throw new Error(`Generated ${name} runtime contains source-tree paths`);
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, runtime);
-  process.stdout.write(`Built public/legacy/${name}.js (${Buffer.byteLength(runtime)} bytes)\n`);
+  process.stdout.write(`Built ${outputDirectory}/${name}.js (${Buffer.byteLength(runtime)} bytes)\n`);
 }

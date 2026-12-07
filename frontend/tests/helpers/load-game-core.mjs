@@ -15,6 +15,7 @@ export async function loadArenaModule(name) {
     .replaceAll("from './collision-core.js'", "from '../../../public/legacy/collision-core.js'")
     .replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'")
     .replaceAll("from './pickup-core.js'", "from '../../../public/legacy/pickup-core.js'")
+    .replaceAll("from './render-adapter.js'", "from '../../../public/arena/render-adapter.js'")
     .replaceAll("from './round-core.js'", "from '../../../public/legacy/round-core.js'")
     .replaceAll("from './pilot-simulation.js'", "from '../../../public/legacy/pilot-simulation.js'")
     .replaceAll("from './motion-core.js'", "from '../../../public/legacy/motion-core.js'")
