@@ -23,3 +23,7 @@ La sesión actual no completó el roadmap: la otra IA debe seguir trabajando des
 ## Continuidad posterior — milestone 0.37
 
 El bloque térmico quedó integrado en checkpoints posteriores. El milestone actual extrae la traducción de entrada de teclado/gamepad/puerto externo de `Game` a `frontend/public/legacy/input-core.js` con contrato `.d.ts`, pruebas y publicación explícita del módulo. Ver [`MILESTONE_0.37.md`](MILESTONE_0.37.md). Unitarias estrictas 177/177, build/auditoría `dist` aprobados, auditoría pública aprobada, `npm audit` sin vulnerabilidades y Rapier 1/1 contra `http://192.168.1.16:4200`. Chromium también confirmó el disparador GHOST y su anuncio; la página de arena y `/api/health` respondieron HTTP 200 tras las pruebas. No se guardaron capturas ni videos. El renderer heredado sigue predeterminado; la extracción TS del núcleo completo, campaña, minijuego y mejoras web siguen pendientes.
+
+## Continuidad posterior — milestone 0.38
+
+El propietario de estado `GameCore` ya tiene fuente TypeScript en `frontend/src/app/arena/game-core.ts`; el build verifica tipos estrictos y genera el JS compatible con el runtime estático. Ver [`MILESTONE_0.38.md`](MILESTONE_0.38.md). Unitarias 177/177; harness legacy 9/9; build/auditorías aprobados; Rapier 1/1 en navegador real; módulo servido y API responden 200. No se generaron capturas/videos ni se cerró el servidor. Reglas de dominio y coordinador visual siguen en JS; no se declara terminado el RenderAdapter ni el roadmap de campaña, minijuego y web.
