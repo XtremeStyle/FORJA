@@ -12,9 +12,10 @@ public final class ChampionshipChecks {
     static void check(boolean result,String label){if(!result)throw new AssertionError(label);System.out.println("PASS "+(++passed)+" | "+label);}
     static void rejects(int status,Runnable task,String label){try{task.run();throw new AssertionError(label);}catch(AuthException e){check(e.status()==status,label);}}
     public static void main(String[] args)throws Exception{
-        String first="R,F,F,L,F,F,F",longFirst="R,F,F,L,F,F,F,L,R",route="R,F,F,F,F,F,L,F,F,F,F,F";
+        String first="R,F,F,L,F,F,F",longFirst="R,F,F,L,F,F,F,L,R",route="R,F,F,F,F,F,L,F,F,F,F,F",relay="B2,F,E,R,B3,F,E,L,B3,F,E,F";
         check(Challenge.of("first").verifiedSteps(first).orElseThrow()==7,"computed seven actual steps");
         check(Challenge.of("sensor").verifiedSteps("B3,C,E,B3,C,E").orElseThrow()==6,"expanded steps counted, not block count");
+        check(Challenge.of("relay").verifiedSteps(relay).orElseThrow()==11,"relay score counts expanded moves");
         check(Challenge.of("first").verifiedSteps("F,F,F").isEmpty(),"collision has no score");
         rejects(400,()->Challenge.of("first").verifiedSteps("eval"),"arbitrary tokens rejected");
         Path dir=Files.createTempDirectory("forja-championship-");Path schema=Path.of(args[0]).resolve("backend/src/main/resources/db/migration/V1__identity.sql");String a,b,c;
@@ -41,9 +42,11 @@ public final class ChampionshipChecks {
                 var rows=league.leaderboard().rows();check(rows.size()==3&&rows.get(0).rank()==1&&rows.get(1).rank()==1&&rows.get(2).rank()==3,"equal scores share rank");
                 league.submit(c,"route",route);rows=league.leaderboard().rows();check(rows.getFirst().handle().equals("Charlie")&&rows.getFirst().solved()==2,"solved count outranks step sum");
                 check(!league.visibility(c,"no").visible()&&league.leaderboard().rows().stream().noneMatch(r->r.handle().equals("Charlie"))&&league.get(c).solved()==2,"opt out hides alias but preserves bests");
+                check(league.submit(b,"relay",relay).steps()==11&&league.get(b).solved()==2,"new beacon record accepted by championship schema");
+                check(academy.get(b).xp()==0,"verified league record never awards Academy XP");
                 String owner=auth.me(b).id();var pool=Executors.newFixedThreadPool(4);
                 try{List<Future<Boolean>> work=new ArrayList<>();for(int i=0;i<8;i++){int v=i%2==0?14:12;work.add(pool.submit(()->db.championship.recordBest(owner,"route",v)));}for(var f:work)f.get();}finally{pool.shutdownNow();}
-                check(league.get(b).bests().stream().filter(r->r.challenge().equals("route")).count()==1&&league.get(b).totalSteps()==19,"concurrent first inserts retain single best");
+                check(league.get(b).bests().stream().filter(r->r.challenge().equals("route")).count()==1&&league.get(b).totalSteps()==30,"concurrent first inserts retain single best");
                 // Fill via repository fixtures only; no artificial public pilot results leave this temporary database.
                 for(int i=0;i<21;i++){String name="Fixture_"+i;var pilot=auth.register(name,name+"@example.invalid","Forja-test-123!");db.championship.recordBest(pilot.id(),"first",7);db.championship.setVisible(pilot.id(),true);}
                 check(league.leaderboard().rows().size()==20,"public query returns at most 20 rows");

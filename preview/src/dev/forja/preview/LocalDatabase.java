@@ -37,11 +37,14 @@ final class LocalDatabase implements AutoCloseable {
             if(!result.next())try(Statement stmt=anchor.createStatement()){for(String sql:Files.readString(schema.resolveSibling("V7__blueprint_modules.sql")).split(";")){if(!sql.isBlank())stmt.execute(sql);}}
         }
         boolean intelligenceMigrated;
-        try(PreparedStatement stmt=anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME='CHK_ACADEMY_CHALLENGE_V2'" );ResultSet result=stmt.executeQuery()) {intelligenceMigrated=result.next();}
+        try(PreparedStatement stmt=anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME IN ('CHK_ACADEMY_CHALLENGE_V2','CHK_ACADEMY_CHALLENGE_V3')" );ResultSet result=stmt.executeQuery()) {intelligenceMigrated=result.next();}
         if(!intelligenceMigrated)try(Statement stmt=anchor.createStatement()) {for(String sql:Files.readString(schema.resolveSibling("V8__academy_intelligence.sql")).split(";")){if(!sql.isBlank())stmt.execute(sql);}}
         try(ResultSet result=anchor.getMetaData().getTables(null,null,"CHAMPIONSHIP_BEST",new String[]{"TABLE"})){
             if(!result.next())try(Statement stmt=anchor.createStatement()){for(String sql:Files.readString(schema.resolveSibling("V9__championship.sql")).split(";")){if(!sql.isBlank())stmt.execute(sql);}}
         }
+        boolean relayMigrated;
+        try(PreparedStatement stmt=anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME='CHK_ACADEMY_CHALLENGE_V3'" );ResultSet result=stmt.executeQuery()) {relayMigrated=result.next();}
+        if(!relayMigrated)try(Statement stmt=anchor.createStatement()) {for(String sql:Files.readString(schema.resolveSibling("V10__academy_relay.sql")).split(";")){if(!sql.isBlank())stmt.execute(sql);}}
         championship=new JdbcChampionshipStore(()->DriverManager.getConnection(url,"sa",""));
         modules=new JdbcModuleStore(()->DriverManager.getConnection(url,"sa",""));
         equipment=new JdbcEquipmentStore(()->DriverManager.getConnection(url,"sa",""));

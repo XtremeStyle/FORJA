@@ -71,3 +71,7 @@ Se formalizó el contrato TS `RenderAdapter` y se valida el renderer al iniciar 
 ## Continuidad posterior — milestone 0.49
 
 Arena ahora incluye una campaña local de tres capítulos con dificultad progresiva, rivales y diálogos breves. Derrota o empate reintentan el capítulo actual; victorias avanzan y la final reinicia la historia. No persiste ni entrega XP/clasificación. Se conservó Copa local. Ver [`MILESTONE_0.49.md`](MILESTONE_0.49.md). Unitarias 187/187, build/auditorías aprobados, Rapier 1/1 y smoke de campaña heredado/Three 1/1 cada uno. Arena y API responden 200; servidor PID 332289 activo, sin capturas ni videos.
+
+## Continuidad posterior — milestone 0.50
+
+Academy suma **Relevo de balizas**, un sexto reto con dos objetivos ordenados y ciclo obligatorio; Java y JS comparten validación y Championship/Career actualizan su total. Flyway V10 registra el nuevo ID. Ver [`MILESTONE_0.50.md`](MILESTONE_0.50.md). Suite estricta 190/190, paridad de 306 resultados, Maven/JUnit 31/31, PostgreSQL 17 temporal con V1–V10, HTTP loopback: inteligencia 23/23, Championship 27/27, contrato 35/35; build/auditorías aprobados, cero vulnerabilidades npm. Smoke en navegador real 1/1 y servicio/API 200; servidor PID 332289 sigue abierto. Sin capturas/videos. Continúa el roadmap de mejoras de web, recompensas y extracción gradual del renderer; heredado sigue predeterminado.

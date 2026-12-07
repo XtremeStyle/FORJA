@@ -13,10 +13,11 @@ public final class IntelligenceChecks {
     static void rejects(int status,Runnable task,String label){try{task.run();throw new AssertionError(label);}catch(AuthException e){check(e.status()==status,label);}}
     public static void main(String[] args)throws Exception{
         Challenge cycles=Challenge.of("cycles"),sensor=Challenge.of("sensor");
-        String orbital="B3,F,E,B3,F,E,R,B3,F,E",smart="B3,C,E,B3,C,E";
+        String orbital="B3,F,E,B3,F,E,R,B3,F,E",smart="B3,C,E,B3,C,E",relay="B2,F,E,R,B3,F,E,L,B3,F,E,F";
         check(cycles.completes(orbital),"bounded repeat reaches target");
         check(sensor.completes(smart),"sensor checks clear and blocked branches");
         check(!sensor.completes("F,F,R,F,F,F"),"objective requires both sensor decisions");
+        check(!Challenge.of("relay").completes("R,B3,F,E,L,B2,F,E,B3,F,E,F"),"relay requires the first beacon before the second");
         check(!sensor.completes("F,F,F"),"collision rejected");
         rejects(400,()->sensor.completes("B2,E"),"empty loop");
         rejects(400,()->sensor.completes("B3,F"),"unclosed loop");
@@ -37,14 +38,15 @@ public final class IntelligenceChecks {
                 check(academy.get(token).xp()==0,"no XP from failed result");
                 check(academy.complete(token,"cycles",orbital).progress().xp()==200,"new loop reward persists");
                 check(academy.complete(token,"sensor",smart).progress().xp()==450,"new sensor reward persists");
+                check(academy.complete(token,"relay",relay).progress().xp()==750,"ordered beacon relay reward persists");
                 check(!academy.complete(token,"sensor",smart).newlyCompleted(),"repeat idempotent");
                 check(academy.get(other).xp()==0,"isolation across accounts");
-                check(career.get(token).total()==5&&career.get(token).completed()==2,"career counts both new circuits");
+                check(career.get(token).total()==6&&career.get(token).completed()==3,"career counts six circuits and current completions");
                 rejects(409,()->career.claim(token,"graduate"),"original graduation criteria not bypassed");
             }
             try(LocalDatabase db=new LocalDatabase(dir.resolve("db"),schema)){
                 var auth=new AuthService(db.store,new PasswordHasher(),Clock.systemUTC());var academy=new AcademyService(auth,db.completions);
-                check(academy.get(token).completed().containsAll(java.util.List.of("cycles","sensor"))&&academy.get(token).xp()==450,"V8 and progress survive restart");
+                check(academy.get(token).completed().containsAll(java.util.List.of("cycles","sensor","relay"))&&academy.get(token).xp()==750,"V10 and verified progress survive restart");
             }
         }finally{try(var files=Files.walk(dir)){files.sorted(Comparator.reverseOrder()).forEach(p->{try{Files.deleteIfExists(p);}catch(Exception ignored){}});}}
         System.out.println("TOTAL: "+passed+" intelligence checks passed");

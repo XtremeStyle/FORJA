@@ -10,9 +10,9 @@ public final class AcademyParity {
     public static void main(String[] args) {
         for (String id : Challenge.ids()) {
             Challenge c = Challenge.of(id);
-            System.out.printf("C\t%s\t%d\t%d,%d,%d\t%d,%d\t%s\t%d\t%d\t%b%n",
+            System.out.printf("C\t%s\t%d\t%d,%d,%d\t%d,%d\t%s\t%s\t%d\t%d\t%b\t%b%n",
                     c.id(), c.size(), c.startX(), c.startY(), c.heading(), c.goalX(), c.goalY(),
-                    String.join(";", new TreeSet<>(c.blocked())), c.limit(), c.xp(), c.advanced());
+                    String.join(";", new TreeSet<>(c.blocked())), String.join(";", c.checkpoints()), c.limit(), c.xp(), c.advanced(), c.requiresLoop());
         }
         try (Scanner input = new Scanner(System.in)) {
             while (input.hasNextLine()) {

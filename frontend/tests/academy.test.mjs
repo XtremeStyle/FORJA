@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {CHALLENGES,simulate} from '../public/academy/challenges.js';
-const solutions=['R,F,F,L,F,F,F','R,F,F,F,F,F,L,F,F,F,F,F','L,F,F,F,R,F,L,F,F,R,F,F','B3,F,E,B3,F,E,R,B3,F,E','B3,C,E,B3,C,E'];
+const solutions=['R,F,F,L,F,F,F','R,F,F,F,F,F,L,F,F,F,F,F','L,F,F,F,R,F,L,F,F,R,F,F','B3,F,E,B3,F,E,R,B3,F,E','B3,C,E,B3,C,E','B2,F,E,R,B3,F,E,L,B3,F,E,F'];
 CHALLENGES.forEach((c,i)=>test(`catalog puzzle ${c.id} has a valid bounded solution`,()=>{assert.equal(simulate(c,solutions[i].split(',')).ok,true)}));
+test('beacon relay activates checkpoints in order and requires a cycle',()=>{const c=CHALLENGES.find(c=>c.id==='relay'),solution=solutions[5].split(','),run=simulate(c,solution);assert.equal(run.ok,true);assert.equal(run.frames.at(-1).checkpoint,2);assert.equal(run.frames[2].checkpoint,1);assert.equal(run.frames[6].checkpoint,2);assert.equal(simulate(c,'F,F,R,F,F,F,L,F,F,F,F'.split(',')).reason,'objective');assert.equal(simulate(c,'R,B3,F,E,L,B2,F,E,B3,F,E,F'.split(',')).reason,'objective');});
 test('collision rejects and does not move through a wall',()=>{const c=CHALLENGES[0];const result=simulate(c,['F','F','F']);assert.equal(result.ok,false);assert.equal(result.reason,'collision');assert.equal(result.frames.at(-1).y,2)});
 test('unknown instruction, empty and instruction budget rejected',()=>{const c=CHALLENGES[0];assert.equal(simulate(c,['eval']).reason,'invalid');assert.equal(simulate(c,[]).reason,'invalid');assert.equal(simulate(c,Array(13).fill('F')).reason,'invalid')});
 test('unfinished route is not completion',()=>assert.equal(simulate(CHALLENGES[0],['R']).reason,'unfinished'));
