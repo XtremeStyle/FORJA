@@ -16,5 +16,5 @@ export function stepPilotSimulation(bot,other,controls,dt,{physics=null,arena,en
  const boostState=resolveBoostState(bot,controls);
  const motion=stepChassisMotion(bot,controls,dt,{physics,arena,boost:boostState.boost});
  const resources=advancePilotResources(bot,controls,dt,boostState.boost,energyRegenMultiplier);
- return {damageEffect,recovered:timers.recovered,boostStarted:boostState.started,actionStarted:resources.actionStarted,boundaryHits:motion.boundaryHits,controlTime:Math.hypot(bot.x-other.x,bot.z-other.z)<4&&Math.abs(motion.drive)>.2?dt:0,drive:motion.drive};
+ return {damageEffect,recovered:timers.recovered,boostStarted:boostState.started,actionStarted:resources.actionStarted,overheatedStarted:resources.overheatedStarted,overheatedEnded:resources.overheatedEnded,boundaryHits:motion.boundaryHits,controlTime:Math.hypot(bot.x-other.x,bot.z-other.z)<4&&Math.abs(motion.drive)>.2?dt:0,drive:motion.drive};
 }

@@ -94,3 +94,15 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
 }
 
 .arena-surge{display:block;min-height:1.1em;margin-top:5px;color:#ffbf7b;font-size:8px;font-weight:850;letter-spacing:.11em;text-shadow:0 0 12px #ff8c48a0;animation:surge-pulse .9s ease-in-out infinite alternate}.arena-surge[data-phase="warning"]{color:#ffbf7b}.arena-surge[data-phase="active"]{color:#76f1f1}@keyframes surge-pulse{to{opacity:.62}}@media(prefers-reduced-motion:reduce){.arena-surge{animation:none}}
+
+/* Motor térmico: lectura principal visible incluso con telemetría compacta. */
+.thermal-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;margin-top:5px}
+.thermal-label{display:flex;justify-content:space-between;gap:8px;color:#98a9b7;font-size:8px;font-weight:800;letter-spacing:.7px}
+.thermal-label b{color:#d7e0e6;font-variant-numeric:tabular-nums}
+.meter.thermal{grid-column:1/-1;height:4px;background:#18232d;border:1px solid #34414b;border-radius:8px;overflow:hidden}
+.meter.thermal i{display:block;width:0;height:100%;background:linear-gradient(90deg,#35c9c2 0%,#e9bc5d 70%,#ff654e 100%);transition:width .12s linear}
+.thermal-status{grid-column:1/-1;min-height:0;color:#f3c878;font-size:8px;font-weight:900;letter-spacing:.55px}
+.pilot-hud[data-thermal="warning"] .thermal-label b{color:#f3c878}
+.pilot-hud[data-thermal="warning"] .thermal-status{min-height:9px}
+.pilot-hud[data-thermal="locked"] .thermal-label b,.pilot-hud[data-thermal="locked"] .thermal-status{color:#ff8576}
+.pilot-hud[data-thermal="locked"] .meter.thermal i{background:#ff634f;box-shadow:0 0 8px #ff634f99}

@@ -24,10 +24,23 @@ test('energy drain/recharge and charge rates preserve their clamps and modifiers
 
 test('action edge, spin penalty and flipper activation use post-charge state',()=>{
  const b=bot({charge:.94,damageStage:2,m:{charge:.5,kind:'flipper'}});
- assert.deepEqual(advancePilotResources(b,{action:true},.01,false),{actionStarted:true});
+ assert.equal(advancePilotResources(b,{action:true},.01,false).actionStarted,true);
  assert.ok(b.charge>.95);assert.equal(b.active,.45);
  const spin=.01*(b.charge*22*(1-2*.11)+1);
  assert.ok(Math.abs(b.spinAngle-spin)<1e-12);
- assert.deepEqual(advancePilotResources(b,{action:true},.01,false),{actionStarted:false});
+ assert.equal(advancePilotResources(b,{action:true},.01,false).actionStarted,false);
  assert.equal(b.actionHeld,true);
+});
+
+test('boost builds heat, locks at the limit and unlocks only after cooling',()=>{
+ const b=bot({energy:100,heat:80});
+ assert.deepEqual(resolveBoostState(b,{boost:true}),{boost:true,started:true});
+ const started=advancePilotResources(b,{action:false},.25,true);
+ assert.equal(b.heat,88.5);assert.equal(b.overheated,true);assert.equal(started.overheatedStarted,true);
+ assert.deepEqual(resolveBoostState(b,{boost:true}),{boost:false,started:false});
+ advancePilotResources(b,{action:false},2.5,false);
+ assert.equal(b.heat,43.5);assert.equal(b.overheated,true);
+ advancePilotResources(b,{action:false},.1,false);
+ assert.equal(b.heat,41.7);assert.equal(b.overheated,false);
+ assert.equal(resolveBoostState(b,{boost:true}).boost,true);
 });

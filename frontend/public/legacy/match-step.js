@@ -70,7 +70,7 @@ export function advanceActiveMatch(match,dt,{physics=null,arena,getControls,trai
 export function resetTrainingPilots(match,indices,physics=null){
  for(const i of indices){
   const bot=match.bots[i];
-  bot.hp=bot.m.hp;bot.damageStage=0;bot.impactFlash=0;bot.roll=0;bot.energy=100;bot.buffs={shield:0,charge:0,nitro:0};bot.combo=0;bot.comboTime=0;
+  bot.hp=bot.m.hp;bot.damageStage=0;bot.impactFlash=0;bot.roll=0;bot.energy=100;bot.heat=0;bot.overheated=false;bot.buffs={shield:0,charge:0,nitro:0};bot.combo=0;bot.comboTime=0;
   bot.x=bot.i?5.7:-5.7;bot.z=0;bot.flip=0;bot.flipTimer=0;bot.y=0;bot.vy=0;bot.vx=0;bot.vz=0;
  }
  if(indices.length)physics?.reconcile(match.bots);

@@ -26,3 +26,11 @@ test('broadcast announces the event warning through the normal caption and voice
  assert.deepEqual(calls,[{line:'Sobrecarga de arena en seis segundos. Prepara tu siguiente impulso.',options:{priority:true,kind:'arenaWarning',voiceLine:'Sobrecarga de arena en seis segundos.'}}]);
  assert.equal(broadcast.emit('arenaWarning'),false);
 });
+
+test('thermal lock emits a high priority cockpit warning for either pilot',()=>{
+ const calls=[],broadcast=new Broadcast({clock:()=>10,output:(line,options)=>calls.push({line,options})});
+ assert.equal(broadcast.emit('overheat',{player:1,overheated:true}),true);
+ assert.equal(calls[0].line,'Piloto 2: temperatura crítica. El turbo se bloquea mientras enfría.');
+ assert.equal(calls[0].options.priority,true);
+ assert.equal(broadcast.emit('overheat',{player:3,overheated:true}),false);
+});

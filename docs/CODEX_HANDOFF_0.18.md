@@ -1,0 +1,21 @@
+# FORJA — traspaso corto para continuidad 0.18
+
+**Fecha:** 6-dic-2026. **Checkout:** `FORJA_Entrega_Codex_0.13.0/FORJA_Etapa13`. **Base:** milestone 0.32; consulta [`CODEX_HANDOFF_0.17.md`](CODEX_HANDOFF_0.17.md), `PROMPT_CODEX.md`, `AGENTS.md` y `docs/QUALITY_GATES.md` para alcance y antecedentes.
+
+## Estado que debe preservarse
+
+El titular pidió que esta instancia dejara el videojuego/web ejecutándose para revisión y pasara el resto a otra IA. La revisión está en `http://192.168.1.16:4200/` y el juego en `http://192.168.1.16:4200/arena/index.html`. El servidor Angular ya estaba levantado como sesión de terminal `13065`; no lo cierres. Si la sesión ya no existe, desde `frontend/` ejecuta `npm start -- --host 192.168.1.16`. La API local que acompaña el sitio debe comprobarse por separado antes de afirmar salud de backend.
+
+La rama base incluye Arena con ciclo predecible de sobrecarga (+60% de recarga durante 6 s), anillos en pista, aviso HUD/cabina y coordinación extraída a `match-step.js`; detalles y gates históricos en [`MILESTONE_0.32.md`](MILESTONE_0.32.md). La física Rapier y el renderer Three siguen optativos, renderer heredado es el predeterminado. SwiftShader solo es emulación; no inferir rendimiento de GPU/móvil físicos.
+
+## Diff local en curso: inspecciona y conserva
+
+La IA anterior implementó una primera versión de calor térmico del turbo, documentada en [`MILESTONE_0.33.md`](MILESTONE_0.33.md). **Inspecciona el estado Git y el diff antes de tocarlo; no hagas checkout/reset/rebase que elimine cambios locales.** Archivos principales: `frontend/public/legacy/resource-core.js`, `pilot-simulation.js`, `match-step.js`, `engine.js`; sus contratos `.d.ts`; `frontend/public/arena/index.html`, `app.js`, `arena.css`, `experience.js`; pruebas `frontend/tests/resource-core.test.mjs`; y este traspaso/`CODEX_START_HERE.md`.
+
+Regla actual prevista: acelerar con turbo eleva calor 34 puntos/s; soltarlo enfría 18 puntos/s; a 88% bloquea turbo y no se libera hasta 42%. El HUD muestra una barra por robot incluso con telemetría compacta, aviso de bloqueo y voz/subtítulo opcional al entrar en sobrecalentamiento. Confirma coherencia, límites, casos iniciales de robots sin esos campos, replay/reset de entrenamiento, accesibilidad, layout móvil y estado visual en el juego. Corre la suite; corrige todos los fallos. Unitarias estrictas pasaron 159/159 y `npm run build` pasó con auditoría dist: 71 archivos, 4.649.609 bytes raw/1.617.105 gzip estimados. `npm run engine:bundle` ya dejó Vite runtime actualizado. `test:browser` falló antes de abrir la página porque busca `127.0.0.1:4200`; el servidor está en `192.168.1.16:4200`. Si lo reintentas, establece `FORJA_BROWSER_URL=http://192.168.1.16:4200` y `FORJA_BROWSER_EVIDENCE_DIR=/tmp/forja-browser` para no guardar imágenes en el repo. Comprueba el smoke visual sin generar evidencia nueva, si la herramienta lo permite.
+
+## Prompt para la IA que continúa
+
+> Continúa FORJA en este checkout; lee `docs/CODEX_HANDOFF_0.18.md`, `docs/CODEX_HANDOFF_0.17.md`, `PROMPT_CODEX.md` y `AGENTS.md`. Primero revisa `git status`, el diff completo y sesiones de servidor/pruebas. Conserva el cambio térmico local, termínalo con pruebas y verificación real en `http://192.168.1.16:4200/arena/index.html`; no cierres ese servidor ni declares terminado lo que no verificaste. Luego retoma el roadmap completo, priorizando extracción de `GameCore` con paridad, HUD/accesibilidad/controles móviles, evaluación comparable de renderer/física y mejoras sustanciales del juego y la web. Mantén las funciones existentes, seguridad, privacidad, límites de hosting y gates estrictos; renderer heredado sigue por defecto y Three/Rapier optativos hasta demostrar paridad y rendimiento. No guardes capturas ni videos. Deja cada hito probado, documentado, con commit pequeño y la aplicación local abierta.
+
+La sesión actual no completó el roadmap: la otra IA debe seguir trabajando después de revisar el diff y cerrar este bloque térmico.
