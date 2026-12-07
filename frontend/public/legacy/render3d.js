@@ -56,6 +56,7 @@ export function robot(r,b,t,preview=false){
  let spin=b.spinAngle??t*5,active=b.active||0;
  if(kind==='cannon'){box(0,.05,0,w*.85,.36,len*.9,c);box(0,.02,len*.25,w*.8,.1,len*.42,steel);box(0,.02,len*.62,w*.18,.18,len*.18,dark)}
  else if(kind==='brawler'){let arm=.5+Math.sin(spin*.8)*.12;box(0,.05,0,w*.62,.3,len*.75,c);box(-w*.4,.1,len*.3,w*.15,.24,arm,dark,0,spin*.5);box(w*.4,.1,len*.3,w*.15,.24,arm,dark,0,-spin*.5)}
+ if(kind==='missile'){box(0,.05,0,w*.8,.34,len*.8,c);box(0,.02,len*.5,w*.66,.1,len*.44,steel);for(let j=0;j<4;j++){let a=j*Math.PI/2;part('armor',Math.cos(a)*.55,0,Math.sin(a)*.55,.3,.26,.3,light,0,0,0,0)}}
  if(kind==='flipper'){
   let flap=mul(root,pose(0,.27,-.66,1,1,1,0,-.13-active*1.05));box(0,.03,.83,w*.88,.16,1.64,c,0,0,0,0,flap);box(0,-.01,1.60,w*.96,.085,.25,light,0,0,0,0,flap);for(let side of [-1,1])box(side*w*.37,.13,.86,.15,.085,1.25,dark,0,0,0,0,flap);
  }else if(kind==='drum'){

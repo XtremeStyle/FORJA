@@ -82,3 +82,9 @@ test('new weapon mechs resolve heavy impacts by damage and keep flippers exclusi
  assert.equal(brawlerOutcome.damage,16);assert.equal(brawlerOutcome.heavy,false);
  assert.equal(brawlerOutcome.flipDuration,0);assert.equal(brawlerOutcome.verticalImpulse,0);
 });
+
+test('guided missile follows the heavy impact rules by damage threshold',()=>{
+ const missile=bot({m:{damage:20,kind:'missile'}});
+ const outcome=resolveMeleeImpact(missile,bot({hp:50}));
+ assert.equal(outcome.damage,20);assert.equal(outcome.heavy,true);assert.equal(outcome.flipDuration,0);
+});
