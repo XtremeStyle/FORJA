@@ -27,3 +27,7 @@ El bloque térmico quedó integrado en checkpoints posteriores. El milestone act
 ## Continuidad posterior — milestone 0.38
 
 El propietario de estado `GameCore` ya tiene fuente TypeScript en `frontend/src/app/arena/game-core.ts`; el build verifica tipos estrictos y genera el JS compatible con el runtime estático. Ver [`MILESTONE_0.38.md`](MILESTONE_0.38.md). Unitarias 177/177; harness legacy 9/9; build/auditorías aprobados; Rapier 1/1 en navegador real; módulo servido y API responden 200. No se generaron capturas/videos ni se cerró el servidor. Reglas de dominio y coordinador visual siguen en JS; no se declara terminado el RenderAdapter ni el roadmap de campaña, minijuego y web.
+
+## Continuidad posterior — milestone 0.39
+
+`match-step` ya se migró a `frontend/src/app/arena/match-step.ts`, con eventos tipados para pilotos, pickups, impactos y adaptación de física. Junto a `GameCore`, se genera runtime JS desde TypeScript durante build. Ver [`MILESTONE_0.39.md`](MILESTONE_0.39.md). Unitarias 177/177, harness legacy 9/9, build y auditorías aprobados, Rapier 1/1; Arena, módulos y API responden 200. No se crearon capturas ni videos y no se detuvo el servidor. Movimiento, combate, colisión, recursos y pickups aún tienen reglas JS; continúa extracción incremental y luego campaña, minijuego y mejoras web.
