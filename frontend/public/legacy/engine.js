@@ -12,6 +12,7 @@ import {GameCore,GAME_CORE_STATE_FIELDS} from './game-core.js';
 import {stepPilotSimulation} from './pilot-simulation.js';
 import {advanceReadyPowerups,resolveActiveContacts,resetTrainingPilots} from './match-step.js';
 import {arenaSurgeLabel} from './arena-event.js';
+import {resolvePlayerControls} from './input-core.js';
 const LegacyRenderer=Renderer;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // Resolution controller: changes slowly so the canvas does not reallocate every frame.
@@ -46,7 +47,7 @@ export class Game{
   }
   if(!this.disposed&&!this.pause)this.raf=requestAnimationFrame(this.loop)
  }
- controls(b,other){if(b.i===0||this.config.mode==='local'){let c=CTRL[b.i],on=k=>this.keys.has(c[k])||this.pressed.has(c[k]);let external=this.config.input?.(b.i)||{},pad=this.gamepads[b.i],axis=i=>Math.abs(pad?.axes?.[i]||0)>.17?pad.axes[i]:0,btn=i=>!!pad?.buttons?.[i]?.pressed;return {throttle:clamp(Number(on('up'))-Number(on('down'))-axis(1)+(external.throttle||0),-1,1),turn:clamp(Number(on('left'))-Number(on('right'))-axis(0)+(external.turn||0),-1,1),action:on('action')||btn(7)||btn(0)||!!external.action,recover:on('recover')||btn(2)||!!external.recover,boost:on('boost')||btn(1)||!!external.boost}}if(this.config.mode==='training')return {throttle:0,turn:0,action:false,recover:false,boost:false};return this.aiControls(b,other)}
+ controls(b,other){const playerInput=resolvePlayerControls({pilot:b,mode:this.config.mode,keys:this.keys,pressed:this.pressed,gamepads:this.gamepads,external:this.config.input?.(b.i)||{}});return playerInput||this.aiControls(b,other)}
  aiControls(b,other){return this.aiPolicy.decide(b,other,{simTime:this.simTime,pickups:this.pickups,canCollect:(pilot,type)=>this.canCollect(pilot,type)})}
  canCollect(b,type){return canCollectPower(b,type);}
  collectPower(b,p){const type=p.type;if(p.cooldown>0||!this.canCollect(b,type))return false;
