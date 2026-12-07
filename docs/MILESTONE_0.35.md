@@ -1,6 +1,6 @@
 # FORJA 0.35 — código de fábrica (easter egg)
 
-**Fecha:** 7-dic-2026. **Commit:** `c29a51c feat: add factory code easter egg to arena` (ejecutar commit de este bloque).
+**Fecha:** 7-dic-2026. **Commit:** `1a62f5b feat: add factory code easter egg to arena`.
 
 ## Cambios
 
