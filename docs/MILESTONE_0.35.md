@@ -15,4 +15,5 @@
 ## Estado
 
 - El disparador funciona con cualquier teclas libres; no intercepta controles de juego.
-- Pendiente: verificar disparo real en navegador con secuencia de teclado (Playwright) y continuar con campaña/modos/web.
+- Verificación posterior: Chromium contra la arena real recibió la secuencia `GHOST` y mostró `CÓDIGO DE FÁBRICA: MODO GHOST ACTIVADO` en el anuncio. No se guardaron capturas.
+- Continúa pendiente avanzar campaña, modos y web.

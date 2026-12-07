@@ -15,6 +15,7 @@
 - Auditoría pública: aprobada; 100 archivos, 460.503 bytes raw y 164.059 gzip estimados.
 - `npm audit --audit-level=moderate`: 0 vulnerabilidades.
 - Rapier en Chromium contra el servidor de revisión: **1/1**; el escenario automatizado cubre movimiento por teclado, física, combate, recuperación y ciclos de arena. La suite no genera capturas.
+- Verificación de integración adicional en Chromium: la secuencia `GHOST` anunció el texto de fábrica esperado en `#announcement`; no se guardaron capturas.
 - Servidor de revisión conservado en `http://192.168.1.16:4200`; página de arena y proxy API respondieron HTTP 200.
 
 ## Límites
