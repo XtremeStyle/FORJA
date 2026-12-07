@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stepChassisMotion } from '../public/legacy/motion-core.js';
+import { loadArenaModule } from './helpers/load-game-core.mjs';
+const { stepChassisMotion } = await loadArenaModule('motion-core');
 
 const bot = (values = {}) => ({
   x: 0, z: 0, y: 0, vx: 0, vz: 0, face: 0, wheel: 0, hp: 100, flipTimer: 0,

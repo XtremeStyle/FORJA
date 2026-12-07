@@ -12,6 +12,7 @@ export async function loadArenaModule(name) {
   const runtime = compiled.outputText
     .replaceAll("from './match-step.js'", "from '../../../public/legacy/match-step.js'")
     .replaceAll("from './pilot-simulation.js'", "from '../../../public/legacy/pilot-simulation.js'")
+    .replaceAll("from './motion-core.js'", "from '../../../public/legacy/motion-core.js'")
     .replaceAll("from './combat-core.js'", "from '../../../public/legacy/combat-core.js'")
     .replaceAll("from './resource-core.js'", "from '../../../public/legacy/resource-core.js'");
   const testModulePath = join(dirname(fileURLToPath(sourcePath)), `.${name}-test-${process.pid}-${Date.now()}.mjs`);

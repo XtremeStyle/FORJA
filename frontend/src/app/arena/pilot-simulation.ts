@@ -1,7 +1,7 @@
 import { advanceBotTimers } from '../../../public/legacy/bot-timers.js';
 import type { BotTimerEvents, TimedBot } from '../../../public/legacy/bot-timers.js';
-import { stepChassisMotion } from '../../../public/legacy/motion-core.js';
-import type { MotionArena, MotionPhysicsAdapter, MotionResult } from '../../../public/legacy/motion-core.js';
+import { stepChassisMotion } from './motion-core.js';
+import type { MotionArena, MotionPhysicsAdapter, MotionResult } from './motion-core.js';
 import { advancePilotResources, resolveBoostState } from './resource-core.js';
 import type { ResourceBot, ResourceControls } from './resource-core.js';
 
