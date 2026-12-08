@@ -7,12 +7,14 @@ test('arsenal keeps the original four chassis with stable identities',()=>{
 });
 
 test('expanded arsenal adds weapon mechs within balance bounds',()=>{
- assert.equal(MECHS.length,8);
+ assert.equal(MECHS.length,10);
  const expected=[
   ['kestrel','cannon','Cañón / K-07'],
   ['gavilan','brawler','Patada cinética / G-02'],
   ['harrier','missile','Misil / H-10'],
   ['bulldozer','rammer','Ferro / B-06'],
+  ['brasa','brawler','Pinza orbital / BR-08'],
+  ['cefiro','flipper','Doble pala / CF-11'],
  ];
  for(const [index,[id,kind,role]] of expected.entries()){
   const m=MECHS[4+index];

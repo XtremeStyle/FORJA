@@ -1,5 +1,7 @@
 # FORJA Bot League — Etapa 13 / Engineering Release
 
+El estado actual es el [hito 0.52](docs/MILESTONE_0.52.md). Incluye la reconstrucción de campaña, duelos online, diez chasis, Scroll Motion compartido y la [imagen de un solo origen](docs/DEPLOY.md). Las secciones de Etapa 13 conservan su contexto histórico.
+
 Entrega acumulativa 0.13.0 — portal, arena multiplataforma, taller, academia, carrera con progreso SQL y audio procedural. Proyecto académico Aulas de Ciudad. El objetivo es una aplicación web multiplataforma, no un ejecutable ligado a Windows. El portal nuevo no depende del antiguo LocalStorage para autenticar cuentas.
 
 ## Revisión jugable actual

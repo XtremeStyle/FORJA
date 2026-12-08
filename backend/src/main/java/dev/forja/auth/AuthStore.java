@@ -7,7 +7,7 @@ public interface AuthStore {
     void insert(Credential credential);
     Optional<Credential> byIdentifier(String identifier);
     /** Revoke the previous token and insert the new session in one transaction. */
-    void rotateSession(String previousHash, String tokenHash, String pilotId, long expiresAt, long now);
+    boolean rotateSession(String previousHash, String tokenHash, String pilotId, String expectedPasswordHash, long expiresAt, long now);
     Optional<Pilot> bySession(String tokenHash, long now);
     void revokeSession(String tokenHash);
 }

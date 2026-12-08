@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const forbidden = /(^|\/)(evidence|tests?|docs|node_modules|\.git|\.local|preview)(\/|$)|(^|\/)\.(?:env(?:\.|$)|npmrc$|netrc$)|\.(?:zip|jar|log|sql|pem|key|map|sqlite3?|db|bak|class|p12|pfx|jks)$/i;
 // Keep the old standalone UI in the local preview only; the arena imports these modules.
-export const LEGACY_RUNTIME = Object.freeze(['ai-policy.js', 'audio.js', 'arena-event.js', 'bot-timers.js', 'collision-core.js', 'combat-core.js', 'data.js', 'engine.js', 'fixed-step.js', 'game-core.js', 'input-core.js', 'motion-core.js', 'pickup-core.js', 'pilot-simulation.js', 'match-step.js', 'render3d.js', 'replay.js', 'resource-core.js', 'round-core.js', 'three-renderer.js']);
+export const LEGACY_RUNTIME = Object.freeze(['ai-policy.js', 'audio.js', 'arena-event.js', 'bot-timers.js', 'collision-core.js', 'combat-core.js', 'data.js', 'engine.js', 'fixed-step.js', 'game-core.js', 'input-core.js', 'motion-core.js', 'pact-boss.js', 'pickup-core.js', 'pilot-simulation.js', 'match-step.js', 'render3d.js', 'replay.js', 'resource-core.js', 'round-core.js', 'three-renderer.js']);
 const privateHandoff = /(^|\/)(?:AGENTS\.md|CODEX_START_HERE\.md|CODEX_HANDOFF\.md|DEVELOPER_CONTEXT\.md|MANIFEST\.sha256|PROMPT_CODEX\.md|TRANSFER_AUDIT\.md|package(?:-lock)?\.json)$/i;
 const evidenceMedia = /(^|\/)(?:forja[_-].*(?:preview|stage\d+)|intro-frame-\d+|\d{2}-(?:bienvenida|login|registro|mobile|hub))\.(?:png|gif|wav|mp4|webm)$/i;
 

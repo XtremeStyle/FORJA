@@ -12,7 +12,7 @@ function newGame(mode='local',difficulty='normal'){
  g.resetRound();g.phase='active';return {g,events,skills};
 }
 const {g,events,skills}=newGame();let [a,b]=g.bots;
-assert.equal(new Set(POWERUPS.map(p=>p.color)).size,4);assert.equal(new Set(POWERUPS.map(p=>p.icon)).size,4);assert.equal(g.pickups.length,4);
+assert.equal(new Set(POWERUPS.map(p=>p.color)).size,6);assert.equal(new Set(POWERUPS.map(p=>p.icon)).size,6);assert.equal(g.pickups.length,6);
 const pad=id=>g.pickups.find(p=>p.type.id===id);
 const move=(bot,p)=>{bot.x=p.x;bot.z=p.z;bot.y=0;bot.flipTimer=0;};
 move(a,pad('repair'));g.updatePowerups(step);assert.equal(a.collected,0);a.hp=a.m.hp-10;g.updatePowerups(step);assert.equal(a.hp,a.m.hp);assert.equal(a.collected,1);assert.equal(pad('repair').cooldown,15);a.hp=40;g.updatePowerups(1);assert.equal(a.hp,40);g.updatePowerups(14.1);assert.equal(a.hp,73);assert.equal(a.collected,2);assert.equal(a.damageStage,2);console.log('PASS: repair cap, disabled at full health, respawn and damage-stage recovery');

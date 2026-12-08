@@ -9,9 +9,10 @@ import dev.forja.academy.JdbcCompletionStore;
 import dev.forja.career.JdbcCareerStore;
 import dev.forja.equipment.JdbcEquipmentStore;
 import dev.forja.championship.JdbcChampionshipStore;
+import dev.forja.story.JdbcStoryStore;
 
 final class LocalDatabase implements AutoCloseable {
-    final Connection anchor; final String url; final JdbcAuthStore store; final JdbcLoadoutStore loadouts; final JdbcBlueprintStore blueprints; final JdbcCompletionStore completions; final JdbcCareerStore career; final JdbcEquipmentStore equipment; final JdbcModuleStore modules; final JdbcChampionshipStore championship;
+    final Connection anchor; final String url; final JdbcAuthStore store; final JdbcLoadoutStore loadouts; final JdbcBlueprintStore blueprints; final JdbcCompletionStore completions; final JdbcCareerStore career; final JdbcEquipmentStore equipment; final JdbcModuleStore modules; final JdbcChampionshipStore championship; final JdbcStoryStore story;
     LocalDatabase(Path path,Path schema)throws Exception {
         Class.forName("org.hsqldb.jdbcDriver");Files.createDirectories(path.toAbsolutePath().getParent());url="jdbc:hsqldb:file:"+path.toAbsolutePath()+";hsqldb.write_delay=false";
         anchor=DriverManager.getConnection(url,"sa","");
@@ -45,6 +46,34 @@ final class LocalDatabase implements AutoCloseable {
         boolean relayMigrated;
         try(PreparedStatement stmt=anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME='CHK_ACADEMY_CHALLENGE_V3'" );ResultSet result=stmt.executeQuery()) {relayMigrated=result.next();}
         if(!relayMigrated)try(Statement stmt=anchor.createStatement()) {for(String sql:Files.readString(schema.resolveSibling("V10__academy_relay.sql")).split(";")){if(!sql.isBlank())stmt.execute(sql);}}
+        try (ResultSet table = anchor.getMetaData().getTables(null, null, "CAMPAIGN_CHECKPOINTS", new String[]{"TABLE"})) {
+            if (!table.next()) try (Statement stmt = anchor.createStatement()) {
+                for (String sql : Files.readString(schema.resolveSibling("V11__campaign_checkpoints.sql")).split(";")) {
+                    if (!sql.isBlank()) stmt.execute(sql);
+                }
+            }
+        }
+        boolean garageMigrated;
+        try (PreparedStatement stmt = anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME IN ('CHK_BLUEPRINT_CHASSIS_V2','CHK_BLUEPRINT_CHASSIS_V3')");
+                ResultSet result = stmt.executeQuery()) {
+            garageMigrated = result.next();
+        }
+        if (!garageMigrated) try (Statement stmt = anchor.createStatement()) {
+            for (String sql : Files.readString(schema.resolveSibling("V12__expand_garage_chassis.sql")).split(";")) {
+                if (!sql.isBlank()) stmt.execute(sql);
+            }
+        }
+        boolean extendedGarage;
+        try (PreparedStatement stmt = anchor.prepareStatement("SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.SYSTEM_TABLE_CONSTRAINTS WHERE CONSTRAINT_NAME='CHK_BLUEPRINT_CHASSIS_V3'");
+                ResultSet result = stmt.executeQuery()) {
+            extendedGarage = result.next();
+        }
+        if (!extendedGarage) try (Statement stmt = anchor.createStatement()) {
+            for (String sql : Files.readString(schema.resolveSibling("V13__brasa_cefiro.sql")).split(";")) {
+                if (!sql.isBlank()) stmt.execute(sql);
+            }
+        }
+        story = new JdbcStoryStore(() -> DriverManager.getConnection(url, "sa", ""));
         championship=new JdbcChampionshipStore(()->DriverManager.getConnection(url,"sa",""));
         modules=new JdbcModuleStore(()->DriverManager.getConnection(url,"sa",""));
         equipment=new JdbcEquipmentStore(()->DriverManager.getConnection(url,"sa",""));

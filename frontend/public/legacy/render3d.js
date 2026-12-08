@@ -66,6 +66,27 @@ export function robot(r,b,t,preview=false){
  }else{
   let rotor=mul(root,pose(0,.17,len*.56,1,1,1,spin));part('armor',0,0,0,2.55,.16,.32,steel,0,0,0,0,rotor);part('armor',0,.08,0,.52,.18,.52,c,0,0,0,0,rotor);for(let side of [-1,1])part('armor',side*1.14,0,0,.27,.25,.58,dark,0,0,0,0,rotor);
  }
+ if(m.id==='brasa'){
+  part('ring',-.52,.52,-.08,1.52,.58,1.52,c,.25,0,.3,Math.PI*.5);
+  part('cyl',-.52,.52,-.08,.38,.24,.38,light,0,0,0,Math.PI*.5);
+  box(.67,.26,.42,.25,.38,1.31,steel,0,.28);
+  box(.85,.23,.91,.40,.26,.29,c,0,.4);
+ }
+ if(m.id==='cefiro'){
+  box(0,.48,-.52,.55,.36,1.21,c,0,0,-.18);
+  part('armor',0,.77,-.8,.32,.35,.38,light,0,0,-.2);
+  for(const side of [-1,1]){
+   box(side*.51,.28,.52,.23,.15,1.25,light,0,side*.24,-active*.3);
+   box(side*.71,.21,-.41,.22,.09,.92,c,0,-side*.29);
+  }
+ }
+ if(m.id==='sombra'){
+  for(const side of [-1,1]){
+   part('armor',side*.54,.6,-.54,.26,.71,.31,dark,0,0,0,side*.46);
+   part('ring',side*.7,.49,-.19,.47,.20,.47,[1,.35,.13],.8);
+  }
+  box(0,.35,.58,.67,.11,.10,[1,.32,.11],.9);
+ }
  if(damage>0){for(let i=0;i<damage*3;i++){let x=-.55+(i%4)*.31,z=-.47+Math.floor(i/4)*.3;part('cube',x,.385,z,.035,.027,.22+(i%3)*.08,black,0,.48+i*.18);if(i%2===0)part('cube',x+.04,.39,z,.025,.025,.16,[.72,.73,.70],0,.48+i*.18)}if(damage>=2)box(-w*.39,.35,-.15,.19,.08,.33,[.09,.065,.05],0,.3,.2,-.2);if(damage===3){let glow=.3+.7*Math.max(0,Math.sin(t*12));box(.14,.45,-.16,.10,.04,.10,[1,.33,.07],glow*1.8);}}
 }
 export function arenaGeometry(r,a){let accent=a.accent,metal=[.20,.26,.32],dark=[.075,.105,.14],edge=[.30,.37,.43];r.box(0,-.47,0,25,.75,21,a.floor);for(let x=-9;x<=9;x+=2)for(let z=-7;z<=7;z+=2){let f=1+((x+z)%4===0?.1:-.045);r.box(x,-.075,z,1.96,.14,1.96,a.floor.map(v=>v*f));if((x+z)%6===0){r.box(x,-.003,z,.74,.012,.045,edge);r.box(x+.32,-.002,z,.06,.014,.26,edge)}}for(let x of [-10.15,10.15]){r.box(x,.18,0,.5,.52,16.9,metal);r.box(x,.46,0,.085,.065,16.5,accent,.75);r.box(x,-.03,0,.24,.05,16.6,edge)}for(let z of [-8.2,8.2]){r.box(0,.18,z,20.9,.52,.5,metal);r.box(0,.46,z,20.8,.065,.085,accent,.75)}for(let x of [-10.3,10.3])for(let z of [-8.35,8.35]){r.box(x,.85,z,.75,1.7,.75,metal,0,0,1,'armor');r.box(x,1.72,z,.6,.14,.6,accent,1)}

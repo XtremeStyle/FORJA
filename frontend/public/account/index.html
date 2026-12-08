@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Acceso de piloto · FORJA</title>
+  <link rel="stylesheet" href="/online/online.css">
+  <link rel="stylesheet" href="/assets/scenes.css">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+</head>
+<body class="forja-scene" data-scene="account">
+  <header><a href="/hub"><img src="/assets/logo.svg" width="28" height="28" alt=""> FORJA</a><a href="/login">Iniciar sesión</a></header>
+  <main>
+    <h1 id="title">Recuperar acceso</h1>
+    <form id="account" hidden>
+      <label id="label" for="answer">Correo de la cuenta</label>
+      <input id="answer" type="email" name="email" maxlength="254" autocomplete="email" required>
+      <button id="submit" type="submit">Enviar enlace</button>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+  <script type="module" src="./account.js"></script>
+</body>
+</html>

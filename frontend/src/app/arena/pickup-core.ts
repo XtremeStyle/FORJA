@@ -13,6 +13,9 @@ export interface PickupBot {
   z: number;
   hp: number;
   energy: number;
+  heat?: number;
+  charge?: number;
+  overheated?: boolean;
   flipTimer: number;
   damageStage: number;
   buffs: Record<string, number>;
@@ -27,12 +30,16 @@ export interface Pickup {
 
 export type PowerUpChanges =
   | { hp: number; damageStage: ReturnType<typeof damageLevel> }
-  | { buffs: Record<string, number>; energy: number };
+  | { buffs: Record<string, number>; energy: number }
+  | { heat: number; overheated: boolean }
+  | { charge: number };
 
 export function canCollectPower(bot: PickupBot, type: PickupType): boolean {
   return bot.hp > 0 && bot.y < 0.35 && bot.flipTimer <= 0 &&
     (type.id === 'repair' ? bot.hp < bot.m.hp - 0.5 :
-      type.id === 'nitro' ? bot.buffs.nitro <= 0 || bot.energy < 65 : bot.buffs[type.id] <= 0);
+      type.id === 'nitro' ? bot.buffs.nitro <= 0 || bot.energy < 65 :
+      type.id === 'coolant' ? (bot.heat ?? 0) >= 20 :
+      type.id === 'capacitor' ? (bot.charge ?? 0) < 0.75 : bot.buffs[type.id] <= 0);
 }
 
 /** Resolve a pickup claim with the arena's nearest-player and fair-tie rules. */
@@ -65,6 +72,11 @@ export function applyPowerUp(bot: PickupBot, type: PickupType): PowerUpChanges {
     const hp = Math.min(bot.m.hp, bot.hp + Math.round(bot.m.hp * 0.22));
     return { hp, damageStage: damageLevel({ hp, m: bot.m }) };
   }
+  if (type.id === 'coolant') {
+    const heat = Math.max(0, (bot.heat ?? 0) - 32);
+    return { heat, overheated: !!bot.overheated && heat > 42 };
+  }
+  if (type.id === 'capacitor') return { charge: Math.min(1, (bot.charge ?? 0) + .45) };
   const buffs = { ...bot.buffs, [type.id]: type.duration };
   return { buffs, energy: type.id === 'nitro' ? Math.min(100, bot.energy + 35) : bot.energy };
 }

@@ -5,3 +5,57 @@
 @keyframes forja-scene-out{to{opacity:0}}
 @keyframes forja-scene-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+
+/* Shared visual treatment for FORJA's modules. */
+.forja-scene {
+  --scene-accent: #ed9a57;
+  --scene-line: color-mix(in srgb, var(--scene-accent) 35%, #35383d);
+  background-image:
+    radial-gradient(ellipse at 88% 4%, color-mix(in srgb, var(--scene-accent) 13%, transparent), transparent 32rem),
+    linear-gradient(150deg, #181b20, #0d0f12 42rem);
+  background-repeat: no-repeat;
+}
+.forja-scene[data-scene="workshop"] { --scene-accent: #deb16e; }
+.forja-scene[data-scene="academy"] { --scene-accent: #71d8cc; }
+.forja-scene[data-scene="career"] { --scene-accent: #a3b9ef; }
+.forja-scene[data-scene="equipment"] { --scene-accent: #bccecf; }
+.forja-scene[data-scene="championship"] { --scene-accent: #e5bd75; }
+.forja-scene[data-scene="online"] { --scene-accent: #e99573; }
+
+.forja-scene :is(.top, .site-header) {
+  border-bottom: 1px solid var(--scene-line);
+}
+.forja-scene :is(.eyebrow, .section-label, .view-head, .kicker) {
+  color: var(--scene-accent);
+}
+.forja-scene :is(.intro, .career-hero, .league-hero, .lab-header) h1 em {
+  color: var(--scene-accent);
+}
+.forja-scene :is(.setup, .editor, .career-hero, .league-hero, .lab-header, .locker, .account-strip, .telemetry div) {
+  border-color: var(--scene-line);
+  background-image: linear-gradient(150deg, color-mix(in srgb, var(--scene-accent) 6%, transparent), transparent 60%);
+}
+
+.forja-scene .scroll-progress {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--scene-accent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.forja-scene .motion-enabled [data-reveal] {
+  transition: opacity 360ms ease-out, transform 440ms cubic-bezier(.2,.7,.2,1);
+}
+.forja-scene .motion-enabled [data-reveal]:not(.revealed):not(:focus-within) {
+  opacity: .08;
+  transform: translateY(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .forja-scene .motion-enabled [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+}

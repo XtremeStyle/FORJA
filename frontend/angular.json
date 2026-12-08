@@ -89,6 +89,11 @@
                 "output": "/legacy/"
               },
               {
+                "glob": "pact-boss.js",
+                "input": "public/legacy",
+                "output": "/legacy/"
+              },
+              {
                 "glob": "pilot-simulation.js",
                 "input": "public/legacy",
                 "output": "/legacy/"

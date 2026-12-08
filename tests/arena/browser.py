@@ -37,12 +37,12 @@ def hold_until(page, keys, condition, timeout=15000):
 
 # Test instrumentation evaluates game state. The preview still serves its normal CSP.
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);errors=[]
+ browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle='+os.environ.get('FORJA_BROWSER_ANGLE','swiftshader'),'--enable-unsafe-swiftshader']);errors=[]
  page=browser.new_page(viewport={'width':1440,'height':1000},bypass_csp=True);page.on('pageerror',lambda e:errors.append(str(e)))
  login=page.request.post(BASE+'/api/auth/login',headers={'Origin':BASE,'X-Forja-Client':'1'},data={'identifier':'volt_demo','password':'Forja-Volt-26!'})
  assert login.status==200
  load(page)
- check(page.locator('#robots button').count()==8,'eight interactive robot selections');check(page.locator('#preview').get_attribute('data-renderer') in ['webgl','cpu-depth'],'real 3D renderer initialized');shot(page,'01-hangar.png')
+ check(page.locator('#robots button').count()==10,'ten interactive robot selections');check(page.locator('#preview').get_attribute('data-renderer') in ['webgl','cpu-depth'],'real 3D renderer initialized');shot(page,'01-hangar.png')
  page.locator('[data-robot="2"]').click();page.wait_for_timeout(550);check(page.locator('#robot-name').inner_text()=='VOLT','robot selection updates title and model');shot(page,'02-volt.png');page.locator('#arena-select').select_option('1');page.locator('#difficulty').select_option('hard');page.locator('#favorite-save').click();page.wait_for_function("document.querySelector('#favorite-state').textContent==='Guardado en SQL'");check(page.request.get(BASE+'/api/pilot/loadout').json()=={'chassis':'volt','arena':'neon','difficulty':'hard'},'favorite UI writes real SQL API');shot(page,'12-favoritos.png');page.locator('[data-robot=\"0\"]').click();page.locator('#favorite-load').click();check(page.locator('#robot-name').inner_text()=='VOLT' and page.locator('#difficulty').input_value()=='hard','favorite UI restores saved configuration');page.locator('#arena-select').select_option('0')
  page.locator('#help').click();check(page.locator('.guide tbody tr').count()==7,'control guide opens');shot(page,'03-controles.png');page.locator('#close').click()
  page.locator('#settings').click();page.locator('[data-setting=quality]').select_option('low');page.locator('[data-setting=frameLimit]').select_option('30');check(page.evaluate("inspectArena().settings.quality==='low' && inspectArena().settings.frameLimit===30"),'performance settings applied');check(page.locator('[data-setting=volume]').count()==1 and page.locator('[data-setting=music]').count()==1,'volume and music controls exposed');page.locator('[data-setting=volume]').select_option('0.5');check(page.evaluate('inspectArena().settings.volume===0.5'),'volume change saved');shot(page,'04-ajustes.png');page.locator('[data-setting=quality]').select_option('high');page.locator('[data-command=resume]').click()
@@ -53,7 +53,7 @@ with sync_playwright() as p:
  active(page)
  check(not page.locator('#cinema').is_visible(),'intro clears before driving')
  check(page.locator('#coach').is_visible(),'training step visible')
- check(page.locator('.power-chip').count()==4,'four independent powerups in HUD')
+ check(page.locator('.power-chip').count()==6,'six independent powerups in HUD')
  shot(page,'05-entrenamiento.png')
  page.locator('#game').focus()
  hold_until(page, ['KeyW'], 'inspectArena().training >= 1')

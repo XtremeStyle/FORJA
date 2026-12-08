@@ -6,6 +6,9 @@ import dev.forja.academy.*;
 import dev.forja.career.*;
 import dev.forja.equipment.*;
 import dev.forja.championship.*;
+import dev.forja.story.JdbcStoryStore;
+import dev.forja.online.DuelService;
+import dev.forja.story.StoryService;
 import java.time.Clock;
 import javax.sql.DataSource;
 import org.springframework.context.annotation.Bean;
@@ -29,5 +32,10 @@ public class DomainConfig {
     @Bean ModuleService moduleService(AuthService auth,BlueprintStore blueprints,CareerStore career,ModuleStore store){return new ModuleService(auth,blueprints,career,store);}
     @Bean ChampionshipStore championshipStore(DataSource ds){return new JdbcChampionshipStore(ds::getConnection);}
     @Bean ChampionshipService championshipService(AuthService auth,ChampionshipStore store,Clock clock){return new ChampionshipService(auth,store,clock);}
+    @Bean StoryService storyService(AuthService auth,DataSource ds){return new StoryService(auth,new JdbcStoryStore(ds::getConnection));}
+    @Bean DuelService duelService(Clock clock){return new DuelService(clock);}
+    @Bean AccountLinkService accountLinkService(AuthStore store,AuthService auth,DataSource ds,AccountMailDelivery delivery,Clock clock){
+        return new AccountLinkService(store,auth,new AccountLinkStore(ds::getConnection),delivery,clock);
+    }
     @Bean AttemptLimiter attemptLimiter(Clock clock){return new AttemptLimiter(clock,12,60_000);}
 }

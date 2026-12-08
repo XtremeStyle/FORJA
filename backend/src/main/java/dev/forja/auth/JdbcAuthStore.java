@@ -23,16 +23,19 @@ public final class JdbcAuthStore implements AuthStore {
         try(Connection db=connections.open();PreparedStatement s=db.prepareStatement(sql)) {s.setString(1,key);s.setString(2,key);try(ResultSet r=s.executeQuery()){return r.next()?Optional.of(new Credential(pilot(r),r.getString("password_hash"))):Optional.empty();}}
         catch(SQLException e){throw databaseFailure(e);}
     }
-    @Override public void rotateSession(String previousHash,String hash,String pilotId,long expiresAt,long now) {
+    @Override public boolean rotateSession(String previousHash,String hash,String pilotId,String expectedPasswordHash,long expiresAt,long now) {
         try(Connection db=connections.open()) {
             db.setAutoCommit(false);
-            try(PreparedStatement clean=db.prepareStatement("DELETE FROM pilot_sessions WHERE expires_at<=?");
+            try(PreparedStatement current=db.prepareStatement("UPDATE pilots SET created_at=created_at WHERE id=? AND password_hash=?");
+                PreparedStatement clean=db.prepareStatement("DELETE FROM pilot_sessions WHERE expires_at<=?");
                 PreparedStatement revoke=db.prepareStatement("DELETE FROM pilot_sessions WHERE token_hash=?");
                 PreparedStatement insert=db.prepareStatement("INSERT INTO pilot_sessions(token_hash,pilot_id,expires_at) VALUES(?,?,?)")) {
+                current.setString(1,pilotId);current.setString(2,expectedPasswordHash);
+                if(current.executeUpdate()!=1){db.rollback();return false;}
                 clean.setLong(1,now);clean.executeUpdate();
                 if(previousHash!=null){revoke.setString(1,previousHash);revoke.executeUpdate();}
                 insert.setString(1,hash);insert.setString(2,pilotId);insert.setLong(3,expiresAt);insert.executeUpdate();
-                db.commit();
+                db.commit();return true;
             }catch(SQLException e){db.rollback();throw e;}
         }catch(SQLException e){throw databaseFailure(e);}
     }

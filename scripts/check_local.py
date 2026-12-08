@@ -24,6 +24,7 @@ HTTP = [
     ('intelligence', 'tests/intelligence/http_integration.py'),
     ('championship', 'tests/championship/http_integration.py'),
     ('contract', 'tests/stack_contract.py'),
+    ('story', 'tests/story/http_integration.py'),
 ]
 
 

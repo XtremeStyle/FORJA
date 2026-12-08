@@ -1,14 +1,17 @@
-# Despliegue objetivo — Netlify + Render + Neon
+# Despliegue de FORJA en un solo origen
 
-No se ha publicado ningún servicio. Esta guía debe ejecutarse desde una cuenta autorizada; confirmar disponibilidad, cuotas y condiciones gratuitas actuales antes de activar el despliegue. No agregar métodos de pago si el requisito es permanecer en el nivel gratuito.
+El Dockerfile de la raíz compila Angular, ejecuta las pruebas Java y publica los archivos del juego desde Spring. El WebSocket usa el mismo host y la misma cookie que el portal. La vista previa local de Java/HSQLDB sirve para las pruebas sin red.
 
-1. Crear un repositorio GitHub. No subir `.env`, `.local`, artefactos de revisión ni datos reales. Ejecutar `npm install` y versionar el lockfile tras revisar dependencias; sustituir la instalación de CI por `npm ci`.
-2. Crear base PostgreSQL en Neon, una base exclusiva de FORJA y un usuario de aplicación con los permisos mínimos compatibles con las migraciones. Configurar en Render `FORJA_JDBC_URL=jdbc:postgresql://<host>/<db>?sslmode=require`, `FORJA_DB_USER`, `FORJA_DB_PASSWORD`. Usar el formato JDBC de Neon, no pegar secretos en Git. Para una operación real, separar rol de migración y rol de runtime.
-3. Crear el servicio Docker de Render con raíz `backend`, `render.yaml` o la configuración equivalente. Seleccionar plan gratuito si sigue disponible. Verificar `GET /api/health` y las migraciones en el log. La instancia gratuita puede entrar en reposo, por lo que la apertura del portal no debe depender del API.
-4. Crear sitio Netlify desde el repositorio. Variable `FORJA_API_ORIGIN=https://<servicio>.onrender.com` sin ruta. `frontend/scripts/configure-hosting.mjs` genera `_redirects`: `/api/*` se reenvía al backend y el resto mantiene el routing SPA. Confirmar que el proxy transmite Origin, Set-Cookie y Cookie correctamente, no los cachea ni modifica atributos. Esta compatibilidad no se verificó aquí.
-5. En Render definir `FORJA_PUBLIC_ORIGIN=https://<sitio>.netlify.app` exactamente, sin barra final, y `FORJA_COOKIE_SECURE=true`. La cookie de producción es __Host-forja_session, HttpOnly, Secure, Path=/, SameSite=Lax, 12 horas. No habilitar CORS abierto. Registrar, iniciar sesión, recargar, cerrar sesión, probar CSRF, comprobar cookies y sesión en DevTools desde el origen público real. Swagger documenta endpoints; el guard de origen protege mutaciones y la UI Swagger directa del backend requiere usar el origen autorizado; usar cliente REST para pruebas controladas. Desactivar Swagger público cuando corresponda (`FORJA_SWAGGER=false`, evaluar también API docs).
-6. Antes de anunciar la web, completar `QUALITY_GATES.md`. No afirmar hosting gratuito garantizado indefinidamente ni disponibilidad universal: hay cuotas, suspensión por inactividad, cambios de proveedor y requisitos de navegador/WebGL.
+1. Construye la imagen desde la raíz con docker build -t forja-full . Usa una base exclusiva de PostgreSQL y conserva las credenciales en variables del servicio.
+2. En Render se puede partir de render.yaml. Define FORJA_JDBC_URL, FORJA_DB_USER, FORJA_DB_PASSWORD y FORJA_PUBLIC_ORIGIN. El origen debe coincidir exactamente con la URL HTTPS pública, sin barra final. Conserva FORJA_COOKIE_SECURE=true y FORJA_SWAGGER=false.
+3. Valida la ruta /api/health, las migraciones Flyway, los enlaces internos y la recarga directa de las rutas Angular. Prueba registro, sesión y dos pilotos online desde navegadores independientes con la URL pública autorizada.
+4. Mantén PostgreSQL fuera del filesystem del servidor. Render ofrece WebSocket sobre HTTPS y su plan gratuito duerme tras 15 minutos sin tráfico. PostgreSQL gratuito de Render caduca a los 30 días. No se ha activado una cuenta ni un servicio público. [WebSocket en Render](https://render.com/docs/websocket) · [Condiciones del plan gratuito](https://render.com/docs/free)
 
+La configuración Netlify y API aparte se conserva para el portal HTTP. La ruta online requiere un proxy que acepte la actualización a WebSocket o la imagen de un solo origen.
+
+## Enlaces de cuenta
+
+La recuperación y verificación se habilitan cuando el servicio tiene FORJA_MAIL_WEBHOOK y FORJA_MAIL_API_KEY. El adaptador recibe una petición HTTPS con autorización Bearer y un JSON con los campos to, template (reset o verify) y url. El adaptador autorizado entrega ese enlace al destinatario. La recuperación usa un enlace de un solo uso que vence en 15 minutos y revoca las sesiones previas al cambiar la contraseña. No habilites la entrega hasta validar el adaptador y los mensajes con una cuenta de revisión.
 
 ## Guardrails de peso (0.8)
 
@@ -35,4 +38,4 @@ Fuentes oficiales: https://docs.netlify.com/manage/accounts-and-billing/billing/
 
 ## Gate final antes de publicar
 
-No publicar si alguna prueba unitaria está en rojo, omitida o no ejecutada; exigir CI verde y contrato Spring/PostgreSQL real con base de prueba. El auditor de dist solo permite los cinco módulos de runtime del árbol `legacy/` enumerados en `frontend/scripts/audit-publish.mjs`; la antigua interfaz permanece en la revisión local. Comprobar que el build oficial satisface este aislamiento. Los documentos de traspaso, contexto, manifest y evidencias son privados o de revisión, no assets de producción. Ver `TRANSFER_AUDIT.md` y verificar las cuotas actuales antes de publicar.
+No publicar si alguna prueba unitaria está en rojo, omitida o no ejecutada; exigir CI verde y contrato Spring/PostgreSQL real con base de prueba. El auditor de dist solo permite los módulos de runtime del árbol `legacy/` enumerados en `frontend/scripts/audit-publish.mjs`; la antigua interfaz permanece en la revisión local. Comprobar que el build oficial satisface este aislamiento. Los documentos de traspaso, contexto, manifest y evidencias son privados o de revisión, no assets de producción. Ver `TRANSFER_AUDIT.md` y verificar las cuotas actuales antes de publicar.

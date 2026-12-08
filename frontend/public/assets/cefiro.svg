@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="title">
+<title id="title">Céfiro, chasis de la liga FORJA</title>
+<path d="M24 148 103 92l131 2 68 38-57 22-151 9z" fill="#181f25"/>
+<path d="m46 126 61-47 101-13 57 37-29 39-110 9z" fill="#344e55" stroke="#84d6c3" stroke-width="3"/>
+<path d="m91 99 21-45 87-10 39 38-34 34-67 10z" fill="#599b8e" stroke="#c0f4df" stroke-width="3"/>
+<path d="m129 67 44-13 36 14-20 22-51 4z" fill="#16343d" stroke="#87e6d6" stroke-width="3"/>
+<path d="m122 106 123-18 20 9-7 14-125 29zM163 124l126-19 12 13-9 14-103 22z" fill="#88c5b9" stroke="#d3f8e7" stroke-width="3"/>
+<path d="m60 118 56 27 22-4-16 16-53-12zm145 25 51-17-9 20-38 10z" fill="#222c36" stroke="#79a5a9" stroke-width="3"/>
+</svg>

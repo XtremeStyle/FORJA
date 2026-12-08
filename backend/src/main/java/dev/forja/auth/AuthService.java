@@ -35,7 +35,9 @@ public final class AuthService {
         if(!valid||credential.isEmpty()) throw AuthException.unauthorized();
         byte[] bytes=new byte[32];random.nextBytes(bytes);String token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Pilot pilot=credential.get().pilot();long now=clock.millis();
-        store.rotateSession(validToken(previousToken)?tokenHash(previousToken):null,tokenHash(token),pilot.id(),now+SESSION_SECONDS*1000,now);
+        boolean created = store.rotateSession(validToken(previousToken)?tokenHash(previousToken):null,
+            tokenHash(token),pilot.id(),credential.orElseThrow().passwordHash(),now+SESSION_SECONDS*1000,now);
+        if (!created) throw AuthException.unauthorized();
         return new Login(pilot,token);
     }
     public Pilot me(String token) { if(!validToken(token))throw AuthException.unauthorized();return store.bySession(tokenHash(token),clock.millis()).orElseThrow(AuthException::unauthorized); }

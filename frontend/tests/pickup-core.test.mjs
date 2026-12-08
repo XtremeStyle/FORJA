@@ -34,3 +34,14 @@ test('repair, shield and nitro return the existing bounded state changes',()=>{
  assert.deepEqual(applyPowerUp(bot(0),type('shield',7)),{buffs:{repair:0,shield:7,charge:0,nitro:0},energy:100});
  assert.deepEqual(applyPowerUp(bot(0,{energy:80}),type('nitro',9)),{buffs:{repair:0,shield:0,charge:0,nitro:9},energy:100});
 });
+
+test('coolant clears dangerous heat and capacitor caps weapon charge', () => {
+  const coolant = type('coolant', 0);
+  const capacitor = type('capacitor', 0);
+  assert.equal(canCollectPower(bot(0, { heat: 18 }), coolant), false);
+  assert.equal(canCollectPower(bot(0, { heat: 74 }), coolant), true);
+  assert.deepEqual(applyPowerUp(bot(0, { heat: 74, overheated: true }), coolant), { heat: 42, overheated: false });
+  assert.deepEqual(applyPowerUp(bot(0, { heat: 95, overheated: true }), coolant), { heat: 63, overheated: true });
+  assert.equal(canCollectPower(bot(0, { charge: .87 }), capacitor), false);
+  assert.deepEqual(applyPowerUp(bot(0, { charge: .66 }), capacitor), { charge: 1 });
+});

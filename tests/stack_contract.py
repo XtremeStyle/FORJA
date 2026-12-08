@@ -107,6 +107,11 @@ def main():
     check(call(b, '/api/workshop/delete', 'POST', {'slot': '1'})[0] == 404, 'cannot delete another account design')
     check(call(a, '/api/workshop/save', 'POST', {**draft, 'name': 'QA Updated'})[0] == 200, 'update design')
     check(call(a, '/api/workshop/delete', 'POST', {'slot': '1'})[0] == 204 and call(a, '/api/workshop')[1] == [], 'delete own design')
+    for chassis in ('kestrel', 'gavilan', 'harrier', 'bulldozer', 'brasa', 'cefiro'):
+        design = {**draft, 'chassis': chassis}
+        favorite = {'chassis': chassis, 'arena': 'foundry', 'difficulty': 'normal'}
+        check(call(a, '/api/workshop/save', 'POST', design)[:2] == (200, design), 'garage saves ' + chassis)
+        check(call(a, '/api/pilot/loadout', 'POST', favorite)[:2] == (200, favorite), 'favorite saves ' + chassis)
     good = {'challenge': 'first', 'program': 'R,F,F,L,F,F,F'}
     check(call(a, '/api/academy/complete', 'POST', {**good, 'xp': '999'})[0] == 400, 'XP cannot be supplied by client')
     check(call(a, '/api/academy/complete', 'POST', {**good, 'program': 'F,F,F'})[0] == 422, 'collision cannot award XP')

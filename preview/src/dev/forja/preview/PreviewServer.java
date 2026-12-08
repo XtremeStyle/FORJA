@@ -8,6 +8,8 @@ import dev.forja.academy.*;
 import dev.forja.career.*;
 import dev.forja.equipment.*;
 import dev.forja.championship.*;
+import dev.forja.story.StoryProgress;
+import dev.forja.story.StoryService;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -18,15 +20,15 @@ import java.util.concurrent.*;
 
 /** Loopback-only review adapter, not a public deployment server. */
 public final class PreviewServer {
-    private final Path root;private final AuthService auth;private final LoadoutService loadouts;private final WorkshopService workshop;private final AcademyService academy;private final CareerService career; private final EquipmentService equipment;private final ModuleService modules;private final ChampionshipService championship;private final AttemptLimiter limiter;private final String origin;
-    private PreviewServer(Path root,AuthService auth,LoadoutService loadouts,WorkshopService workshop,AcademyService academy,CareerService career,EquipmentService equipment,ModuleService modules,ChampionshipService championship,int port){this.root=root.toAbsolutePath().normalize();this.auth=auth;this.loadouts=loadouts;this.workshop=workshop;this.academy=academy;this.career=career;this.equipment=equipment;this.modules=modules;this.championship=championship;this.origin="http://127.0.0.1:"+port;this.limiter=new AttemptLimiter(Clock.systemUTC(),12,60_000);}
+    private final Path root;private final AuthService auth;private final LoadoutService loadouts;private final WorkshopService workshop;private final AcademyService academy;private final CareerService career; private final EquipmentService equipment;private final ModuleService modules;private final ChampionshipService championship;private final StoryService story;private final AttemptLimiter limiter;private final String origin;
+    private PreviewServer(Path root,AuthService auth,LoadoutService loadouts,WorkshopService workshop,AcademyService academy,CareerService career,EquipmentService equipment,ModuleService modules,ChampionshipService championship,StoryService story,int port){this.root=root.toAbsolutePath().normalize();this.auth=auth;this.loadouts=loadouts;this.workshop=workshop;this.academy=academy;this.career=career;this.equipment=equipment;this.modules=modules;this.championship=championship;this.story=story;this.origin="http://127.0.0.1:"+port;this.limiter=new AttemptLimiter(Clock.systemUTC(),12,60_000);}
     public static void main(String[] args)throws Exception{
         Path project=Path.of(args.length>0?args[0]:".").toAbsolutePath();int port=args.length>1?Integer.parseInt(args[1]):8787;
         Path dbPath=args.length>2?Path.of(args[2]):project.resolve(".local/forja");
         LocalDatabase db=new LocalDatabase(dbPath,project.resolve("backend/src/main/resources/db/migration/V1__identity.sql"));
         AuthService auth=new AuthService(db.store,new PasswordHasher(),Clock.systemUTC());
         if(Arrays.asList(args).contains("--demo"))for(String robot:List.of("Atlas","Lynx","Volt","Specter")){String id=robot.toLowerCase(Locale.ROOT)+"_demo";if(db.store.byIdentifier(id).isEmpty())auth.register(id,id+"@demo.invalid","Forja-"+robot+"-26!");}
-        HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",port),64);PreviewServer adapter=new PreviewServer(project.resolve("preview/site"),auth,new LoadoutService(auth,db.loadouts),new WorkshopService(auth,db.blueprints),new AcademyService(auth,db.completions),new CareerService(auth,db.completions,db.career),new EquipmentService(auth,db.career,db.equipment),new ModuleService(auth,db.blueprints,db.career,db.modules),new ChampionshipService(auth,db.championship,Clock.systemUTC()),port);
+        HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",port),64);PreviewServer adapter=new PreviewServer(project.resolve("preview/site"),auth,new LoadoutService(auth,db.loadouts),new WorkshopService(auth,db.blueprints),new AcademyService(auth,db.completions),new CareerService(auth,db.completions,db.career),new EquipmentService(auth,db.career,db.equipment),new ModuleService(auth,db.blueprints,db.career,db.modules),new ChampionshipService(auth,db.championship,Clock.systemUTC()),new StoryService(auth,db.story),port);
         var executor=Executors.newFixedThreadPool(6);server.setExecutor(executor);server.createContext("/",adapter::handle);server.start();
         Runtime.getRuntime().addShutdownHook(new Thread(()->{server.stop(0);executor.shutdown();db.close();}));System.out.println("FORJA preview: "+adapter.origin+" (local SQL; Ctrl+C to stop)");
     }
@@ -51,6 +53,14 @@ public final class PreviewServer {
             if(method.equals("GET")){json(x,200,loadout(loadouts.get(token)));return;}
             if(method.equals("POST")){var d=body(x,Set.of("chassis","arena","difficulty"));json(x,200,loadout(loadouts.save(token,new Loadout(d.get("chassis"),d.get("arena"),d.get("difficulty")))));return;}
         }
+        if(path.equals("/api/story")){
+            if(method.equals("GET")){json(x,200,storyProgress(story.get(token)));return;}
+            if(method.equals("POST")){
+                var checkpoint=body(x,Set.of("expectedPilot","chapter"));
+                json(x,200,storyProgress(story.record(token,checkpoint.get("expectedPilot"),checkpoint.get("chapter"))));
+                return;
+            }
+        }
         if(path.equals("/api/workshop/modules")){
             if(method.equals("GET")){json(x,200,moduleJson(modules.get(token)));return;}
             if(method.equals("POST")){var d=body(x,Set.of("slot","mobility","endurance"));json(x,200,moduleJson(modules.equip(token,new ModuleSelection(d.get("slot"),d.get("mobility"),d.get("endurance")))));return;}
@@ -74,6 +84,9 @@ public final class PreviewServer {
     }
     private Map<String,String> body(HttpExchange x,Set<String> keys)throws IOException{String ct=x.getRequestHeaders().getFirst("Content-Type");if(ct==null||!ct.toLowerCase(Locale.ROOT).startsWith("application/json"))throw new AuthException(415,"CONTENT_TYPE","Se requiere JSON.");byte[] data=x.getRequestBody().readNBytes(8193);if(data.length>8192)throw new AuthException(413,"BODY_TOO_LARGE","Solicitud demasiado grande.");return FlatJson.read(new String(data,StandardCharsets.UTF_8),keys);}
     private String token(HttpExchange x){for(String raw:x.getRequestHeaders().getOrDefault("Cookie",List.of()))for(String part:raw.split(";")){String s=part.strip();if(s.startsWith("forja_session="))return s.substring(14);}return null;}
+    private static String storyProgress(StoryProgress progress) {
+        return "{\"pilot\":" + FlatJson.quote(progress.pilot()) + ",\"completed\":" + progress.completed() + "}";
+    }
     private static String championshipProfile(ChampionshipService.Profile p){
         return "{\"visible\":"+p.visible()+",\"solved\":"+p.solved()+",\"totalSteps\":"+p.totalSteps()+",\"bests\":"+p.bests().stream().map(b->"{\"challenge\":"+FlatJson.quote(b.challenge())+",\"steps\":"+b.steps()+"}").collect(java.util.stream.Collectors.joining(",","[","]"))+"}";
     }

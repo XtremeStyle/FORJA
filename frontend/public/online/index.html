@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duelo online · FORJA</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./online.css">
+  <link rel="stylesheet" href="/assets/scenes.css">
+</head>
+<body class="forja-scene" data-scene="online">
+  <header><a href="/hub"><img src="/assets/logo.svg" alt="" width="28" height="28"> FORJA</a><a href="/arena/index.html">Arena local</a></header>
+  <main data-static-motion>
+    <h1>Duelo online</h1>
+    <p id="status" role="status">Crea una sala o entra con el código de otro piloto.</p>
+    <a id="login" href="/login" hidden>Iniciar sesión</a>
+    <div class="lobby" data-reveal>
+      <button id="create" type="button">Crear sala</button>
+      <form id="join">
+        <label for="code">Código de sala</label>
+        <input id="code" name="room" minlength="8" maxlength="8" pattern="[A-Fa-f0-9]{8}" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
+    <section id="match" hidden aria-label="Arena en línea">
+      <div class="match-top"><p>Sala <strong id="room-code"></strong></p><button id="reconnect" type="button" hidden>Reconectar</button><span id="clock" aria-label="Tiempo restante"></span></div>
+      <div class="telemetry">
+        <div><strong id="pilot-one">Piloto 1</strong><p id="metrics-one">Esperando combate</p></div>
+        <div><strong id="pilot-two">Piloto 2</strong><p id="metrics-two">Esperando combate</p></div>
+      </div>
+      <canvas id="field" aria-label="Vista tridimensional de ambos pilotos"></canvas>
+      <div id="controls" aria-label="Mandos en pantalla">
+        <button data-key="KeyW" aria-label="Arriba">↑</button>
+        <button data-key="KeyA" aria-label="Izquierda">←</button>
+        <button data-key="KeyS" aria-label="Abajo">↓</button>
+        <button data-key="KeyD" aria-label="Derecha">→</button>
+        <button data-key="KeyF">Atacar</button>
+        <button data-key="KeyQ">Turbo</button>
+      </div>
+      <p class="hint">WASD o flechas para mover, F para atacar y Q para el turbo. Duelo de exhibición sin recompensas competitivas.</p>
+    </section>
+  </main>
+  <script type="module" src="./online.js"></script>
+<script type="module" src="/assets/scene-motion.js"></script></body>
+</html>

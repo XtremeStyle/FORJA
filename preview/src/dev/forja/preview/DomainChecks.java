@@ -20,10 +20,10 @@ public final class DomainChecks {
             AuthService service=new AuthService(db.store,h,clock);Pilot p=service.register("Pilot_One","PILOT@example.com","Password-demo-01");id=p.id();check(p.email().equals("pilot@example.com"),"register SQL record");rejects(409,()->service.register("PILOT_ONE","other@example.com","Password-demo-01"),"case-insensitive unique handle");rejects(409,()->service.register("Other","PILOT@EXAMPLE.COM","Password-demo-01"),"unique email");rejects(401,()->service.login("pilot_one","bad",null),"wrong password denied");rejects(401,()->service.login("' OR 1=1 --","Password-demo-01",null),"SQL injection input denied");
             var login=service.login("PILOT@example.com","Password-demo-01",null);check(login.pilot().id().equals(id),"login by email");check(service.me(login.token()).id().equals(id),"session identifies owner");
             var next=service.login("pilot_one","Password-demo-01",login.token());rejects(401,()->service.me(login.token()),"session rotated");token=next.token();check(!token.equals(login.token()),"random session tokens");
-            // Simulate an insert failure (foreign key violation) after old-token deletion.
+            // A login verified before a password change must not replace an existing session.
             String oldHash=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(token.getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
-            try {db.store.rotateSession(oldHash,"a".repeat(64),"nonexistent",clock.millis()+10000,clock.millis());throw new AssertionError("rotation should fail");}
-            catch(IllegalStateException expected){check(service.me(token).id().equals(id),"failed rotation preserves previous session atomically");}
+            check(!db.store.rotateSession(oldHash,"a".repeat(64),id,"stale",clock.millis()+10000,clock.millis()),"rotation rejects an outdated password hash");
+            check(service.me(token).id().equals(id),"failed rotation preserves previous session atomically");
             rejects(401,()->service.login("pilot_one","wrong",token),"failed login does not rotate existing session");
             check(service.me(token).id().equals(id),"existing session remains valid after wrong credentials");
             try(Connection c=DriverManager.getConnection(db.url,"sa","");Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT password_hash FROM pilots")){r.next();check(!r.getString(1).contains("Password-demo-01"),"password not persisted in plaintext");}

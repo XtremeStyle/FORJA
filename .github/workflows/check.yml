@@ -52,6 +52,8 @@ jobs:
           fi
           python3 tests/stack_contract.py --base "$api_url" \
             --origin "$FORJA_PUBLIC_ORIGIN" --adapter spring-postgresql --disposable
+          python3 tests/story/http_integration.py "$api_url" "$FORJA_PUBLIC_ORIGIN"
+          python3 tests/account/http_integration.py
   frontend:
     runs-on: ubuntu-latest
     defaults:

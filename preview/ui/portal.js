@@ -1,3 +1,4 @@
+import { mountMotion } from './assets/scroll-motion.js';
 import { validateRegistration, validateLogin } from './validation.js';
 import { mountIntro } from './intro.js';
 import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS, authErrorMessage } from './auth-feedback.js';
@@ -92,16 +93,10 @@ if ($('pilot-name')) {
 }
 
 const motionRoot = document.querySelector('.landing, .game-hub');
-const reveals = motionRoot?.querySelectorAll('[data-reveal]') ?? [];
-if (reveals.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  motionRoot.classList.add('motion-enabled');
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); }
-  }), {threshold:.1});
-  reveals.forEach(node => observer.observe(node));
-  const bar = document.createElement('div'); bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden','true'); document.body.append(bar);
-  let frame = 0;
-  const paint = () => { frame = 0; const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? Math.max(0,Math.min(1,scrollY/max)) : 0})`; };
-  const scroll = () => { if (!frame) frame = requestAnimationFrame(paint); };
-  addEventListener('scroll',scroll,{passive:true}); addEventListener('resize',scroll); paint();
+if (motionRoot) {
+  let stopMotion = mountMotion(motionRoot);
+  window.addEventListener('pagehide', () => stopMotion());
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) stopMotion = mountMotion(motionRoot);
+  });
 }

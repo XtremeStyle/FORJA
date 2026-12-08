@@ -106,3 +106,33 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
 .pilot-hud[data-thermal="warning"] .thermal-status{min-height:9px}
 .pilot-hud[data-thermal="locked"] .thermal-label b,.pilot-hud[data-thermal="locked"] .thermal-status{color:#ff8576}
 .pilot-hud[data-thermal="locked"] .meter.thermal i{background:#ff634f;box-shadow:0 0 8px #ff634f99}
+
+.pact-silhouette {
+    position: relative;
+    height: 8rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse, #a9422f, #301618 55%, #0d1014 78%);
+}
+.pact-silhouette span {
+    position: relative;
+    width: 4rem;
+    height: 5rem;
+    background: #0d1014;
+    border-radius: 48% 48% 50% 50%;
+    box-shadow: 0 5rem 0 2rem #0d1014;
+}
+.pact-silhouette span::before,
+.pact-silhouette span::after {
+    content: '';
+    position: absolute;
+    top: -1rem;
+    width: 2rem;
+    height: 2.6rem;
+    background: #0d1014;
+    clip-path: polygon(5% 0, 50% 35%, 100% 75%, 25% 100%);
+}
+.pact-silhouette span::before { left: -.65rem; }
+.pact-silhouette span::after { right: -.65rem; transform: scaleX(-1); }
+#modal[data-kind="pact"] #modal-content > button { width: 100%; margin-top: .65rem; }
