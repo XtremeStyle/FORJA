@@ -44,6 +44,18 @@ try {
         assert.equal(savedTouch.layout, 'left', `${device} ${renderer}: touch layout was not persisted`);
         assert.equal(savedTouch.style, 'floating', `${device} ${renderer}: joystick anchoring was not persisted`);
       }
+      const captureExpandedTelemetry = device === 'mobile-portrait' && renderer === 'legacy';
+      if (captureExpandedTelemetry) {
+        await page.evaluate(() => {
+          const announcement = document.querySelector('#announcement');
+          const observer = new MutationObserver(() => {
+            if (announcement.textContent !== '¡COMBATE!') return;
+            announcement.dataset.combatAnnounced = 'true';
+            observer.disconnect();
+          });
+          observer.observe(announcement, { childList: true });
+        });
+      }
       await page.evaluate(() => document.querySelector('#quick-practice').click());
       await page.locator('#telemetry').click();
       assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), compactTelemetry ? 'expanded' : 'collapsed', `${device} ${renderer}: telemetry did not toggle`);
@@ -55,7 +67,7 @@ try {
       assert.equal(await page.locator('#p1-hud .meter-labels').evaluate(node => getComputedStyle(node).display), compactTelemetry ? 'none' : 'grid', `${device} ${renderer}: restored telemetry visibility is incorrect`);
       const expectedRenderer = renderer === 'three' ? 'three' : 'webgl';
       await page.waitForFunction(value => document.querySelector('#battle canvas')?.dataset.renderer === value, expectedRenderer);
-      await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 15000 });
+      await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), null, { timeout: 15000 });
       const game = await page.evaluate(() => ({
         renderer: document.querySelector('#battle canvas')?.dataset.renderer,
         size: [document.querySelector('#battle canvas')?.clientWidth, document.querySelector('#battle canvas')?.clientHeight],
@@ -64,9 +76,11 @@ try {
       assert.equal(game.renderer, expectedRenderer, `${device} ${renderer}: wrong adapter`);
       assert.ok(game.size.every(size => size > 0), `${device} ${renderer}: canvas has no visible dimensions`);
       assert.match(game.performance, /\d+ FPS/, `${device} ${renderer}: performance HUD did not update`);
-      if (device === 'mobile-portrait' && renderer === 'legacy') {
-        await page.waitForFunction(() => document.querySelector('#announcement')?.textContent === '¡COMBATE!', { timeout: 10000 });
-        await page.waitForFunction(() => document.querySelector('#announcement')?.textContent === '', { timeout: 10000 });
+      if (captureExpandedTelemetry) {
+        await page.waitForFunction(() => {
+          const announcement = document.querySelector('#announcement');
+          return announcement.dataset.combatAnnounced === 'true' && announcement.textContent === '';
+        }, null, { timeout: 10000 });
         await page.locator('#telemetry').click();
         assert.equal(await page.locator('#p1-hud .meter-labels').evaluate(node => getComputedStyle(node).display), 'grid', 'mobile expanded telemetry should be visible');
         await page.screenshot({ path: resolve(evidenceDir, 'mobile-telemetry-expanded.png'), fullPage: true });

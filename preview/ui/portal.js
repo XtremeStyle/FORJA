@@ -91,9 +91,10 @@ if ($('pilot-name')) {
   });
 }
 
-const reveals = [...document.querySelectorAll('[data-reveal]')];
+const motionRoot = document.querySelector('.landing, .game-hub');
+const reveals = motionRoot?.querySelectorAll('[data-reveal]') ?? [];
 if (reveals.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelector('.landing').classList.add('motion-enabled');
+  motionRoot.classList.add('motion-enabled');
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); }
   }), {threshold:.1});

@@ -5,6 +5,20 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: forja_ci
+          POSTGRES_USER: forja_ci
+          POSTGRES_PASSWORD: forja-ci-disposable
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U forja_ci -d forja_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,6 +29,29 @@ jobs:
       - run: mvn -B -f backend/pom.xml clean verify -DfailIfNoTests=true
       - run: python3 -m unittest discover -s tests -p test_quality_gate.py
       - run: python3 scripts/check_junit_reports.py backend/target
+      - name: Verify Spring and Flyway against PostgreSQL
+        shell: bash
+        env:
+          PORT: '8080'
+          SERVER_ADDRESS: '127.0.0.1'
+          FORJA_JDBC_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/forja_ci
+          FORJA_DB_USER: forja_ci
+          FORJA_DB_PASSWORD: forja-ci-disposable
+          FORJA_PUBLIC_ORIGIN: http://localhost:4200
+          FORJA_COOKIE_SECURE: 'false'
+        run: |
+          api_log="$RUNNER_TEMP/forja-spring.log"
+          java -jar backend/target/forja-api.jar > "$api_log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          api_url="http://127.0.0.1:$PORT"
+          if ! curl --fail --silent --show-error --retry 60 --retry-connrefused \
+              --retry-delay 1 --max-time 5 "$api_url/api/health" > /dev/null; then
+            cat "$api_log"
+            exit 1
+          fi
+          python3 tests/stack_contract.py --base "$api_url" \
+            --origin "$FORJA_PUBLIC_ORIGIN" --adapter spring-postgresql --disposable
   frontend:
     runs-on: ubuntu-latest
     defaults:

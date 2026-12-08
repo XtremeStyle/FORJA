@@ -2,6 +2,10 @@ import {readFileSync as read,writeFileSync as write,cpSync,mkdirSync,rmSync} fro
 import {fileURLToPath} from 'node:url';import path from 'node:path';
 const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),front=path.join(project,'frontend'),site=path.join(project,'preview/site');
 rmSync(site,{recursive:true,force:true});mkdirSync(site,{recursive:true});cpSync(path.join(front,'public'),site,{recursive:true});
+// The standalone preview uses the checked-in Arena modules available without a Vite build.
+const arenaPage=path.join(site,'arena/index.html'),arenaHtml=read(arenaPage,'utf8');
+if(!arenaHtml.includes('src="./runtime/app.js"'))throw Error('Arena entry point changed');
+write(arenaPage,arenaHtml.replace('src="./runtime/app.js"','src="./app.js"'));
 const src=(p)=>read(path.join(front,'src',p),'utf8');
 function convert(text){return text.replace(/routerLink="([^"]+)"/g,'href="$1"').replace(/\[type\]="[^"]+"/g,'type="password"').replace(/\[\(ngModel\)\]="[^"]+"/g,'').replace(/\((?:click|ngSubmit)\)="[^"]+"/g,'').replace(/\[attr\.aria-pressed\]="[^"]+"/g,'aria-pressed="false"').replace(/\[attr\.aria-label\]="[^"]+"/g,'aria-label="Mostrar contraseña"').replace(/\[attr\.aria-busy\]="[^"]+"/g,'aria-busy="false"').replace(/\{\{visible\(\) \? 'Ocultar' : 'Ver'\}\}/g,'Ver').replace(/\[disabled\]="[^"]+"/g,'').replace(/\[hidden\]="[^"]+"/g,'').replace(/\{\{busy\(\) \? 'Procesando…' : '([^']+)'\}\}/g,'$1').replace(/\{\{message\(\)\}\}/g,'').replace(/\{\{pilotName\(\)\}\}/g,'invitado').replace(/\{\{pilotStatus\(\)\}\}/g,'Comprobando sesión…').replace(/\{\{pilotEmail\(\)\}\}/g,'Puedes crear una cuenta cuando quieras.');}
 const header=convert(src('app/shared/header.html')),footer=convert(src('app/shared/footer.html'));
