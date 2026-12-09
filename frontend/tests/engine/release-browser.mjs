@@ -35,7 +35,11 @@ try {
   assert.match(cached.headers()['cache-control'], /public, max-age=31536000, immutable/);
   assert.equal(cached.headers()['content-encoding'], 'gzip');
   await page.locator('#hero-title').waitFor();
-  assert.match(await page.locator('#hero-title').textContent(), /Tu robot\.\s*Tu combate\./);
+  assert.match(await page.locator('#hero-title').textContent(), /El acero\s*se prueba\./);
+  const featured = page.locator('.hero-poster img');
+  assert.equal(await featured.getAttribute('src'), '/assets/chassis/stills/atlas.webp');
+  await page.waitForFunction(image => image.complete && image.naturalWidth === 1050, await featured.elementHandle());
+  assert.match((await api.get(origin + '/assets/chassis/stills/atlas.webp')).headers()['content-type'], /^image\/webp/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   if (evidence) {
     mkdirSync(evidence, { recursive: true });

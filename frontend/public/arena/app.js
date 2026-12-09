@@ -1,5 +1,6 @@
 import {createReplayView} from './replay-view.js';
 import {PACT_BOSS} from '../legacy/pact-boss.js';
+import { furnaceMarkup, mountFurnace } from './furnace-panel.js';
 import {StorySync} from './story-sync.js';
 import {MECHS,ARENAS,MODES,POWERUPS,AI_LEVELS,CONTROL_GUIDE} from '../legacy/data.js';
 import {Game} from '../legacy/engine.js';
@@ -18,6 +19,7 @@ const defaults={quality:'auto',sound:true,voice:false,captions:true,humor:true,a
 let matchGeneration=0;
 let starting=false,mode='solo',chosen=[0,1],pilot=0,preview=null,game=null,modalKind='',modalFocus=null,controls=null,showTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,training=0,reactionTimer=0,finishResult=null,expanded=false,leaving=false;
 let replayViewer=null,replayParent='';
+let furnaceOutcome;
 let cup=new URLSearchParams(location.search).get('cup')==='1'?new LocalCup():null;
 const story=new StorySync();
 let storyReady;
@@ -35,6 +37,7 @@ function updateStoryStatus(){
 }
 
 async function selectCampaign(){
+ furnaceOutcome=undefined;
  const pending=new LocalCampaign();
  cup=pending;
  mode='solo';
@@ -59,17 +62,37 @@ function offerPact(){
  closeModal(false);
  openModal('pact','La última cláusula',`
   <div class="pact-silhouette" aria-hidden="true"><span></span></div>
-  <p>«Soy la Sombra de la Fundición. Firma y podrás disputarme el turno que nadie quiso registrar.»</p>
-  <p>Contrato de ficción. Firmar abre un duelo distinto. Rechazar conserva el cierre oficial de la campaña.</p>
+  <p>En mantenimiento le dicen Lucifer. La Sombra de la Fundición dejó un contrato sobre la mesa de relés.</p>
+  <p>«Si firmas, primero jugamos con los motores apagados. Si no, Atlas te espera en la pista oficial.»</p>
   <button class="primary" data-command="pact-sign">Firmar como piloto de la Fundición <span>→</span></button>
   <button class="ghost" data-command="pact-decline">Rechazar y disputar el cierre oficial</button>
  `);
 }
 
-function choosePact(signed){
- if(!cup?.choosePact(signed))return;
+function commitPact(signed, outcome) {
+ if (!cup?.choosePact(signed)) return;
+ furnaceOutcome = outcome;
  closeModal(false);
  void start();
+}
+
+function openFurnace() {
+ closeModal(false);
+ openModal('furnace', 'Mesa de relés', furnaceMarkup);
+ mountFurnace(document.querySelector('[data-trial]'), outcome => commitPact(true, outcome));
+}
+
+function selectMode(selection) {
+ if (!['training', 'solo', 'local', 'cup', 'campaign'].includes(selection)) return;
+ if (selection === 'campaign') {
+  void selectCampaign();
+  return;
+ }
+ cup = selection === 'cup' ? new LocalCup() : null;
+ const refreshPreview = pilot !== 0 || Boolean(importedModules && ((mode === 'training') !== (selection === 'training')));
+ mode = cup ? 'solo' : selection;
+ pilot = 0;
+ renderSelection(refreshPreview);
 }
 
 function configureCup(){if(!cup)return;mode='solo';pilot=0;$('difficulty').value=cup.stage.difficulty;$('arena-select').value=String(cup.stage.arena);chosen[1]=cup.kind!=='campaign'&&chosen[0]===cup.stage.opponent?(cup.stage.opponent+1)%MECHS.length:cup.stage.opponent;}
@@ -82,15 +105,95 @@ setTelemetry(!telemetryQuery.matches);
 telemetryQuery.addEventListener?.('change',event=>{if(!telemetryChosen)setTelemetry(!event.matches)});
 function toggleTelemetry(){telemetryChosen=true;setTelemetry($('battle-hud-details').dataset.telemetry!=='expanded')}
 const formatTime=v=>{if(!Number.isFinite(v))return '∞';const sec=Math.max(0,Math.ceil(v));return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`};
-// Avoid rebuilding DOM or restarting the 3D viewer for a mere mode/difficulty change.
-function renderSelection(refreshPreview=true){configureCup();cupPlan();$('start').disabled=cup?.kind==='campaign'&&story.state==='loading';const base=MECHS[chosen[pilot]],m={...(pilot===0&&mode==='training'&&importedModules?tunedMech(base,importedModules):base),color:cosmeticColor(base,pilot===0?paint:'factory')};$('lab-note').hidden=!(importedModules&&mode==='training');$('pilot-switch').hidden=mode!=='local';for(const b of $('pilot-switch').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.pilot)===pilot));$('robots').innerHTML=MECHS.map((r,i)=>`<button class="robot-card" data-robot="${i}" style="--c:${r.color}" aria-pressed="${chosen[pilot]===i}"><img src="/assets/${r.id}.svg" alt=""><span><strong>${r.name}</strong><small>${r.role}</small></span><span class="mark">${chosen[pilot]===i?'◆':'◇'}</span></button>`).join('');$('modes').innerHTML=[...MODES,{id:'cup',name:'Copa local',desc:'Tres duelos · dificultad progresiva'},{id:'campaign',name:'Campaña',desc:'Seis capítulos · historia de la Fundición 9'}].map((r,i)=>`<button class="mode-card" data-mode="${r.id}" aria-pressed="${cup?r.id===(cup.kind==='campaign'?'campaign':'cup'):r.id===mode}"><span class="symbol">${['◈','◇','◎','♜','▣'][i]}</span><span><b>${r.name}</b><small>${r.desc}</small></span></button>`).join('');$('difficulty').disabled=!!cup||mode!=='solo';$('arena-select').disabled=!!cup;$('favorite-save').disabled=!!cup||!account||favoriteBusy;$('favorite-load').disabled=!!cup||!account||!favorite||favoriteBusy;text($('difficulty-note'),mode==='solo'?AI_LEVELS[$('difficulty').value].description:'Sin dificultad de IA en este modo.');text($('arena-note'),ARENAS[Number($('arena-select').value)||0].desc);text($('start').firstElementChild,cup?(cup.kind==='campaign'?'INICIAR CAMPAÑA':'INICIAR COPA'):mode==='training'?'INICIAR ENTRENAMIENTO':'INICIAR COMBATE');document.querySelector('.showcase').style.setProperty('--robot',m.color);text($('robot-code'),m.role.toUpperCase());text($('robot-name'),m.name);text($('robot-desc'),m.desc);text($('ability'),m.ability.toUpperCase());$('stats').innerHTML=[['Blindaje',m.hp,150],['Velocidad',m.speed,6.6],['Impacto',m.damage,20]].map(([name,v,max])=>`<div><div class="stat-name"><span>${name}</span><b>${v}</b></div><div class="meter"><i style="width:${Math.min(100,v/max*100)}%"></i></div></div>`).join('');if(refreshPreview){preview?.dispose();preview=null;const old=$('preview'),canvas=old.cloneNode(false);old.replaceWith(canvas);$('preview-fallback').src=`/assets/${m.id}.svg`;canvas.hidden=false;try{preview=heroPreview(canvas,m)}catch{}canvas.hidden=!preview;$('preview-fallback').hidden=!!preview}}
+const ARENA_MODES = [
+ { ...MODES.find(item => item.id === 'training'), mark: '○' },
+ { id: 'campaign', name: 'Campaña', desc: 'Seis capítulos en la Fundición', mark: '▥' },
+ { ...MODES.find(item => item.id === 'solo'), mark: '◇' },
+ { ...MODES.find(item => item.id === 'local'), mark: '◫' },
+ { id: 'cup', name: 'Copa local', desc: 'Tres duelos de dificultad creciente', mark: '△' },
+];
+
+function buildSelection() {
+ $('robots').innerHTML = MECHS.map((robot, index) => `
+  <button class="robot-card" type="button" data-robot="${index}" style="--c:${robot.color}">
+   <img src="/assets/${robot.id}.svg" alt=""><span><strong>${robot.name}</strong><small>${robot.role}</small></span>
+   <span class="mark" aria-hidden="true">◇</span>
+  </button>`).join('');
+ $('modes').innerHTML = ARENA_MODES.map(item => `
+  <button class="mode-card" type="button" data-mode="${item.id}">
+   <span class="symbol" aria-hidden="true">${item.mark}</span><span><b>${item.name}</b><small>${item.desc}</small></span>
+  </button>`).join('');
+}
+
+function updateFavoriteControls() {
+ const locked = !!cup || !account || favoriteBusy;
+ $('favorite-save').disabled = locked;
+ $('favorite-load').disabled = locked || !favorite;
+}
+
+function refreshChassisPreview(chassis) {
+ preview?.dispose();
+ preview = null;
+ const old = $('preview');
+ const canvas = old.cloneNode(false);
+ old.replaceWith(canvas);
+ $('preview-fallback').src = `/assets/${chassis.id}.svg`;
+ canvas.hidden = false;
+ try { preview = heroPreview(canvas, chassis); } catch { /* Use the chassis illustration. */ }
+ canvas.hidden = !preview;
+ $('preview-fallback').hidden = !!preview;
+}
+
+function renderSelection(refreshPreview = true) {
+ configureCup();
+ cupPlan();
+
+ const activeMode = cup ? (cup.kind === 'campaign' ? 'campaign' : 'cup') : mode;
+ const base = MECHS[chosen[pilot]];
+ const tuned = pilot === 0 && mode === 'training' && importedModules ? tunedMech(base, importedModules) : base;
+ const chassis = { ...tuned, color: cosmeticColor(base, pilot === 0 ? paint : 'factory') };
+ const start = $('start');
+ start.disabled = activeMode === 'campaign' && story.state === 'loading';
+ text(start.firstElementChild, {
+  campaign: 'Iniciar campaña', cup: 'Iniciar copa', training: 'Iniciar entrenamiento',
+  local: 'Iniciar duelo local', solo: 'Iniciar duelo',
+ }[activeMode]);
+ $('hangar').dataset.mode = activeMode;
+ $('lab-note').hidden = !(importedModules && mode === 'training');
+ $('pilot-switch').hidden = mode !== 'local';
+ for (const button of $('pilot-switch').querySelectorAll('button')) {
+  button.setAttribute('aria-pressed', String(Number(button.dataset.pilot) === pilot));
+ }
+ for (const button of $('robots').querySelectorAll('button')) {
+  const selected = Number(button.dataset.robot) === chosen[pilot];
+  button.setAttribute('aria-pressed', String(selected));
+  text(button.querySelector('.mark'), selected ? '◆' : '◇');
+ }
+ for (const button of $('modes').querySelectorAll('button')) {
+  button.setAttribute('aria-pressed', String(button.dataset.mode === activeMode));
+ }
+ $('difficulty').disabled = !!cup || mode !== 'solo';
+ $('arena-select').disabled = !!cup;
+ updateFavoriteControls();
+ text($('difficulty-note'), mode === 'solo' ? AI_LEVELS[$('difficulty').value].description : '');
+ text($('arena-note'), ARENAS[Number($('arena-select').value) || 0].desc);
+ document.querySelector('.showcase').style.setProperty('--robot', chassis.color);
+ text($('robot-code'), chassis.role.toUpperCase());
+ text($('robot-name'), chassis.name);
+ text($('robot-desc'), chassis.desc);
+ text($('ability'), chassis.ability.toUpperCase());
+ $('stats').innerHTML = [['Blindaje', chassis.hp, 150], ['Velocidad', chassis.speed, 6.6], ['Impacto', chassis.damage, 20]]
+  .map(([name, value, max]) => `<div><div class="stat-name"><span>${name}</span><b>${value}</b></div><div class="meter"><i style="width:${Math.min(100, value / max * 100)}%"></i></div></div>`).join('');
+ if (refreshPreview) refreshChassisPreview(chassis);
+}
+buildSelection();
 text($('chassis-count'),`${MECHS.length} CHASIS`);
 $('arena-select').innerHTML=ARENAS.map((a,i)=>`<option value="${i}">${a.name}</option>`).join('');$('module-cards').innerHTML=POWERUPS.map(p=>`<article class="module" style="--c:${p.color}">${svg(p.icon)}<div><b>${p.name}</b><small>${p.short}</small></div></article>`).join('');$('powerbar').innerHTML=POWERUPS.map(p=>`<div class="power-chip" style="--c:${p.color}" data-module="${p.id}">${svg(p.icon)}<div><b>${p.name}</b><small>Disponible</small></div></div>`).join('');$('radar-pads').innerHTML=POWERUPS.map((p,i)=>`<rect data-radar="${i}" x="0" y="0" width="10" height="10" rx="2" fill="${p.color}"/>`).join('');
 function validFavorite(value){return value&&MECHS.some(m=>m.id===value.chassis)&&ARENA_IDS.includes(value.arena)&&Object.hasOwn(AI_LEVELS,value.difficulty)}
-function favoriteUI(message){text($('favorite-state'),message);$('favorite-save').disabled=!!cup||!account||favoriteBusy;$('favorite-load').disabled=!!cup||!account||!favorite||favoriteBusy}
-async function favoriteRequest(method='GET',body){const options={method,credentials:'same-origin',headers:{'Accept':'application/json'}};if(method==='POST'){options.headers['Content-Type']='application/json';options.headers['X-Forja-Client']='1';options.body=JSON.stringify(body)}const r=await fetch('/api/pilot/loadout',options);if(r.status===401){account=false;favorite=null;favoriteUI('Inicia sesión en el centro');return null}if(!r.ok)throw Error('No se pudo guardar o consultar');const value=await r.json();if(!validFavorite(value))throw Error('Respuesta no válida');account=true;return value}
+function favoriteUI(message){text($('favorite-state'),message);updateFavoriteControls()}
+async function favoriteRequest(method='GET',body){const options={method,credentials:'same-origin',signal:AbortSignal.timeout(10000),headers:{'Accept':'application/json'}};if(method==='POST'){options.headers['Content-Type']='application/json';options.headers['X-Forja-Client']='1';options.body=JSON.stringify(body)}const r=await fetch('/api/pilot/loadout',options);if(r.status===401){account=false;favorite=null;favoriteUI('Inicia sesión en el centro');return null}if(!r.ok)throw Error('No se pudo guardar o consultar');const value=await r.json();if(!validFavorite(value))throw Error('Respuesta no válida');account=true;return value}
 async function refreshFavorite(){try{favorite=await favoriteRequest();if(favorite)favoriteUI('Perfil conectado')}catch{favoriteUI('Servidor no disponible')}}
-async function storeFavorite(){if(cup||!account||favoriteBusy)return;favoriteBusy=true;favoriteUI('Guardando…');try{const value=await favoriteRequest('POST',{chassis:MECHS[chosen[0]].id,arena:ARENA_IDS[Number($('arena-select').value)],difficulty:$('difficulty').value});if(value){favorite=value;favoriteUI('Guardado en SQL')}}catch{favoriteUI('No se pudo guardar')}finally{favoriteBusy=false;$('favorite-save').disabled=!!cup||!account;$('favorite-load').disabled=!!cup||!account||!favorite}}
+async function storeFavorite(){if(cup||!account||favoriteBusy)return;favoriteBusy=true;favoriteUI('Guardando…');try{const value=await favoriteRequest('POST',{chassis:MECHS[chosen[0]].id,arena:ARENA_IDS[Number($('arena-select').value)],difficulty:$('difficulty').value});if(value){favorite=value;favoriteUI('Guardado en SQL')}}catch{favoriteUI('No se pudo guardar')}finally{favoriteBusy=false;updateFavoriteControls()}}
 function restoreFavorite(){if(cup||!favorite||!account)return;chosen[0]=MECHS.findIndex(m=>m.id===favorite.chassis);pilot=0;$('arena-select').value=String(ARENA_IDS.indexOf(favorite.arena));$('difficulty').value=favorite.difficulty;renderSelection();favoriteUI('Configuración cargada')}
 $('favorite-save').onclick=storeFavorite;$('favorite-load').onclick=restoreFavorite;
 function saveSettings(){try{localStorage.setItem('forja.arena02.settings',JSON.stringify(settings))}catch{}narrator.enabled=settings.voice&&settings.sound&&settings.volume>0;narrator.volume=settings.volume;broadcast.humor=settings.humor;$('broadcast').hidden=!settings.captions;if(!narrator.enabled)narrator.stop();document.documentElement.classList.toggle('reduce-motion',!settings.motion);if(game){Object.assign(game.config,settings);game.audio.enabled=settings.sound;game.audio.volume=settings.volume;game.audio.ambience=settings.ambience;game.audio.music=settings.music;narrator.volume=settings.volume;if(settings.sound)game.audio.start();}}
@@ -110,7 +213,7 @@ async function start(){
  starting=true;if(cup){configureCup();if(!cup.begin()){starting=false;return;}}stop();closeModal(false);preview?.dispose();preview=null;$('hangar').hidden=true;$('battle').hidden=false;revealScene($('battle'),settings.motion);window.scrollTo(0,0);training=0;finishResult=null;$('coach').hidden=mode!=='training';renderCoach();renderTouch();text($('arena-title'),`ARENA / ${ARENAS[Number($('arena-select').value)].name.toUpperCase()}`);text($('match-mode'),cup?`${cup.kind==='campaign'?'CAPÍTULO':'COPA'} ${cup.index+1}/${cup.kind==='campaign'?CAMPAIGN_STAGES.length:CUP_STAGES.length} · ${AI_LEVELS[cup.stage.difficulty].name.toUpperCase()}`:mode==='training'?'PRÁCTICA':mode==='local'?'DUELO LOCAL':AI_LEVELS[$('difficulty').value].name.toUpperCase());text($('p2-code'),mode==='local'?'P2':mode==='training'?'BOT':'IA');text($('round-caption'),mode==='training'?'SIN LÍMITE':'MEJOR DE 3');$('arena-surge').hidden=true;text($('arena-surge'),'');setCamera(true);text($('perf'),'CALIBRANDO');const old=$('game'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(game&&!modalKind)showPause('Se perdió el contexto gráfico. Vuelve al hangar y reinicia la partida.')});const rendererSelection=new URLSearchParams(location.search).get('renderer'),physicsSelection=new URLSearchParams(location.search).get('physics');let physicsAdapter;
  try{physicsAdapter=physicsSelection==='rapier'?await (await import('../../src/app/arena/rapier-adapter.js')).createRapierAdapter(ARENAS[Number($('arena-select').value)]):null;const rendererClass=rendererSelection==='three'?(await import('../legacy/three-renderer.js')).ThreeRenderer:null;
  if(generation!==matchGeneration){physicsAdapter?.dispose();return;}
- game=new Game(canvas,{renderer:rendererSelection==='three'?'three':'legacy',rendererClass,mode,mechs:[...chosen],campaignBoss:cup?.pact?PACT_BOSS:null,cosmetics:[paint,'factory'],modules:mode==='training'?importedModules:null,arena:Number($('arena-select').value),physicsAdapter,difficulty:$('difficulty').value,...settings,input:p=>touch.get(p),clearInput:()=>controls?.reset()},{hud:updateHUD,announce,feed:s=>text($('feed'),s),camera:setCamera,perf:({fps,renderer,scale,renderMetrics})=>{text($('perf'),`${renderer} · ${fps} FPS · ${Math.round(scale*100)}%`);if(renderMetrics){$('perf').dataset.drawCalls=renderMetrics.drawCalls;$('perf').dataset.triangles=renderMetrics.triangles}},reaction:react,powerEvent:e=>{if(e){text($('feed'),`P${e.player+1} · ${e.type.name} / ${e.type.short}`);broadcast.emit('pickup',{player:e.player,id:e.type.id})}},skill:e=>{if(e){text($('feed'),`P${e.player+1} · RACHA ×${e.count}`);broadcast.emit('streak',e)}},thermalEvent:e=>{if(e?.overheated)broadcast.emit('overheat',e)},arenaEvent:e=>{if(!e)return;const node=$('arena-surge');text(node,e.label);node.hidden=!e.label;node.dataset.phase=e.phase;if(e.phase==='warning')broadcast.emit('arenaWarning')},bossPhase:(phase,label)=>text($('match-mode'),`SOMBRA · ${phase+1}/4 · ${label}`),finish:finish});if(cup?.kind==='campaign')text($('feed'),cup.stage.briefing);canvas.focus({preventScroll:true})}catch(e){if(generation!==matchGeneration||!game)physicsAdapter?.dispose();if(generation!==matchGeneration)return;returnHangar();openModal('error','No se pudo iniciar',`<p>El dispositivo no pudo crear un contexto gráfico. Prueba otro navegador o ajusta la calidad.</p>`);console.error(e)}finally{if(generation===matchGeneration)starting=false}}
+ game=new Game(canvas,{renderer:rendererSelection==='three'?'three':'legacy',rendererClass,mode,mechs:[...chosen],campaignBoss:cup?.pact?PACT_BOSS:null,furnaceOutcome:cup?.pact?furnaceOutcome:undefined,cosmetics:[paint,'factory'],modules:mode==='training'?importedModules:null,arena:Number($('arena-select').value),physicsAdapter,difficulty:$('difficulty').value,...settings,input:p=>touch.get(p),clearInput:()=>controls?.reset()},{hud:updateHUD,announce,feed:s=>text($('feed'),s),camera:setCamera,perf:({fps,renderer,scale,renderMetrics})=>{text($('perf'),`${renderer} · ${fps} FPS · ${Math.round(scale*100)}%`);if(renderMetrics){$('perf').dataset.drawCalls=renderMetrics.drawCalls;$('perf').dataset.triangles=renderMetrics.triangles}},reaction:react,powerEvent:e=>{if(e){text($('feed'),`P${e.player+1} · ${e.type.name} / ${e.type.short}`);broadcast.emit('pickup',{player:e.player,id:e.type.id})}},skill:e=>{if(e){text($('feed'),`P${e.player+1} · RACHA ×${e.count}`);broadcast.emit('streak',e)}},thermalEvent:e=>{if(e?.overheated)broadcast.emit('overheat',e)},arenaEvent:e=>{if(!e)return;const node=$('arena-surge');text(node,e.label);node.hidden=!e.label;node.dataset.phase=e.phase;if(e.phase==='warning')broadcast.emit('arenaWarning')},bossPhase:(phase,label)=>text($('match-mode'),`SOMBRA · ${phase+1}/4 · ${label}`),finish:finish});if(cup?.kind==='campaign')text($('feed'),cup.stage.briefing);canvas.focus({preventScroll:true})}catch(e){if(generation!==matchGeneration||!game)physicsAdapter?.dispose();if(generation!==matchGeneration)return;returnHangar();openModal('error','No se pudo iniciar',`<p>El dispositivo no pudo crear un contexto gráfico. Prueba otro navegador o ajusta la calidad.</p>`);console.error(e)}finally{if(generation===matchGeneration)starting=false}}
 function openModal(kind,title,html){if(modalKind)return;modalKind=kind;$('modal').dataset.kind=kind;modalFocus=document.activeElement;game?.setPaused(true);controls?.reset();narrator.stop();text($('modal-title'),title);$('modal-content').innerHTML=html;$('modal').hidden=false;$('main').inert=true;document.querySelector('.top').inert=true;document.querySelector('footer').inert=true;$('close').hidden=kind==='result';($('modal-content').querySelector('button,input,select')||$('close')).focus({preventScroll:true})}
 function closeModal(resume=true){if(!modalKind)return;if(modalKind==='highlight'&&resume){return closeHighlight()}const kind=modalKind;modalKind='';delete $('modal').dataset.kind;$('modal').hidden=true;$('main').inert=false;document.querySelector('.top').inert=false;document.querySelector('footer').inert=false;if(resume&&kind!=='result'){game?.setPaused(false);modalFocus?.focus?.({preventScroll:true})}}
 function highlightButton(){return game?.replayBuffer?.clip()?'<button class="ghost highlight-btn" data-command="highlight">▷ Ver repetición</button>':''}
@@ -145,8 +248,8 @@ function closeHighlight(){const parent=replayParent;replayViewer?.dispose();repl
 
 function leaveFull(){expanded=false;app.classList.remove('expanded');if(document.fullscreenElement===app){leaving=true;document.exitFullscreen().catch(()=>{leaving=false})}$('fullscreen').setAttribute('aria-pressed','false')}
 async function full(){if(expanded||document.fullscreenElement===app){leaveFull();return}try{if(!app.requestFullscreen)throw Error('unavailable');await app.requestFullscreen()}catch{expanded=true;app.classList.add('expanded')}$('fullscreen').setAttribute('aria-pressed','true')}
-$('robots').addEventListener('click',e=>{const b=e.target.closest('[data-robot]');if(!b)return;chosen[pilot]=Number(b.dataset.robot);renderSelection()});$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;if(b.dataset.mode==='campaign'){void selectCampaign();return;}cup=b.dataset.mode==='cup'?new LocalCup():null;mode=cup?'solo':b.dataset.mode;pilot=0;renderSelection(true)});$('pilot-switch').addEventListener('click',e=>{const b=e.target.closest('[data-pilot]');if(b){pilot=Number(b.dataset.pilot);renderSelection()}});$('difficulty').addEventListener('change',()=>renderSelection(false));$('arena-select').addEventListener('change',()=>renderSelection(false));$('quick-practice').onclick=()=>{cup=null;mode='training';pilot=0;start()};$('start').onclick=start;$('pause').onclick=()=>showPause();$('help').onclick=help;$('settings').onclick=showSettings;$('camera').onclick=()=>{if(game)setCamera(!game.shared)};$('telemetry').onclick=toggleTelemetry;$('fullscreen').onclick=full;$('touch-toggle').onclick=()=>toggleTouch(!showTouch);$('close').onclick=()=>closeModal();$('modal-content').addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;if(b.dataset.command==='resume')closeModal();else if(b.dataset.command==='hangar')returnHangar();else if(b.dataset.command==='replay')start();else if(b.dataset.command==='cup-next'&&cup?.next())start();else if(b.dataset.command==='pact-sign')choosePact(true);else if(b.dataset.command==='pact-decline')choosePact(false);else if(b.dataset.command==='highlight')showHighlight();else if(b.dataset.command==='back-highlight')closeHighlight();else if(b.dataset.command==='touch-reset'){settings.touch=normalizeTouchSettings();saveSettings();showSettings()}});$('modal-content').addEventListener('change',e=>{const k=e.target.dataset.setting;if(!k)return;if(k.startsWith('touch.')){settings.touch={...settings.touch,[k.slice(6)]:Number.isFinite(Number(e.target.value))?Number(e.target.value):e.target.value};settings.touch=normalizeTouchSettings(settings.touch);touch.configure(settings.touch);controls?.reset();$('touch-deck').dataset.layout=settings.touch.layout;$('touch-deck').style.setProperty('--touch-scale',settings.touch.size);$('touch-deck').style.setProperty('--touch-opacity',settings.touch.opacity);const output=e.target.parentElement.querySelector('output');if(output)output.value=`${Math.round(Number(e.target.value)*100)}%`}else settings[k]=e.target.type==='checkbox'?e.target.checked:['frameLimit','volume'].includes(k)?Number(e.target.value):e.target.value;saveSettings()});
-window.addEventListener('keydown',e=>{const egg=feedEasterEggKey(easterEggState,e.code);easterEggState=egg;if(egg.fired){announce(EASTER_EGG_MESSAGE);feed(EASTER_EGG_MESSAGE)}if(e.code==='Escape'){if(modalKind&&modalKind!=='result')closeModal();else if(game&&!modalKind&&!game.end)showPause()}if(modalKind&&e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button,input,select')].filter(n=>!n.hidden&&!n.disabled);if(!nodes.length)return;if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus()}}});window.addEventListener('blur',()=>{controls?.reset();if(game&&!modalKind&&!game.end)showPause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){controls?.reset();if(game&&!modalKind&&!game.end)showPause()}});document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===app;$('fullscreen').setAttribute('aria-pressed',String(active||expanded));if(!active&&!leaving&&game&&!modalKind&&!game.end)showPause();leaving=false});window.addEventListener('pagehide', () => {
+$('robots').addEventListener('click',e=>{const b=e.target.closest('[data-robot]');if(!b)return;chosen[pilot]=Number(b.dataset.robot);renderSelection()});$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;selectMode(b.dataset.mode)});$('pilot-switch').addEventListener('click',e=>{const b=e.target.closest('[data-pilot]');if(b){pilot=Number(b.dataset.pilot);renderSelection()}});$('difficulty').addEventListener('change',()=>renderSelection(false));$('arena-select').addEventListener('change',()=>renderSelection(false));$('quick-practice').onclick=()=>{cup=null;mode='training';pilot=0;start()};$('start').onclick=start;$('pause').onclick=()=>showPause();$('help').onclick=help;$('settings').onclick=showSettings;$('camera').onclick=()=>{if(game)setCamera(!game.shared)};$('telemetry').onclick=toggleTelemetry;$('fullscreen').onclick=full;$('touch-toggle').onclick=()=>toggleTouch(!showTouch);$('close').onclick=()=>closeModal();$('modal-content').addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;if(b.dataset.command==='resume')closeModal();else if(b.dataset.command==='hangar')returnHangar();else if(b.dataset.command==='replay')start();else if(b.dataset.command==='cup-next'&&cup?.next())start();else if(b.dataset.command==='pact-sign')openFurnace();else if(b.dataset.command==='pact-decline')commitPact(false);else if(b.dataset.command==='highlight')showHighlight();else if(b.dataset.command==='back-highlight')closeHighlight();else if(b.dataset.command==='touch-reset'){settings.touch=normalizeTouchSettings();saveSettings();showSettings()}});$('modal-content').addEventListener('change',e=>{const k=e.target.dataset.setting;if(!k)return;if(k.startsWith('touch.')){settings.touch={...settings.touch,[k.slice(6)]:Number.isFinite(Number(e.target.value))?Number(e.target.value):e.target.value};settings.touch=normalizeTouchSettings(settings.touch);touch.configure(settings.touch);controls?.reset();$('touch-deck').dataset.layout=settings.touch.layout;$('touch-deck').style.setProperty('--touch-scale',settings.touch.size);$('touch-deck').style.setProperty('--touch-opacity',settings.touch.opacity);const output=e.target.parentElement.querySelector('output');if(output)output.value=`${Math.round(Number(e.target.value)*100)}%`}else settings[k]=e.target.type==='checkbox'?e.target.checked:['frameLimit','volume'].includes(k)?Number(e.target.value):e.target.value;saveSettings()});
+window.addEventListener('keydown',e=>{const egg=feedEasterEggKey(easterEggState,e.code);easterEggState=egg;if(egg.fired&&!e.target.closest?.('input,select,textarea,[contenteditable]')){document.querySelector('.showcase').toggleAttribute('data-ghost');announce(EASTER_EGG_MESSAGE);feed(EASTER_EGG_MESSAGE)}if(e.code==='Escape'){if(modalKind&&modalKind!=='result')closeModal();else if(game&&!modalKind&&!game.end)showPause()}if(modalKind&&e.key==='Tab'){const nodes=[...$('modal').querySelectorAll('button,input,select')].filter(n=>!n.hidden&&!n.disabled);if(!nodes.length)return;if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus()}}});window.addEventListener('blur',()=>{controls?.reset();if(game&&!modalKind&&!game.end)showPause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){controls?.reset();if(game&&!modalKind&&!game.end)showPause()}});document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===app;$('fullscreen').setAttribute('aria-pressed',String(active||expanded));if(!active&&!leaving&&game&&!modalKind&&!game.end)showPause();leaving=false});window.addEventListener('pagehide', () => {
  ++matchGeneration;
  starting=false;
  stop();
@@ -158,4 +261,6 @@ window.addEventListener('pageshow', event => {
  if ($('battle').hidden) renderSelection();
  else returnHangar();
 });
-saveSettings();renderSelection();refreshFavorite();
+saveSettings();renderSelection();
+selectMode(new URLSearchParams(location.search).get('mode'));
+refreshFavorite();

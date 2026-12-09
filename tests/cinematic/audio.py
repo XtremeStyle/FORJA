@@ -1,13 +1,84 @@
+"""Render the actual score in Chromium and check rhythm, ducking and pause."""
+import argparse
+import base64
+import json
 from pathlib import Path
+import wave
+
 from playwright.sync_api import sync_playwright
-import json,wave,base64
-root=Path(__file__).resolve().parents[2];out=root/'evidence/etapa12';source=(root/'frontend/public/legacy/audio.js').read_text().replace('export ','')
-with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page();page.set_content('<html><body>Audio test</body></html>');page.add_script_tag(content=source+'\nwindow.AudioFX=AudioFX;')
- result=page.evaluate('''async()=>{const rate=24000,c=new OfflineAudioContext(2,rate*15,rate),a=new AudioFX({contextFactory:()=>c});a.start();a.setScene('active',.65);const at=(t,f)=>c.suspend(t).then(()=>{f();return c.resume()});const actions=[at(3,()=>a.setNarrating(true)),at(5,()=>a.setNarrating(false)),at(6.2,()=>a.setScene('active',.65)),at(9,()=>a.setScene('between',.25)),at(12,()=>a.setPaused(true))];const rendered=await c.startRendering();await Promise.all(actions);const l=rendered.getChannelData(0),r=rendered.getChannelData(1);const rms=(from,to)=>Math.sqrt(l.slice(from*rate,to*rate).reduce((s,x)=>s+x*x,0)/((to-from)*rate));const pcm=new Uint8Array(l.length*4),v=new DataView(pcm.buffer);for(let i=0;i<l.length;i++){v.setInt16(i*4,Math.round(Math.max(-1,Math.min(1,l[i]))*32767),true);v.setInt16(i*4+2,Math.round(Math.max(-1,Math.min(1,r[i]))*32767),true)}let str='';for(let i=0;i<pcm.length;i+=8192)str+=String.fromCharCode(...pcm.subarray(i,i+8192));return {normal:rms(2,2.8),duck:rms(4,4.8),restored:rms(5.7,6.1),chord:rms(7,8),paused:rms(14,15),voices:a.score.voices.length,pcm:btoa(str)}}''');b.close()
-assert 0<result['duck']<result['normal']*.5,result
-assert result['restored']>result['duck']*2,result
-assert result['chord']>0 and result['paused']<.0001 and result['voices']==3,result
-pcm=base64.b64decode(result.pop('pcm'))
-with wave.open(str(out/'FORJA_Score_Mix_Preview.wav'),'wb') as f:f.setnchannels(2);f.setsampwidth(2);f.setframerate(24000);f.writeframes(pcm)
-(out/'score-metrics.json').write_text(json.dumps(result,indent=2));print('PASS | real stereo render: duck, recovery, chord change, pause, three voices');print(result)
+
+ROOT = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser()
+parser.add_argument('--output', type=Path, default=ROOT / 'evidence/fundicion-audio')
+output = parser.parse_args().output
+source = (ROOT / 'frontend/public/legacy/audio.js').read_text().replace('export ', '')
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium', headless=True)
+    try:
+        page = browser.new_page()
+        page.add_script_tag(content=source + '\nwindow.AudioFX = AudioFX;')
+        rendered = page.evaluate('''async () => {
+            const rate = 24000;
+            const context = new OfflineAudioContext(2, rate * 15, rate);
+            const audio = new AudioFX({ contextFactory: () => context });
+            audio.start();
+            audio.setScene('active', .7);
+            const slices = Array.from({ length: 142 }, (_, index) => {
+                const time = (index + 1) / 10;
+                return context.suspend(time).then(() => {
+                    if (time === 3) audio.setNarrating(true);
+                    if (time === 5) audio.setNarrating(false);
+                    if (time === 12) audio.setPaused(true);
+                    audio.setScene(time < 9 ? 'active' : 'between', time < 7 ? .7 : .9);
+                    return context.resume();
+                });
+            });
+            const buffer = await context.startRendering();
+            await Promise.all(slices);
+            const left = buffer.getChannelData(0);
+            const right = buffer.getChannelData(1);
+            const rms = (from, to) => {
+                const data = left.subarray(Math.round(from * rate), Math.round(to * rate));
+                return Math.sqrt(data.reduce((sum, value) => sum + value ** 2, 0) / data.length);
+            };
+            const record = new Uint8Array(left.length * 4);
+            const pcm = new DataView(record.buffer);
+            let peak = 0;
+            for (let index = 0; index < left.length; index++) {
+                peak = Math.max(peak, Math.abs(left[index]), Math.abs(right[index]));
+                for (const [channel, value] of [left[index], right[index]].entries()) {
+                    pcm.setInt16(index * 4 + channel * 2, Math.round(Math.max(-1, Math.min(1, value)) * 32767), true);
+                }
+            }
+            let encoded = '';
+            for (let index = 0; index < record.length; index += 8192) {
+                encoded += String.fromCharCode(...record.subarray(index, index + 8192));
+            }
+            const windows = Array.from({ length: 36 }, (_, i) => rms(i / 20 + 1, (i + 1) / 20 + 1));
+            return {
+                normal: rms(1, 2.8), duck: rms(3.4, 4.9), restored: rms(5.6, 7.5),
+                intermission: rms(9.3, 11.9), paused: rms(14, 15),
+                rhythm: Math.max(...windows) / Math.min(...windows),
+                peak, voices: audio.score.voices.length, pcm: btoa(encoded),
+            };
+        }''')
+    finally:
+        browser.close()
+
+pcm = base64.b64decode(rendered.pop('pcm'))
+assert 0 < rendered['duck'] < rendered['normal'] * .5, rendered
+assert rendered['restored'] > rendered['duck'] * 2, rendered
+assert 0 < rendered['intermission'] < rendered['normal'], rendered
+assert rendered['paused'] < .0001 and rendered['voices'] == 3, rendered
+assert rendered['rhythm'] > 1.6 and rendered['peak'] < .98, rendered
+
+output.mkdir(parents=True, exist_ok=True)
+with wave.open(str(output / 'FORJA-turno-de-colada.wav'), 'wb') as wav:
+    wav.setnchannels(2)
+    wav.setsampwidth(2)
+    wav.setframerate(24000)
+    wav.writeframes(pcm)
+(output / 'metrics.json').write_text(json.dumps(rendered, indent=2), encoding='utf-8')
+print('PASS | Chromium stereo render, rhythmic contrast, voice ducking, intermission and silent pause')
+print(rendered)

@@ -1,46 +1,24 @@
 <main forjaMotion id="main" tabindex="-1" data-portal-scene="about" class="shell about">
-  <section class="about-hero" aria-labelledby="about-title">
+  <section class="about-intro" aria-labelledby="about-title">
     <div>
       <p class="eyebrow">Sobre el desarrollador</p>
-      <h1 id="about-title">José Manuel<br><em>Valencia Gallego</em></h1>
-      <p>Soy XtremeStyle. En Aulas de Ciudad pasé de estudiar lógica, SQL y Java a construir aplicaciones que otras personas pueden usar. Me interesa la robótica y el reto de llevar una idea desde el diseño hasta una experiencia que se pueda jugar y comprobar.</p>
-      <div class="about-links">
-        <a class="button secondary" href="https://github.com/XtremeStyle">Mi GitHub <span aria-hidden="true">↗</span></a>
-        <a class="text-link" routerLink="/hub">Entrar a FORJA <span aria-hidden="true">→</span></a>
-      </div>
+      <h1 id="about-title">José Manuel<br><em>Valencia Gallego.</em></h1>
     </div>
-    <figure class="about-art">
-      <img src="/assets/developer-mark.svg" alt="" width="480" height="480">
-      <figcaption>
-        <strong>Aulas de Ciudad</strong>
-        <span>Semillero de Quipux y UCO</span>
-      </figcaption>
-    </figure>
+    <div class="about-bio">
+      <p>Soy XtremeStyle. Me gusta construir proyectos que se puedan explorar y que tengan algo para descubrir. En Aulas de Ciudad aprendí Java y SQL. En FORJA junté esas dos cosas con mi interés por la robótica.</p>
+      <a class="text-link" href="https://github.com/XtremeStyle">Ver mi GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </section>
 
-  <section class="about-section" data-reveal aria-labelledby="approach-title">
-    <h2 id="approach-title">Dentro de FORJA</h2>
-    <p>Quería que la arena, el taller y la academia se sintieran parte del mismo juego. Cada vista me permitió trabajar un problema distinto, desde responder al teclado hasta comprobar en Java que un programa completa un circuito.</p>
-    <ul class="about-work">
-      <li><a href="/arena/index.html"><strong>Arena</strong><span>Combate en 3D, campaña y controles de teclado y pantalla táctil.</span><span aria-hidden="true">→</span></a></li>
-      <li><a href="/workshop/index.html"><strong>Taller</strong><span>Modelos de chasis descargables y diseños que se pueden probar y guardar.</span><span aria-hidden="true">→</span></a></li>
-      <li><a href="/academy/index.html"><strong>Academia</strong><span>Retos de programación por bloques con recorridos verificados en el servidor.</span><span aria-hidden="true">→</span></a></li>
-    </ul>
-  </section>
-
-  <section class="about-section" data-reveal aria-labelledby="projects-title">
-    <h2 id="projects-title">Otros proyectos</h2>
-    <div class="about-grid">
-      <article class="feature">
-        <h3>Springfield Archive</h3>
-        <p>Una enciclopedia interactiva. Los datos del catálogo se convierten en pistas para resolver un caso en Springfield Files.</p>
-        <a class="text-link" href="https://springfield-archive.netlify.app/">Visitar el archivo <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="feature">
-        <h3>Laboratorio Académico</h3>
-        <p>Una plataforma para explorar semilleros, misiones y laboratorios virtuales.</p>
-        <a class="text-link" href="https://github.com/XtremeStyle/laboratorio-academia">Ver el repositorio <span aria-hidden="true">↗</span></a>
-      </article>
-    </div>
+  <section class="about-projects" data-reveal aria-labelledby="projects-title">
+    <h2 id="projects-title">Mis proyectos</h2>
+    <article class="project-note">
+      <div><h3>Springfield Archive</h3><p>Un archivo interactivo al que le añadí un misterio que se resuelve leyendo expedientes en Springfield Files.</p></div>
+      <a class="text-link" href="https://springfield-archive.netlify.app/">Visitar el archivo <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="project-note">
+      <div><h3>Laboratorio Académico</h3><p>Una plataforma para encontrar semilleros y explorar misiones y laboratorios virtuales.</p></div>
+      <a class="text-link" href="https://github.com/XtremeStyle/laboratorio-academia">Ver el repositorio <span aria-hidden="true">↗</span></a>
+    </article>
   </section>
 </main>

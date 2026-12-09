@@ -120,7 +120,7 @@ function addSparks(dialog) {
   });
 }
 
-export function mountIntro(root) {
+export function mountIntro(root, { autoplay = true } = {}) {
   const dialog = root.querySelector('#forja-opening');
   const replay = root.querySelector('#replay-opening');
   if (!dialog || !replay) return () => {};
@@ -195,7 +195,7 @@ export function mountIntro(root) {
   window.addEventListener('pagehide', onPageHide);
   motion.addEventListener?.('change', onMotion);
   replay.hidden = motion.matches || typeof dialog.showModal !== 'function';
-  if (!window.location.hash) start();
+  if (autoplay && !window.location.hash) start();
   return () => {
     finish(false);
     skip?.removeEventListener('click', onSkip);

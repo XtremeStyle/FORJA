@@ -2,8 +2,8 @@
 const tone=(from,to,duration,gain,type='triangle',delay=0)=>({kind:'tone',from,to,duration,gain,type,delay});
 const noise=(from,to,duration,gain,delay=0)=>({kind:'noise',from,to,duration,gain,delay});
 export const SOUND_CUES=Object.freeze({
- hit:[tone(185,42,.17,.21),noise(3600,420,.13,.13)],
- heavy:[tone(95,30,.43,.25,'sine'),noise(5200,370,.32,.17),tone(360,76,.21,.085,'triangle',.035)],
+ hit:[tone(185,42,.17,.21),noise(3600,420,.13,.13),tone(670,260,.075,.055,'square',.022)],
+ heavy:[tone(100,30,.43,.26,'sine'),noise(5200,370,.32,.17),tone(410,76,.21,.085,'square',.035)],
  action:[tone(78,220,.27,.07,'sawtooth'),noise(2100,730,.21,.04)],
  atlas:[tone(88,54,.25,.12,'triangle'),tone(310,105,.12,.075,'sine',.06),noise(1800,480,.19,.06,.04)],
  lynx:[tone(150,460,.19,.075,'triangle'),tone(550,780,.12,.045,'sine',.06),noise(3300,950,.15,.045)],
@@ -22,8 +22,64 @@ export const SOUND_CUES=Object.freeze({
  turbo:[noise(500,1700,.28,.07),tone(72,210,.30,.10,'triangle')]
 });
 const audioClamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(v)?v:min));
+
+// Original FORJA motif. Each entry is a semitone offset from D2, or a rest.
+const FOUNDRY_RIFF = Object.freeze([0, null, 0, 3, null, 0, null, -2, 0, null, 6, null, 0, 3, -5, null]);
+const BENCH_RIFF = Object.freeze([0, null, null, null, 7, null, null, null, 3, null, null, null, 5, null, null, null]);
+const MUSIC_PHASES = new Set(['countdown', 'active', 'between']);
+
+function createFoundryScore(context, master, narrating) {
+ const bus = context.createGain();
+ const filter = context.createBiquadFilter();
+ const duck = context.createGain();
+ bus.gain.value = 0;
+ filter.type = 'lowpass';
+ filter.frequency.value = 480;
+ duck.gain.value = narrating ? .30 : 1;
+ bus.connect(duck).connect(master);
+ const voices = ['sawtooth', 'square', 'sine'].map((type, index) => {
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.value = [73.416, 110, 42][index];
+  envelope.gain.value = 0;
+  oscillator.connect(envelope).connect(index === 2 ? bus : filter);
+  oscillator.start();
+  return { o: oscillator, v: envelope };
+ });
+ filter.connect(bus);
+ return { bus, filter, duck, voices, step: 0, next: 0 };
+}
+
+function playScoreStep(score, at, length, scene, intensity, style) {
+ const step = score.step++;
+ const active = scene === 'active';
+ const riff = style === 'training' ? BENCH_RIFF : FOUNDRY_RIFF;
+ const pitch = active ? riff[step % riff.length] : step % 4 === 0 ? (scene === 'between' ? 3 : 0) : null;
+ const [bass, fifth, kick] = score.voices;
+ if (pitch !== null) {
+  const root = 73.416 * 2 ** (pitch / 12);
+  for (const [voice, frequency, peak, sustain] of [
+   [bass, root, .64, .16],
+   [fifth, root * 1.5, .21 + intensity * .18, .035],
+  ]) {
+   voice.o.frequency.setValueAtTime(frequency, at);
+   voice.v.gain.setValueAtTime(.02, at);
+   voice.v.gain.linearRampToValueAtTime(peak, at + .009);
+   voice.v.gain.exponentialRampToValueAtTime(sustain, at + length * .83);
+  }
+ }
+ if (active && step % 4 === 0) {
+  kick.o.frequency.setValueAtTime(103, at);
+  kick.o.frequency.exponentialRampToValueAtTime(39, at + .13);
+  kick.v.gain.setValueAtTime(.001, at);
+  kick.v.gain.linearRampToValueAtTime(.84, at + .006);
+  kick.v.gain.exponentialRampToValueAtTime(.001, at + .16);
+ }
+}
+
 export class AudioFX {
- constructor({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),volume=.65,ambience=true,music=true}={}){this.createContext=contextFactory;this.ctx=null;this.master=null;this.noiseBuffer=null;this._enabled=true;this._volume=audioClamp(volume,0,1);this.ambience=!!ambience;this.music=!!music;this.score=null;this.scene='idle';this.paused=false;this.active=new Set();this.last=new Map();this.motor=null;this.closed=false;this.maxCues=8;this.narrating=false;this.sceneAt=0;this.chord=-1;}
+ constructor({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),volume=.65,ambience=true,music=true,style='arena'}={}){this.createContext=contextFactory;this.ctx=null;this.master=null;this.noiseBuffer=null;this._enabled=true;this._volume=audioClamp(volume,0,1);this.ambience=!!ambience;this.music=!!music;this.score=null;this.scene='idle';this.paused=false;this.active=new Set();this.last=new Map();this.motor=null;this.closed=false;this.maxCues=8;this.narrating=false;this.style=style;}
  get enabled(){return this._enabled} set enabled(value){this._enabled=!!value;this.updateGain();}
  get volume(){return this._volume} set volume(value){this._volume=audioClamp(Number(value),0,1);this.updateGain();}
  updateGain(){if(this.master&&this.ctx){this.master.gain.setTargetAtTime(this.enabled&&!this.paused?this.volume:0,this.ctx.currentTime,.035);}}
@@ -33,27 +89,36 @@ export class AudioFX {
  setDrive(speed,charge){if(!this.ctx||this.closed)return;const c=this.ctx,n=c.currentTime,enabled=this.ambience&&this.enabled&&!this.paused;const amount=enabled?audioClamp(speed,0,1):0;const energy=enabled?audioClamp(charge,0,1):0;if(!this.motor&&amount+energy>.015){const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o.frequency.value=65;g.gain.value=0;f.type='lowpass';f.frequency.value=220;o.connect(f).connect(g).connect(this.master);o.start();this.motor={o,g,f};}if(this.motor){this.motor.o.frequency.setTargetAtTime(63+amount*100+energy*35,n,.08);this.motor.f.frequency.setTargetAtTime(180+amount*270,n,.08);this.motor.g.gain.setTargetAtTime(amount*.032+energy*.012,n,.09);}}
  /** Duck only the musical layer while speech is actually playing. */
  setNarrating(value){this.narrating=!!value;if(this.score&&this.ctx&&!this.closed)this.score.duck.gain.setTargetAtTime(this.narrating?.30:1,this.ctx.currentTime,this.narrating?.055:.20);}
- /** Three continuous voices, tuned at scene/chord changes, no samples or timers. */
- setScene(scene,intensity=0){
-  if(!this.ctx||this.closed)return;
-  const c=this.ctx,n=c.currentTime,level=this.music&&this.enabled&&!this.paused&&['countdown','active','between'].includes(scene)?1:0;
-  if(scene!==this.scene){this.sceneAt=n;this.chord=-1;}
-  if(!this.score&&level){
-   const g=c.createGain(),f=c.createBiquadFilter(),duck=c.createGain();g.gain.value=0;f.type='lowpass';f.frequency.value=420;duck.gain.value=this.narrating?.30:1;g.connect(f).connect(duck).connect(this.master);
-   const voices=[0,1,2].map((_,i)=>{const o=c.createOscillator(),v=c.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=55*[1,1.5,2.003][i];v.gain.value=[.52,.28,.20][i];o.connect(v);const p=c.createStereoPanner?.();if(p){p.pan.value=[0,-.45,.45][i];v.connect(p).connect(g)}else v.connect(g);o.start();return {o,v,p}});
-   this.score={g,f,duck,voices};this.chord=-1;
+ /** Keep a short Web Audio queue. The render loop supplies phase and intensity. */
+ setScene(scene, intensity = 0) {
+  if (!this.ctx || this.closed) return;
+  const now = this.ctx.currentTime;
+  const audible = this.music && this.enabled && !this.paused && MUSIC_PHASES.has(scene);
+  if (!this.score && audible) this.score = createFoundryScore(this.ctx, this.master, this.narrating);
+  if (!this.score) return;
+
+  const score = this.score;
+  if (scene !== this.scene || score.next < now - .25) {
+   for (const voice of score.voices) {
+    voice.o.frequency.cancelScheduledValues(now);
+    voice.v.gain.cancelScheduledValues(now);
+    voice.v.gain.setTargetAtTime(0, now, .025);
+   }
+   score.step = 0;
+   score.next = now + .015;
   }
-  if(this.score){
-   const elapsed=Math.max(0,n-this.sceneAt),a=audioClamp(intensity,0,1);
-   // A restrained four-chord arc; intensity changes dynamics, never game time.
-   const chord=scene==='active'?Math.floor(elapsed/6)%4:scene==='between'?4:0;
-   const roots=[55,49,65.406,58.27,65.406];
-   if(chord!==this.chord){this.score.voices.forEach((v,i)=>v.o.frequency.setTargetAtTime(roots[chord]*[1,1.5,2.003][i],n,.22));this.chord=chord;}
-   const pulse=scene==='active'?.86+.14*(.5+.5*Math.cos(elapsed*Math.PI*2*.75)):1;
-   this.score.g.gain.setTargetAtTime(level*pulse*(scene==='countdown'?.045:scene==='between'?.035:.027+a*.025),n,.19);
-   this.score.f.frequency.setTargetAtTime(300+a*360,n,.22);
+  this.scene = scene;
+  const motion = audioClamp(intensity, 0, 1);
+  const volume = scene === 'active' ? (this.style === 'training' ? .115 : .16 + motion * .065) : .085;
+  score.bus.gain.setTargetAtTime(audible ? volume : 0, now, .09);
+  score.filter.frequency.setTargetAtTime(430 + motion * 940, now, .10);
+  if (!audible) return;
+
+  const stepLength = 60 / (this.style === 'training' ? 112 : 146) / 2;
+  while (score.next < now + .24) {
+   playScoreStep(score, score.next, stepLength, scene, motion, this.style);
+   score.next += stepLength;
   }
-  this.scene=scene;
  }
  dispose(){if(this.closed)return;this.closed=true;this.enabled=false;for(const group of this.active)for(const s of group.sources)try{s.stop()}catch{};if(this.motor)try{this.motor.o.stop()}catch{};if(this.score)for(const v of this.score.voices)try{v.o.stop()}catch{};this.ctx?.close?.().catch(()=>{});this.active.clear();this.motor=null;this.score=null;}
 }

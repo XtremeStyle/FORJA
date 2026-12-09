@@ -69,6 +69,26 @@ async function checkPortalMotion() {
       return top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight;
     }));
     assert.equal(await progress.count(), 1);
+    await page.locator('.has-chapter-motion .chapter-workshop').waitFor();
+    const chapter = page.locator('.chapter-workshop');
+    await page.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight * .64), await chapter.elementHandle());
+    await page.waitForFunction(node => node.style.getPropertyValue('--art-wipe') !== '', await chapter.elementHandle());
+    const entry = await chapter.evaluate(node => node.style.getPropertyValue('--art-wipe'));
+    await page.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight * .15), await chapter.elementHandle());
+    await page.waitForFunction(({ node, entry }) => Number.parseFloat(node.style.getPropertyValue('--art-wipe')) > Number.parseFloat(entry),
+      { node: await chapter.elementHandle(), entry });
+    if (evidence) await page.screenshot({ path: evidence + '/scroll-taller.png' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('.has-chapter-motion').waitFor({ state: 'detached' });
+    assert.equal(await chapter.locator('img').evaluate(node => getComputedStyle(node).transform), 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    assert.equal(await page.locator('#forja-opening').isVisible(), false);
+    const opening = page.locator('#replay-opening');
+    await opening.click();
+    await page.locator('#forja-opening[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#forja-opening').waitFor({ state: 'hidden' });
+    assert.ok(await opening.evaluate(node => document.activeElement === node));
     await page.getByRole('link', { name: 'Centro de juego' }).click();
     await page.waitForURL('**/hub');
     await page.locator('main.motion-enabled').waitFor();
@@ -95,7 +115,7 @@ async function checkPortalMotion() {
       await mobile.close();
     }
     assert.deepEqual(errors, []);
-    console.log('PASS | portal motion lifecycle, keyboard skip link, section link and responsive developer profile');
+    console.log('PASS | portal motion lifecycle, keyboard skip link, section links, scroll-driven art and responsive developer profile');
   } finally {
     await page.close();
   }

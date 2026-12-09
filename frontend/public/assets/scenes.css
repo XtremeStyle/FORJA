@@ -83,3 +83,60 @@
   transform: translateY(-130%);
 }
 .scene-skip:focus { transform: none; }
+
+/* The league's common typography leaves each activity its own working surface. */
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url('/assets/fonts/barlow-condensed-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+.forja-scene { --scene-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
+.forja-scene main h1 { font-family: var(--scene-display); letter-spacing: -.022em; }
+.forja-scene .brand { letter-spacing: -.02em; }
+.forja-scene .top-center { font-family: ui-monospace, monospace; }
+.forja-scene[data-scene="arena"] {
+  --scene-accent: #ffa380;
+  --accent: #efa282;
+  background: linear-gradient(172deg, #261814, #131416 31rem);
+}
+.forja-scene[data-scene="arena"] .intro { border-bottom: 1px solid #855543; padding-bottom: 24px; }
+.forja-scene[data-scene="arena"] .setup { background: #211916; }
+.forja-scene[data-scene="arena"] .mode-card[aria-pressed="true"] { border-color: #ffa380; background: #38231b; }
+.forja-scene[data-scene="arena"] [data-mode="training"] .modules { border-color: #95c8c5; }
+.forja-scene[data-scene="arena"] .showcase[data-ghost] .stage { filter: hue-rotate(155deg); }
+.forja-scene[data-scene="workshop"] {
+  --scene-accent: #d4dbc9;
+  --orange: #d4dbc9;
+  background: linear-gradient(146deg, #353d37, #171e1b 33rem);
+}
+.forja-scene[data-scene="workshop"] .view {
+  background-color: #263630;
+  background-image: repeating-linear-gradient(90deg, transparent 0 29px, #d1e0cf20 30px), repeating-linear-gradient(0deg, transparent 0 29px, #d1e0cf20 30px);
+}
+.forja-scene[data-scene="workshop"] .editor { background-color: #303831; }
+.forja-scene[data-scene="workshop"] .primary { background: #d4dbc9; border-color: #d4dbc9; color: #232820; }
+.forja-scene[data-scene="academy"] {
+  --scene-accent: #c5e596;
+  --mint: #c5e596;
+  --orange: #c5e596;
+  background: linear-gradient(140deg, #223425, #111c19 34rem);
+}
+.forja-scene[data-scene="academy"] .challenge-strip { border-block: 1px solid #607451; padding-block: 12px; }
+.forja-scene[data-scene="academy"] .simulator { background: #172b24; }
+.forja-scene[data-scene="academy"] .program-editor { background: #20342a; }
+.forja-scene[data-scene="academy"] .primary { color: #1b2717; background: #c5e596; border-color: #c5e596; }
+.forja-scene[data-scene="online"] { --scene-accent: #c9c6db; background: linear-gradient(164deg, #31313a, #191923 29rem); }
+.forja-scene[data-scene="online"] .lobby {
+  display: grid;
+  grid-template-columns: minmax(9rem, .5fr) 1.5fr;
+  align-items: start;
+  gap: 17px;
+  border-block: 1px solid #5e5d69;
+  padding-block: 14px;
+}
+.forja-scene[data-scene="online"] :is(#create, #controls button[data-held]) { color: #221732; background: #c9c6db; }
+.forja-scene[data-scene="online"] header a { color: #e1dfed; }
+@media (max-width: 570px) {
+  .forja-scene[data-scene="online"] .lobby { grid-template-columns: 1fr; }
+}

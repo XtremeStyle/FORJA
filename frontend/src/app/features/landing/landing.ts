@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { mountChapterMotion } from '../../../../public/assets/chapter-motion.js';
 import { mountIntro } from '../../shared/intro.js';
 import { ScrollMotionDirective } from '../../shared/motion';
 
@@ -13,6 +14,8 @@ export class LandingComponent implements AfterViewInit {
   private readonly destroy = inject(DestroyRef);
 
   ngAfterViewInit(): void {
-    this.destroy.onDestroy(mountIntro(this.host.nativeElement));
+    const root = this.host.nativeElement;
+    this.destroy.onDestroy(mountChapterMotion(root));
+    this.destroy.onDestroy(mountIntro(root, { autoplay: false }));
   }
 }

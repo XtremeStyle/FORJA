@@ -1,6 +1,6 @@
 # Validación de FORJA FINAL VER
 
-Prueba local del 8 de diciembre de 2026 con Java 21, Spring Boot 4.2.0, PostgreSQL 17.12, Node 22.12 y Chromium.
+Referencia local del 8 de diciembre de 2026 con Java 21, Spring Boot 4.2.0, PostgreSQL 17.12, Node 22.12 y Chromium.
 
 | Comprobación | Resultado |
 | --- | --- |
@@ -24,3 +24,17 @@ La versión se ejecutó en el contenedor de publicación con HTTPS local. Las pr
 - Scroll Motion compartido entre Angular y ocho escenas de juego. La preferencia de movimiento reducido se puede cambiar durante la visita. La barra de progreso se retira al salir de la escena. «Explorar» abre la sección de chasis y pone el foco en ella.
 - Inicio de sesión con una comprobación de perfil pendiente. La respuesta antigua no puede borrar la sesión recién iniciada.
 - El Duelo recupera la sala tras restaurarse una página y la Arena vuelve al hangar si la partida ya se liberó. Las pruebas automatizadas simulan los eventos de restauración del navegador y, en el Duelo, usan dos sesiones y una conexión WebSocket real.
+
+## Identidad de la Fundición
+
+Validación del 9 de diciembre de 2026 con la imagen de entrega, Spring Boot, PostgreSQL y HTTPS local.
+
+- El build de Angular pasó la comprobación de tipos y la auditoría de archivos públicos. El paquete inicial pesa 267,62 kB y estima 73,52 kB de transferencia. El renderizador alternativo y Rapier mantienen su carga diferida.
+- Pasaron 210 pruebas de frontend, 39 casos de Spring y 47 comprobaciones del contrato REST. Se ejecutaron las 14 migraciones en una base nueva. Una segunda prueba conservó una cuenta al actualizar de V10 a V14.
+- Se verificaron las vistas principales en Firefox a 320 y 1.366 px. Chromium completó ocho escenas en escritorio y móvil, seis combinaciones de pantalla y renderizador para Arena, ciclos del Taller y la prueba física de Rapier. Las pruebas móviles automatizadas usan emulación.
+- `npm audit` reportó cero avisos. Las comprobaciones de cuentas incluyeron persistencia, recuperación de uso único, revocación y separación de sesiones. El correo se probó con un receptor local. Quedan pendientes Safari en iOS, teléfonos físicos y la aceptación en la URL pública.
+
+- La portada, el catálogo y los capítulos usan vistas de los mismos archivos GLB que entrega el Taller. Las cuatro imágenes WebP suman 126 KiB. La portada solicita primero el Atlas y difiere las vistas de los capítulos y del catálogo.
+- Las escenas de Arena, Taller y Academia controlan el encuadre según la posición del scroll. La prueba en navegador cambia esa posición, compara el avance del barrido y comprueba la variante de movimiento reducido. La apertura se inicia desde su propio botón.
+- La prueba de campaña usa una cuenta de prueba en PostgreSQL y recorre los dos finales. Firmar abre la mesa de relés y modifica el calor de la primera ronda. Rechazar conserva el cierre contra Atlas.
+- El tema «Turno de colada» se renderiza con Web Audio. La prueba mide contraste rítmico, atenuación durante la narración, menor intensidad en el descanso y silencio en pausa. La prueba usa el mezclador real de Chromium.

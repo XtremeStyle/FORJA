@@ -136,3 +136,20 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
 .pact-silhouette span::before { left: -.65rem; }
 .pact-silhouette span::after { right: -.65rem; transform: scaleX(-1); }
 #modal[data-kind="pact"] #modal-content > button { width: 100%; margin-top: .65rem; }
+
+/* The optional contract is a separate tabletop scene. */
+[data-kind="furnace"] { --furnace-line: #a96340; }
+[data-kind="furnace"] .furnace { display: grid; gap: 13px; }
+.furnace-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.furnace-readout > div {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--furnace-line);
+  padding: 8px;
+  background: #30211a;
+}
+.furnace-readout strong { font: 750 clamp(25px, 6vw, 42px)/1 ui-monospace, monospace; color: #ffbb80; }
+.furnace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.furnace-actions button { min-height: 44px; }
+.furnace-reserve, .furnace-log { font: .8rem/1.45 ui-monospace, monospace; }
+.furnace-log { display: grid; gap: 3px; max-height: 6em; overflow: auto; padding-left: 1.4em; }

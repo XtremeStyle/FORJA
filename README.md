@@ -1,8 +1,8 @@
 # FORJA Bot League
 
-Proyecto académico de Aulas de Ciudad. FORJA reúne una liga de robots virtuales, un taller de chasis y una academia de programación. El visitante puede jugar sin cuenta. El acceso de piloto habilita diseños guardados, progreso y duelos por código de sala.
+Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. Puedes jugar como invitado. La cuenta de piloto permite guardar diseños, sincronizar progreso y abrir duelos online.
 
-![Portada de FORJA con el chasis Atlas en el hangar](docs/media/forja-portada.png)
+![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
 ## Inicio rápido
 
@@ -16,9 +16,9 @@ Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. 
 
 ## Recorrido de evaluación
 
-- **Arena.** Entrenamiento y campaña en 3D, con controles de teclado y pantalla táctil.
+- **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa.
 - **Taller.** Personalización, prueba en vista 3D y descarga de los modelos de chasis.
-- **Academia.** Programación por bloques con recorridos comprobados en el servidor.
+- **Academia.** Ordena bloques, ejecuta el circuito y corrige cada paso. Spring valida las completaciones guardadas.
 - **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
 
 El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.
@@ -33,6 +33,7 @@ El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/abou
 | Migraciones SQL de PostgreSQL | [backend/src/main/resources/db/migration](backend/src/main/resources/db/migration/) |
 | Pruebas y herramientas de verificación | [tests](tests/), [scripts](scripts/) y [GitHub Actions](.github/workflows/check.yml) |
 
+- [Arquitectura del proyecto](docs/ARCHITECTURE.md)
 - [Guía para la evaluación](docs/EVALUACION.md)
 - [Despliegue de la aplicación completa](docs/DEPLOY.md)
 - [Resultados de la validación](docs/VALIDACION_FINAL.md)
@@ -44,5 +45,9 @@ El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/abou
 Arranca `docker compose up --build database api` y ejecuta `npm ci` y `npm start` en `frontend`. El servidor de desarrollo está en [localhost:4200](http://localhost:4200) y reenvía las llamadas de la API y WebSocket a Spring.
 
 `scripts/check_release.sh` construye y verifica la imagen de publicación con HTTPS, PostgreSQL temporal y Chromium. Requiere Node 22, OpenSSL y las dependencias instaladas en `frontend`. GitHub Actions también ejecuta los controles de dependencias y las pruebas estrictas de Java y JavaScript.
+
+## Créditos
+
+La portada usa vistas renderizadas desde los GLB de la colección. Se regeneran con `node frontend/scripts/render-chassis.mjs` tras instalar las dependencias del frontend. La banda sonora procedural «Turno de colada» se reproduce con Web Audio. La fuente Barlow Condensed se sirve localmente bajo la [SIL Open Font License](frontend/public/assets/fonts/OFL-Barlow.txt).
 
 [XtremeStyle en GitHub](https://github.com/XtremeStyle)
