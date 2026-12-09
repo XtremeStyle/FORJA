@@ -67,6 +67,21 @@ try {
   await page.locator('#confirm').fill(password);
   await page.locator('#auth-submit').click();
   await page.waitForURL('**/login?created=1');
+
+  // Hold a real guest response while the same Angular session signs in.
+  let releaseGuestResponse;
+  let reportGuestStatus;
+  const holdGuestResponse = new Promise(resolve => { releaseGuestResponse = resolve; });
+  const guestStatus = new Promise(resolve => { reportGuestStatus = resolve; });
+  await page.route('**/api/auth/me', async route => {
+    const response = await route.fetch();
+    reportGuestStatus(response.status());
+    await holdGuestResponse;
+    await route.fulfill({ response });
+  }, { times: 1 });
+  await page.getByRole('link', { name: 'Centro de juego' }).click();
+  assert.equal(await guestStatus, 401);
+  await page.locator('#session-link').click();
   await page.locator('#identifier').fill(handle);
   await page.locator('#password').fill(password);
   await page.locator('#auth-submit').click();
@@ -75,6 +90,11 @@ try {
   const session = (await context.cookies()).find(cookie => cookie.name === '__Host-forja_session');
   assert.ok(session?.secure && session.httpOnly);
   assert.equal(session.sameSite, 'Lax');
+  const oldResponse = page.waitForResponse(response => response.url().endsWith('/api/auth/me') && response.status() === 401);
+  releaseGuestResponse();
+  await oldResponse;
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await page.locator('#pilot-name').textContent(), handle);
 
   await page.reload();
   await page.waitForFunction(expected => document.getElementById('pilot-name')?.textContent === expected, handle);

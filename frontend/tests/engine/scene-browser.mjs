@@ -16,7 +16,93 @@ const screens = [
 ];
 
 if (evidence) mkdirSync(evidence, { recursive: true });
+
+async function checkPortalMotion() {
+  const page = await browser.newPage({
+    ...contextOptions,
+    reducedMotion: 'no-preference',
+    viewport: { width: 1280, height: 800 },
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    const response = await page.goto(origin + '/about');
+    assert.equal(response.status(), 200);
+    const section = page.locator('#projects-title');
+    await section.waitFor();
+    const progress = page.locator('.scroll-progress');
+    await progress.waitFor({ state: 'attached' });
+    assert.equal(await progress.count(), 1);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Saltar al contenido' });
+    assert.ok(await skip.evaluate(link => link === document.activeElement));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.id === 'main');
+    assert.equal(new URL(page.url()).pathname, '/about');
+
+    await section.scrollIntoViewIfNeeded();
+    const projectSection = page.locator('[aria-labelledby="projects-title"]');
+    await page.locator('[aria-labelledby="projects-title"].revealed').waitFor();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await progress.waitFor({ state: 'detached' });
+    await page.waitForFunction(node => {
+      const style = getComputedStyle(node);
+      return style.opacity === '1' && style.transform === 'none';
+    }, await projectSection.elementHandle(), { timeout: 1000 });
+    if (evidence) {
+      await page.evaluate(() => {
+        document.activeElement?.blur();
+        scrollTo({ top: 0, behavior: 'instant' });
+      });
+      await page.screenshot({ path: evidence + '/perfil-escritorio.png', fullPage: true });
+    }
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await progress.waitFor({ state: 'attached' });
+    await page.getByRole('link', { name: 'Explorar', exact: true }).first().click();
+    await page.waitForURL('**/#league');
+    await page.locator('#league .robot-grid.revealed').waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === 'league');
+    const heading = page.locator('#league-title');
+    assert.ok(await heading.evaluate(node => {
+      const top = node.getBoundingClientRect().top;
+      return top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight;
+    }));
+    assert.equal(await progress.count(), 1);
+    await page.getByRole('link', { name: 'Centro de juego' }).click();
+    await page.waitForURL('**/hub');
+    await page.locator('main.motion-enabled').waitFor();
+    assert.equal(await progress.count(), 1);
+    await page.getByRole('link', { name: 'Iniciar sesión', exact: true }).click();
+    await page.waitForURL('**/login');
+    await progress.waitFor({ state: 'detached' });
+
+    const mobile = await browser.newPage({
+      ...contextOptions,
+      reducedMotion: 'reduce',
+      viewport: { width: 320, height: 720 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    mobile.on('pageerror', error => errors.push(error.message));
+    try {
+      assert.equal((await mobile.goto(origin + '/about')).status(), 200);
+      await mobile.locator('#about-title').waitFor();
+      assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= 321 && innerWidth <= 321));
+      assert.equal(await mobile.locator('.scroll-progress').count(), 0);
+      if (evidence) await mobile.screenshot({ path: evidence + '/perfil-movil.png', fullPage: true });
+    } finally {
+      await mobile.close();
+    }
+    assert.deepEqual(errors, []);
+    console.log('PASS | portal motion lifecycle, keyboard skip link, section link and responsive developer profile');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await checkPortalMotion();
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const mobile = reducedMotion === 'reduce';
     const context = await browser.newContext({

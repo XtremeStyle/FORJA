@@ -195,7 +195,7 @@ export function mountIntro(root) {
   window.addEventListener('pagehide', onPageHide);
   motion.addEventListener?.('change', onMotion);
   replay.hidden = motion.matches || typeof dialog.showModal !== 'function';
-  start();
+  if (!window.location.hash) start();
   return () => {
     finish(false);
     skip?.removeEventListener('click', onSkip);

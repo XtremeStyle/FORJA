@@ -14,6 +14,15 @@ Requiere Docker con Compose y conexión a internet para la primera compilación.
 
 Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. Los guardados se mantienen en PostgreSQL hasta que decidas eliminar su volumen.
 
+## Recorrido de evaluación
+
+- **Arena.** Entrenamiento y campaña en 3D, con controles de teclado y pantalla táctil.
+- **Taller.** Personalización, prueba en vista 3D y descarga de los modelos de chasis.
+- **Academia.** Programación por bloques con recorridos comprobados en el servidor.
+- **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
+
+El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.
+
 ## Evaluación y código
 
 | Componente | Ubicación |

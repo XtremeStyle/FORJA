@@ -90,6 +90,15 @@ try {
     await a.page.screenshot({ path: evidence + '/duelo-escritorio.png' });
     await b.page.screenshot({ path: evidence + '/duelo-movil.png', fullPage: true });
   }
+  // Drive the cached-page lifecycle explicitly, since open sockets may disable
+  // BFCache on a particular browser. The duel and its reconnect still use real WebSockets.
+  await b.page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await waitFor(() => a.status.current?.status === 'reconnecting');
+  b.status.current = null;
+  await b.page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await waitFor(() => a.status.current?.status === 'playing' && b.status.current?.status === 'playing');
+  await b.page.locator('#field[data-renderer]').waitFor();
+
   await b.page.close();
   await waitFor(() => a.status.current?.status === 'reconnecting');
   const reconnected = await open(second);
@@ -99,7 +108,7 @@ try {
   assert.equal((await post(second, '/api/auth/logout', {})).status(), 204);
   await waitFor(() => a.status.current?.status === 'reconnecting');
   assert.deepEqual(errors, []);
-  console.log('PASS | guest denied, separate accounts, room limit, authoritative keyboard and touch input, 3D, reconnection and live session revocation');
+  console.log('PASS | guest denied, separate accounts, room limit, authoritative keyboard and touch input, 3D, cached-page return, reconnection and live session revocation');
 } finally {
   await browser.close();
 }

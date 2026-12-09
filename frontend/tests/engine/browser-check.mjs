@@ -140,6 +140,16 @@ try {
         await page.screenshot({ path: resolve(evidenceDir, screenshot), fullPage: true });
         game.screenshot = screenshot;
       }
+      if (device === 'desktop' && renderer === 'legacy') {
+        await page.evaluate(() => {
+          dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+          dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        });
+        await page.locator('#hangar').waitFor();
+        assert.equal(await page.locator('#battle').isHidden(), true);
+        assert.equal(await page.locator('.scroll-progress').count(), 1);
+        assert.deepEqual(errors, []);
+      }
       results.push({ device, renderer, ...game });
       await page.close();
     }
@@ -147,7 +157,8 @@ try {
 } finally {
   await browser.close();
 }
-const report = { origin, browser: 'Chromium + SwiftShader (software)', passed: results.length, results };
+const angle = process.env.FORJA_BROWSER_ANGLE || 'swiftshader';
+const report = { origin, browser: 'Chromium', angle, passed: results.length, results };
 const serialized = JSON.stringify(report, null, 2) + '\n';
 if (process.env.FORJA_BROWSER_REPORT) writeFileSync(process.env.FORJA_BROWSER_REPORT, serialized);
 console.log(serialized);

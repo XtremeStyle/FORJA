@@ -32,6 +32,14 @@ test('Workshop disposes and recreates its 3D preview across ten hub cycles', asy
       assert.equal(await page.locator('#chassis button').count(), 10, `cycle ${cycle}: chassis list was not restored`);
       assert.equal(await page.locator('#slots .slot').count(), 5, `cycle ${cycle}: garage slots were not restored`);
       assert.equal(await page.locator('#model').count(), 1, `cycle ${cycle}: duplicate preview canvas`);
+      if (cycle === 1) {
+        for (const selector of ['[data-chassis="lynx"]', '[data-paint="aurora"]']) {
+          const option = page.locator(selector);
+          await option.press('Space');
+          assert.equal(await option.getAttribute('aria-pressed'), 'true');
+          assert.ok(await option.evaluate(button => button === document.activeElement));
+        }
+      }
       await page.locator('header nav a[href="/hub"]').click();
       await page.waitForURL('**/hub');
       await page.locator('a[href="/workshop/index.html"]').first().waitFor({ state: 'visible' });

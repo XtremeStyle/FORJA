@@ -66,16 +66,16 @@ if (form) {
 }
 
 if ($('pilot-name')) {
-  const logout = $('session-logout'), retry = $('session-retry');
+  const logout = $('session-logout'), retry = $('session-retry'), verify = $('verify-email');
   let checking = false;
   async function refresh() {
     if (checking) return;
-    checking = true; logout.hidden = true; retry.hidden = true;
+    checking = true; logout.hidden = true; retry.hidden = true; verify.hidden = true;
     $('pilot-status').textContent = 'Comprobando sesión…';
     try {
       const p = await api('me');
       $('pilot-name').textContent = p.handle; $('pilot-status').textContent = 'Tu perfil está sincronizado';
-      $('identity-email').textContent = p.email; $('session-link').hidden = true; logout.hidden = false;
+      $('identity-email').textContent = p.email; $('session-link').hidden = true; logout.hidden = false; verify.hidden = false;
     } catch (error) {
       $('pilot-name').textContent = 'invitado'; $('identity-email').textContent = 'Puedes crear una cuenta cuando quieras.';
       $('session-link').hidden = false;
@@ -92,11 +92,5 @@ if ($('pilot-name')) {
   });
 }
 
-const motionRoot = document.querySelector('.landing, .game-hub');
-if (motionRoot) {
-  let stopMotion = mountMotion(motionRoot);
-  window.addEventListener('pagehide', () => stopMotion());
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) stopMotion = mountMotion(motionRoot);
-  });
-}
+const motionRoot = document.querySelector('main[forjaMotion]');
+if (motionRoot) mountMotion(motionRoot);

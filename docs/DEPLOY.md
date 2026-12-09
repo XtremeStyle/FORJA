@@ -35,19 +35,9 @@ También se acepta un webhook HTTPS propio con `FORJA_MAIL_WEBHOOK` y `FORJA_MAI
 
 Antes de abrir el acceso real, repite la aceptación en la URL pública con tráfico representativo y correo real, configura copias de PostgreSQL y ensaya una restauración. Los planes gratuitos son adecuados para una demo de bajo tráfico. Los reinicios, los arranques en frío y las cuotas condicionan la disponibilidad.
 
-## Guardrails de peso (0.8)
+## Controles de publicación
 
-El ZIP de traspaso incluye evidencias históricas por decisión del titular. El árbol servido no las contiene. Ejecutar `cd frontend && npm run audit:public` antes de construir. `npm run build` compila Angular y ejecuta la auditoría sobre `dist/forja/browser`; si falla, no publicar. La regla rechaza evidencias, pruebas, docs, archivos privados, mapas fuente, ZIP/JAR/SQL/logs y enlaces simbólicos; límites iniciales de 1,5 MiB para public y 6 MiB para dist, además de límites por archivo y del budget inicial Angular. Estos presupuestos son del proyecto y las cuotas de la plataforma se miden por separado. Mantener lazy load, compresión y caché para recursos versionados; evitar cachear API o datos de sesión. No configurar llamadas periódicas de mantenimiento para eludir reposo gratuito.
-
-
-## Championship / V9
-
-Ejecutar migración V9 en staging PostgreSQL y verificar constraints, concurrencia de primeras inserciones/mejoras y retirada inmediata del alias público. El endpoint público solo devuelve 20 filas de usuarios que optaron por compartirlas; no cachear datos personales ni exponer programas. Se requiere sesión y CSRF en cambios; las marcas se calculan en el servidor y tienen límite de mutaciones por piloto. No usar polling ni keepalive para eludir suspensión del servidor. Evaluar cuota y planes actuales antes del despliegue; no se ha validado el comportamiento real de los proveedores.
-
-## Cinematic Experience
-
-Servir `assets/scenes.css` con los recursos estáticos. Comprobar transición normal entre documentos same-origin y rutas Angular, entrada inicial con intro aprobada, reduced motion, fallback en navegadores sin View Transitions y navegación hacia atrás/adelante. No incluir `evidence/etapa12/*.wav` en dist. La voz y Web Audio requieren compatibilidad y gestos; probar volumen/mute, suspensión de pestaña y consumo de CPU en dispositivos físicos. No se ha validado ningún proveedor ni build en esta etapa.
-
-## Gate final antes de publicar
-
-No publicar si alguna prueba unitaria está en rojo, omitida o no ejecutada; exigir CI verde y contrato Spring/PostgreSQL real con base de prueba. El auditor de dist solo permite los módulos de runtime del árbol `legacy/` enumerados en `frontend/scripts/audit-publish.mjs`; la antigua interfaz permanece en la revisión local. Comprobar que el build oficial satisface este aislamiento. Los documentos de traspaso, contexto, manifest y evidencias son privados o de revisión, no assets de producción. Ver `TRANSFER_AUDIT.md` y verificar las cuotas actuales antes de publicar.
+- `npm run build` compila Angular y audita el contenido servido en `dist/forja/browser`. El control rechaza pruebas, documentos de trabajo, evidencias, archivos privados, mapas fuente, paquetes comprimidos y enlaces simbólicos. También comprueba el peso de los recursos. Ejecuta `npm run audit:public` en `frontend` para revisar únicamente el árbol de recursos públicos.
+- Publica con la verificación de GitHub Actions aprobada y prueba desde la URL HTTPS real. Confirma que el navegador abre las rutas Angular al recargar, negocia el WebSocket, restaura la sesión con la cookie segura y recibe correo transaccional.
+- En Championship, confirma con dos cuentas de prueba que la clasificación muestra solo los alias que se comparten de forma voluntaria y los retira al revocar el permiso. Evita cachear respuestas de la API y datos de sesión.
+- Comprueba la primera visita a la portada, la navegación con Atrás y el movimiento reducido. La apertura visual depende de la compatibilidad del navegador y el sonido se activa con un gesto.

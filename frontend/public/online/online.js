@@ -22,24 +22,27 @@ let retryTimer;
 let last;
 let sequence;
 let failures = 0;
-let busy = false;
-let disposed = false;
+let pendingJoin;
+let suspended = false;
 
 function message(text) {
   if (get('status').textContent !== text) get('status').textContent = text;
 }
 
 async function enter(action, body) {
-  if (busy) return;
-  busy = true;
+  if (pendingJoin || suspended) return;
+  const request = new AbortController();
+  const timeout = setTimeout(() => request.abort(), 7000);
+  pendingJoin = request;
   get('login').hidden = true;
   try {
     const response = await fetch('/api/duel/' + action, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Forja-Client': '1' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(7000),
+      signal: request.signal,
     });
+    if (request.signal.aborted) return;
     if (response.status === 401) {
       get('login').hidden = false;
       message('Inicia sesión para jugar online.');
@@ -52,7 +55,10 @@ async function enter(action, body) {
         : error?.message ?? 'No se pudo abrir la sala.');
       return;
     }
-    seat = await response.json();
+    const joining = await response.json();
+    if (request.signal.aborted || suspended) return;
+    seat = joining;
+    canvas.hidden = false;
     get('match').hidden = false;
     get('room-code').textContent = seat.code;
     get('pilot-one').textContent = seat.side === 0 ? 'Piloto 1 · tú' : 'Piloto 1';
@@ -60,17 +66,25 @@ async function enter(action, body) {
     failures = 0;
     connect();
   } catch {
-    message('No se pudo conectar al servidor de juego.');
+    if (pendingJoin === request && !suspended) message('No se pudo conectar al servidor de juego.');
   } finally {
-    busy = false;
+    clearTimeout(timeout);
+    if (pendingJoin === request) pendingJoin = undefined;
   }
 }
 
-function connect() {
+function disconnect() {
   clearTimeout(retryTimer);
   clearInterval(timer);
-  if (socket) socket.close();
+  const peer = socket;
+  socket = undefined;
+  peer?.close();
   resetInputs();
+}
+
+function connect() {
+  if (!seat || suspended) return;
+  disconnect();
   sequence = 0;
   last = null;
   lastTelemetry = -1;
@@ -92,7 +106,7 @@ function connect() {
     showSnapshot(last);
   });
   peer.addEventListener('close', event => {
-    if (peer !== socket || disposed) return;
+    if (peer !== socket || suspended) return;
     clearInterval(timer);
     resetInputs();
     if (last?.status === 'finished') return;
@@ -139,7 +153,7 @@ function showSnapshot(state) {
 }
 
 function scheduleDraw() {
-  if (drawFrame || document.hidden || !last || canvas.hidden) return;
+  if (drawFrame || suspended || document.hidden || !last || canvas.hidden) return;
   drawFrame = requestAnimationFrame(draw);
 }
 
@@ -150,7 +164,7 @@ function draw(time) {
     return;
   }
   const state = last;
-  if (!state || document.hidden) return;
+  if (!state || suspended || document.hidden) return;
   previousDraw = time;
   try {
     if (!renderer) {
@@ -215,10 +229,26 @@ get('reconnect').onclick = () => { failures = 0; connect(); };
 window.addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { resetInputs(); scheduleDraw(); });
 window.addEventListener('pagehide', () => {
-  disposed = true;
-  clearTimeout(retryTimer);
-  clearInterval(timer);
-  socket?.close();
+  suspended = true;
+  pendingJoin?.abort();
+  pendingJoin = undefined;
+  disconnect();
   cancelAnimationFrame(drawFrame);
+  drawFrame = undefined;
+  previousDraw = 0;
   renderer?.dispose();
+  renderer = undefined;
+  staticArena = undefined;
+  delete canvas.dataset.renderer;
+});
+
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  suspended = false;
+  if (seat && last?.status !== 'finished') {
+    failures = 0;
+    connect();
+  } else {
+    scheduleDraw();
+  }
 });

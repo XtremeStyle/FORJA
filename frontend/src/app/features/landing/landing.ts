@@ -1,12 +1,18 @@
-import { Component, ElementRef, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { mountMotion } from '../../shared/motion';
 import { mountIntro } from '../../shared/intro.js';
-@Component({selector:'forja-landing',imports:[RouterLink],templateUrl:'./landing.html'})
-export class LandingComponent implements AfterViewInit,OnDestroy {
-  private readonly host=inject(ElementRef<HTMLElement>);private dispose=()=>{};
-  ngAfterViewInit():void{const stopMotion=mountMotion(this.host.nativeElement);
-    const stopIntro=mountIntro(this.host.nativeElement);
-    this.dispose=()=>{stopIntro();stopMotion();};}
-  ngOnDestroy():void{this.dispose();}
+import { ScrollMotionDirective } from '../../shared/motion';
+
+@Component({
+  selector: 'forja-landing',
+  imports: [RouterLink, ScrollMotionDirective],
+  templateUrl: './landing.html',
+})
+export class LandingComponent implements AfterViewInit {
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly destroy = inject(DestroyRef);
+
+  ngAfterViewInit(): void {
+    this.destroy.onDestroy(mountIntro(this.host.nativeElement));
+  }
 }

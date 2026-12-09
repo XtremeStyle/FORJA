@@ -1,62 +1,114 @@
 /**
- * Progressive scroll reveals with one animation frame at most per scroll update.
+ * Reveal scene content as it enters the viewport and keep the progress line in sync.
  * @param {HTMLElement} root
  * @returns {() => void}
  */
 export function mountMotion(root) {
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window)) return () => {};
+
   const targets = [...root.querySelectorAll('[data-reveal]')];
-  if (!targets.length || !('IntersectionObserver' in window)) return () => {};
-  let stop = () => {};
+  if (targets.length === 0) return () => {};
+
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let cleanupEffects;
+  let suspended = false;
 
   function configure() {
-    stop();
-    if (preference.matches) return;
-    root.classList.add('motion-enabled');
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('revealed');
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: .08 });
-    targets.forEach(node => observer.observe(node));
+    cleanupEffects?.();
+    cleanupEffects = undefined;
+    if (suspended || preference.matches) return;
+
     const bar = document.createElement('div');
     bar.className = 'scroll-progress';
     bar.setAttribute('aria-hidden', 'true');
-    document.body.append(bar);
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) reveal(target);
+      }
+    }, { threshold: 0 });
 
-    let frame = 0;
+    function reveal(target) {
+      target.classList.add('revealed');
+      observer.unobserve(target);
+    }
+
+    function revealFocused(event) {
+      for (const target of targets) {
+        if (target.contains(event.target)) reveal(target);
+      }
+    }
+
+    let frame;
+    let scrollRange = 0;
+    let layoutChanged = true;
+
     function paint() {
-      frame = 0;
-      const range = document.documentElement.scrollHeight - innerHeight;
-      const fraction = range > 0 ? Math.max(0, Math.min(1, scrollY / range)) : 0;
+      frame = undefined;
+      if (layoutChanged) {
+        scrollRange = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        layoutChanged = false;
+        bar.hidden = scrollRange === 0;
+      }
+      const fraction = scrollRange ? Math.max(0, Math.min(1, window.scrollY / scrollRange)) : 0;
       bar.style.transform = `scaleX(${fraction})`;
     }
+
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(paint);
+      frame ??= requestAnimationFrame(paint);
     }
 
-    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
-    resize?.observe(root);
+    function measure() {
+      layoutChanged = true;
+      schedule();
+    }
+
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    const focused = document.activeElement;
+    for (const target of targets) {
+      if (focused && target.contains(focused)) reveal(target);
+      if (!target.classList.contains('revealed')) observer.observe(target);
+    }
+
+    root.classList.add('motion-enabled');
+    root.addEventListener('focusin', revealFocused);
+    document.body.append(bar);
+    resize?.observe(document.body);
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     paint();
-    stop = () => {
+
+    cleanupEffects = () => {
       observer.disconnect();
       resize?.disconnect();
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      cancelAnimationFrame(frame);
+      root.removeEventListener('focusin', revealFocused);
       root.classList.remove('motion-enabled');
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+      if (frame !== undefined) cancelAnimationFrame(frame);
       bar.remove();
     };
   }
 
-  configure();
+  function suspend() {
+    suspended = true;
+    configure();
+  }
+
+  function restore(event) {
+    if (!event.persisted) return;
+    suspended = false;
+    configure();
+  }
+
   preference.addEventListener?.('change', configure);
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', restore);
+  configure();
+
   return () => {
-    stop();
+    suspend();
     preference.removeEventListener?.('change', configure);
+    window.removeEventListener('pagehide', suspend);
+    window.removeEventListener('pageshow', restore);
   };
 }
