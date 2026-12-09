@@ -223,3 +223,52 @@ body:has(.game-hub) .nav-login { visibility: hidden; }
   .chapter-copy { position: static; }
 }
 .chapters { scroll-margin-top: calc(var(--header-height) + 12px); }
+
+/* FORJA uses a stamped mark and a calibration trace on the featured equipment. */
+.hero-calibration {
+  position: absolute; z-index: -1; inset: 7% 7% auto;
+  display: flex; justify-content: space-between; align-items: start;
+  color: #eff0d7; opacity: .55; pointer-events: none;
+}
+.hero-calibration b { font: 800 clamp(88px, 15vw, 190px)/.8 var(--display); color: #e7e7ce; opacity: .56; }
+.hero-calibration span { font: 700 .72rem/1.4 var(--mono); text-align: end; }
+.hero-poster img { z-index: 0; }
+.motion-entry { min-height: 42px; }
+#modos article { overflow: clip; }
+.chapter-copy h3 { position: relative; }
+.mode-plate figcaption span:first-child { font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .has-chapter-motion .hero-poster img {
+    transform: translateY(calc(var(--art-y, 0%) * .48)) scale(var(--art-scale, 1.05)) rotate(calc(var(--art-rotation, 0deg) * .65));
+  }
+  .has-chapter-motion .hero-calibration { transform: translateY(calc(var(--art-y, 0%) * -.5)); }
+  .has-chapter-motion .mode-plate figcaption {
+    background: linear-gradient(90deg, #ffffff31 var(--chapter-track, 0%), transparent 0);
+  }
+  .has-chapter-motion .chapter-copy h3 {
+    clip-path: inset(0 0 var(--chapter-ink, 0%) 0);
+    transform: translateY(var(--chapter-heading-y, 0px));
+  }
+  .project-note.revealed .project-sign { animation: project-stamp .5s cubic-bezier(.2,.65,.2,1) both; }
+  @keyframes project-stamp { from { opacity: .2; transform: translateX(-17px) rotate(-14deg) scale(.8); } }
+}
+.profile-photo { width: min(100%, 290px); justify-self: end; border: 1px solid var(--line); background: #292a23; padding: 9px; }
+.profile-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 52% 14%; }
+.profile-photo figcaption { font: .75rem/1.4 var(--mono); padding: 11px 4px 2px; color: var(--muted); }
+.about-bio { margin-top: 19px; }
+.project-note { grid-template-columns: 65px minmax(0, 1fr) auto auto; align-items: center; gap: 14px 24px; }
+.project-sign {
+  display: grid; place-content: center; width: 56px; height: 56px; border: 1px solid currentColor;
+  color: var(--project-contrast); background: var(--project-color); font: 800 1.55rem/.95 var(--mono);
+}
+.project-note:hover .project-sign { box-shadow: 4px 4px 0 var(--project-color); }
+.project-springfield { --project-color: #ead162; --project-contrast: #292516; }
+.project-lab { --project-color: #b4d0af; --project-contrast: #1f3526; }
+.project-nexus { --project-color: #c9b2ee; --project-contrast: #37274b; }
+.project-portfolio { --project-color: #e69c82; --project-contrast: #382219; }
+@media (max-width: 760px) {
+  .profile-photo { justify-self: start; width: min(72%, 250px); }
+  .project-note { grid-template-columns: 45px minmax(0, 1fr); }
+  .project-sign { width: 42px; height: 42px; font-size: 1.15rem; }
+  .project-note .text-link { grid-column: 2; }
+}

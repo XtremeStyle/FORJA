@@ -1,24 +1,41 @@
 <main forjaMotion id="main" tabindex="-1" data-portal-scene="about" class="shell about">
   <section class="about-intro" aria-labelledby="about-title">
     <div>
-      <p class="eyebrow">Sobre el desarrollador</p>
+      <p class="eyebrow">Sobre mí</p>
       <h1 id="about-title">José Manuel<br><em>Valencia Gallego.</em></h1>
+      <div class="about-bio">
+        <p>Soy XtremeStyle. Desarrollo con Java, SQL y Angular en Aulas de Ciudad. En mis proyectos suelo partir de algo que me da curiosidad y convertirlo en algo que se pueda explorar, programar o jugar.</p>
+        <a class="text-link" href="https://github.com/XtremeStyle">Mi perfil en GitHub <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
-    <div class="about-bio">
-      <p>Soy XtremeStyle. Me gusta construir proyectos que se puedan explorar y que tengan algo para descubrir. En Aulas de Ciudad aprendí Java y SQL. En FORJA junté esas dos cosas con mi interés por la robótica.</p>
-      <a class="text-link" href="https://github.com/XtremeStyle">Ver mi GitHub <span aria-hidden="true">↗</span></a>
-    </div>
+    <figure class="profile-photo">
+      <img src="/assets/autor/graduacion.webp" alt="José Manuel en su graduación durante la infancia">
+      <figcaption>Mi graduación, cuando era niño</figcaption>
+    </figure>
   </section>
 
-  <section class="about-projects" data-reveal aria-labelledby="projects-title">
+  <section class="about-projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Mis proyectos</h2>
-    <article class="project-note">
-      <div><h3>Springfield Archive</h3><p>Un archivo interactivo al que le añadí un misterio que se resuelve leyendo expedientes en Springfield Files.</p></div>
-      <a class="text-link" href="https://springfield-archive.netlify.app/">Visitar el archivo <span aria-hidden="true">↗</span></a>
+    <article class="project-note project-springfield" data-reveal>
+      <span class="project-sign" aria-hidden="true">SF</span>
+      <div><h3>Springfield Archive</h3><p>Un archivo interactivo de Los Simpson con una investigación que se resuelve leyendo los expedientes de Springfield Files.</p></div>
+      <a class="text-link" href="https://github.com/XtremeStyle/Springfield-Archive">Repositorio <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="https://springfield-archive.netlify.app/">Abrir el archivo <span aria-hidden="true">↗</span></a>
     </article>
-    <article class="project-note">
-      <div><h3>Laboratorio Académico</h3><p>Una plataforma para encontrar semilleros y explorar misiones y laboratorios virtuales.</p></div>
-      <a class="text-link" href="https://github.com/XtremeStyle/laboratorio-academia">Ver el repositorio <span aria-hidden="true">↗</span></a>
+    <article class="project-note project-lab" data-reveal>
+      <span class="project-sign" aria-hidden="true">LA</span>
+      <div><h3>Laboratorio Académico</h3><p>Plataforma de semilleros, misiones y entregas. Guarda el progreso con Java y PostgreSQL.</p></div>
+      <a class="text-link" href="https://github.com/XtremeStyle/laboratorio-academia">Repositorio <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="project-note project-nexus" data-reveal>
+      <span class="project-sign" aria-hidden="true">NX</span>
+      <div><h3>Nexus Angular Lab</h3><p>Laboratorio interactivo de Angular y TypeScript que desarrollé como actividad de Aulas de Ciudad.</p></div>
+      <a class="text-link" href="https://github.com/XtremeStyle/Nexus-Angular-Lab">Repositorio <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="project-note project-portfolio" data-reveal>
+      <span class="project-sign" aria-hidden="true">JM</span>
+      <div><h3>Portafolio</h3><p>Mis proyectos, competencias y recorrido académico en un sitio propio.</p></div>
+      <a class="text-link" href="https://github.com/XtremeStyle/Portafolio-Jose-Manuel-Valencia-Gallego">Repositorio <span aria-hidden="true">↗</span></a>
     </article>
   </section>
 </main>

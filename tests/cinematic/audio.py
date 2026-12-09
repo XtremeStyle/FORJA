@@ -24,13 +24,16 @@ with sync_playwright() as playwright:
             const audio = new AudioFX({ contextFactory: () => context });
             audio.start();
             audio.setScene('active', .7);
+            const arrangements = new Set();
             const slices = Array.from({ length: 142 }, (_, index) => {
                 const time = (index + 1) / 10;
                 return context.suspend(time).then(() => {
                     if (time === 3) audio.setNarrating(true);
                     if (time === 5) audio.setNarrating(false);
                     if (time === 12) audio.setPaused(true);
-                    audio.setScene(time < 9 ? 'active' : 'between', time < 7 ? .7 : .9);
+                    const pressure = time < 3.4 ? 0 : time < 6.1 ? .54 : .93;
+                    audio.setScene(time < 9 ? 'active' : 'between', time < 7 ? .7 : .9, pressure);
+                    if (audio.arrangement) arrangements.add(audio.arrangement);
                     return context.resume();
                 });
             });
@@ -60,7 +63,7 @@ with sync_playwright() as playwright:
                 normal: rms(1, 2.8), duck: rms(3.4, 4.9), restored: rms(5.6, 7.5),
                 intermission: rms(9.3, 11.9), paused: rms(14, 15),
                 rhythm: Math.max(...windows) / Math.min(...windows),
-                peak, voices: audio.score.voices.length, pcm: btoa(encoded),
+                peak, arrangements: [...arrangements], voices: audio.score.voices.length, pcm: btoa(encoded),
             };
         }''')
     finally:
@@ -71,6 +74,7 @@ assert 0 < rendered['duck'] < rendered['normal'] * .5, rendered
 assert rendered['restored'] > rendered['duck'] * 2, rendered
 assert 0 < rendered['intermission'] < rendered['normal'], rendered
 assert rendered['paused'] < .0001 and rendered['voices'] == 3, rendered
+assert set(rendered['arrangements']) == {'Ronda', 'Presión', 'Sobrecarga'}, rendered
 assert rendered['rhythm'] > 1.6 and rendered['peak'] < .98, rendered
 
 output.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
 /** The opening is an enhancement, not a loading screen or an authentication gate. */
 export const INTRO_DURATION_MS = 2700;
-const KEY = 'forja.opening.v1';
+const KEY = 'forja.opening.v2';
 let playedInDocument = false;
 
 export function shouldPlayIntro({ seen, reducedMotion, supported, visible }) {

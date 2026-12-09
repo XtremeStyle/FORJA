@@ -38,3 +38,12 @@ Validación del 9 de diciembre de 2026 con la imagen de entrega, Spring Boot, Po
 - Las escenas de Arena, Taller y Academia controlan el encuadre según la posición del scroll. La prueba en navegador cambia esa posición, compara el avance del barrido y comprueba la variante de movimiento reducido. La apertura se inicia desde su propio botón.
 - La prueba de campaña usa una cuenta de prueba en PostgreSQL y recorre los dos finales. Firmar abre la mesa de relés y modifica el calor de la primera ronda. Rechazar conserva el cierre contra Atlas.
 - El tema «Turno de colada» se renderiza con Web Audio. La prueba mide contraste rítmico, atenuación durante la narración, menor intensidad en el descanso y silencio en pausa. La prueba usa el mezclador real de Chromium.
+
+## Revisión jugable
+
+La revisión del 9 de diciembre pasó 213 pruebas de frontend y 39 pruebas de Spring. Se probaron las vistas en Chromium y Firefox, con móvil emulado. El arranque sobre una base nueva aplicó las 14 migraciones.
+
+- La portada reproduce la apertura de puertas al entrar por primera vez en la pestaña. La misma apertura se puede repetir y se desactiva con la preferencia de movimiento reducido. El movimiento de portada y capítulos responde al desplazamiento.
+- El perfil usa la fotografía del portafolio, con sus metadatos retirados, y enlaza los cuatro repositorios públicos del autor.
+- La Arena modifica la pose del mecanismo durante la carga y el impacto. Los impactos y la cercanía cambian la banda sonora entre Ronda, Presión y Sobrecarga. La prueba en Chromium llegó a Sobrecarga usando los controles del juego.
+- La prueba del laboratorio recorrió una colisión paso a paso, recuperó un borrador al cambiar de circuito y recargar, completó el primer circuito y comprobó su registro en PostgreSQL. También abrió el entrenamiento GHOST desde la terminal del hangar.

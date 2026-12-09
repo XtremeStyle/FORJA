@@ -56,29 +56,39 @@ export function robot(r,b,t,preview=false){
  for(let side of [-1,1])for(let end of [-1,1]){let x=side*(w/2-.08),z=end*len*.32;let wheel=mul(root,pose(x,-.10,z,1,1,1,0,b.wheel||0,Math.PI/2));part('cyl',0,0,0,.39,.34,.39,black,0,0,0,0,wheel);part('cyl',0,side*.18,0,.22,.055,.22,steel,0,0,0,0,wheel);for(let k=0;k<6;k++){let a=k*Math.PI/3;part('cube',Math.cos(a)*.31,0,Math.sin(a)*.31,.13,.35,.10,dark,0,0,0,0,wheel)}}
  box(0,-.12,0,w,.37,len,dark);box(0,.11,-.11,w*.87,.40,len*.80,c);box(0,.33,-.15,w*.64,.09,len*.57,damage>=2?dark:steel);if(damage<3)box(0,.40,-.20,w*.45,.06,len*.36,dark);else{box(0,.39,-.20,w*.36,.04,len*.29,[.15,.10,.08]);for(let j=0;j<4;j++)box(-.24+j*.15,.43,-.18,.04,.055,.34,j%2?c:black,0,0,0,.2);}for(let side of [-1,1]){box(side*w*.47,.02,-.02,.30,.44,len*.91,steel);if(damage>=2&&side===1)box(side*w*.46,.16,-.04,.21,.085,len*.44,steel,0,0,0,-.32);else box(side*w*.47,.21,-.05,.20,.075,len*.66,c);box(side*w*.33,.22,-len*.47,.26,.075,.045,team,1.2);box(side*w*.31,.22,len*.45,.20,.075,.045,[.95,.84,.64],.6);for(let j=0;j<4;j++)part('cube',side*w*.30,.39,-.61+j*.13,.28,.018,.045,dark);for(let j of [-1,1])part('cyl',side*w*.32,.36,j*len*.26,.075,.028,.075,light)}
  for(let j=0;j<3;j++)part('cube',-.35+j*.33,.40,-.06,.16,.02,.46,kind==='horizontal'?[.24,.24,.32]:c,0,0,0,-.12);
- let spin=b.spinAngle??t*5,active=b.active||0;
+ const spin = b.spinAngle ?? t * 5;
+ const active = Math.max(0, Math.min(1, b.active || 0));
+ const charge = Math.max(0, Math.min(1, b.charge || 0));
+ const press = b.actionHeld ? charge : 0;
+ const stroke = active > 0 ? Math.sin(active * Math.PI / 2) : press * .32;
+ const lamp = active > .14 ? 1.35 : press * .5;
+ if (lamp > .08) part('cube', 0, .435, -.2, .32, .055, .26, c, lamp);
  if(kind==='cannon'){
   box(0,.29,-.29,w*.68,.41,len*.48,dark);
-  box(0,.54,.02,w*.34,.22,len*.77,c,0,0,-.09);
-  box(0,.52,.84,w*.39,.27,.32,steel);
+  const recoil = stroke * .42;
+  box(0,.54 + press * .075,.02 - recoil,w*.34,.22,len*.77,c,0,0,-.09 - press * .12);
+  box(0,.52 + press * .06,.84 - recoil,w*.39,.27,.32,steel, lamp);
+  if (active > .38) part('sphere',0,.54,1.04 - recoil,.22,.23,.37,c,1.8);
  }else if(kind==='brawler'&&m.id!=='brasa'){
-  const arm=.54+Math.sin(spin*.8)*.10;
+  const arm=.54 + stroke * .38;
   for(const side of [-1,1]){
-   box(side*w*.37,.17,len*.34,.30,.29,arm,steel,0,side*.14,-active*.26);
+   box(side*w*.37,.17 + stroke * .22,len*.34 + stroke * .24,.30,.29,arm,steel,0,side*(.14 + stroke * .68),-stroke * .55);
    box(side*w*.40,.25,-.39,.27,.22,.64,c,0,-side*.17);
   }
  }else if(kind==='missile'){
   box(0,.28,-.16,.84,.47,1.06,dark);
   box(0,.54,-.15,.62,.16,.89,c);
-  part('cyl',0,.73,-.15,.34,.29,.34,steel);
+  part('cyl',0,.73 + stroke * .48,-.15,.34,.29,.34,steel,lamp);
+  if (active > .18) part('ring',0,.35 + stroke * .32,-.15,.89,.16,.89,c,1.2,0,0,0,root);
   for(const side of [-1,1])box(side*.61,.28,.06,.28,.18,1.14,c,0,side*.22);
  }else if(kind==='rammer'){
   for(const side of [-1,1])box(side*w*.44,-.10,0,.35,.31,len*.89,black);
-  box(0,.16,len*.50,w*.83,.42,.28,steel);
-  box(0,.12,len*.64,w*.56,.31,.34,dark);
+  box(0,.16,len*.50 + stroke * .27,w*.83,.42,.28,steel);
+  box(0,.12,len*.64 + stroke * .63,w*.56,.31,.34,dark);
+  if (stroke > .06) part('cyl',0,.15,len*.6,.23,.14,.22,c,lamp,0,Math.PI / 2);
  }
  if(kind==='flipper'){
-  let flap=mul(root,pose(0,.27,-.66,1,1,1,0,-.13-active*1.05));box(0,.03,.83,w*.88,.16,1.64,c,0,0,0,0,flap);box(0,-.01,1.60,w*.96,.085,.25,light,0,0,0,0,flap);for(let side of [-1,1])box(side*w*.37,.13,.86,.15,.085,1.25,dark,0,0,0,0,flap);
+  let flap=mul(root,pose(0,.27,-.66,1,1,1,0,-.13-stroke*1.20));box(0,.03,.83,w*.88,.16,1.64,c,0,0,0,0,flap);box(0,-.01,1.60,w*.96,.085,.25,light,0,0,0,0,flap);for(let side of [-1,1])box(side*w*.37,.13,.86,.15,.085,1.25,dark,0,0,0,0,flap);
  }else if(kind==='drum'){
   let rotor=mul(root,pose(0,.12,len*.48,1,1,1,0,spin,Math.PI/2));part('cyl',0,0,0,.42,w*.74,.42,c,0,0,0,0,rotor);for(let k=0;k<4;k++){let a=k*Math.PI/2;part('armor',Math.cos(a)*.37,0,Math.sin(a)*.37,.24,w*.65,.21,light,0,0,0,0,rotor)}for(let side of [-1,1])box(side*w*.43,.13,len*.49,.23,.50,.48,steel);
  }else if(kind==='vertical'){
@@ -89,14 +99,16 @@ export function robot(r,b,t,preview=false){
  if(m.id==='brasa'){
   part('ring',-.52,.52,-.08,1.52,.58,1.52,c,.25,0,.3,Math.PI*.5);
   part('cyl',-.52,.52,-.08,.38,.24,.38,light,0,0,0,Math.PI*.5);
-  box(.67,.26,.42,.25,.38,1.31,steel,0,.28);
-  box(.85,.23,.91,.40,.26,.29,c,0,.4);
+  const arm = mul(root, pose(.57,.26,-.17,1,1,1,.25-stroke*1.2,-stroke*.23));
+  box(.10,0,.59,.25,.38,1.31,steel,0,.28,0,0,arm);
+  box(.28,-.03,1.08,.40,.26,.29,c,lamp,.4,0,0,arm);
  }
  if(m.id==='cefiro'){
   box(0,.48,-.52,.55,.36,1.21,c,0,0,-.18);
   part('armor',0,.77,-.8,.32,.35,.38,light,0,0,-.2);
   for(const side of [-1,1]){
-   box(side*.51,.28,.52,.23,.15,1.25,light,0,side*.24,-active*.3);
+   const blade = mul(root, pose(side*.51,.28,-.08,1,1,1,side*.24,-stroke*.92));
+   box(0,0,.60,.23,.15,1.25,light,0,0,0,0,blade);
    box(side*.71,.21,-.41,.22,.09,.92,c,0,-side*.29);
   }
  }
@@ -136,7 +148,7 @@ export function heroPreview(canvas,m){
   r.box(0,-.17,0,4.12,.23,4.12,[.10,.115,.135],0,0,1,'cyl');
   r.draw('ring',pose(0,-.046,0,4.0,.09,4.0),[.26,.29,.31],.06);
   robot(r,{m,x:0,z:0,face:.68+t*.25,color:c,team:c,spinAngle:t*2.4,
-   active:m.kind==='flipper'?.12+Math.sin(t*1.25)*.10:0},t,true);
+   active: Math.max(0, Math.sin(t * 2.2)) ** 4, actionHeld: t > 0, charge: Math.min(1, Math.max(0, Math.sin(t * 2.2))) },t,true);
   r.frame([{eye:[3.8,3.2,5.0],at:[0,.48,0],fov:.68}],[.04,.047,.057],[.44,.38,.30],.85);
   frames++;
  };

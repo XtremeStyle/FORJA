@@ -16,9 +16,9 @@ Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. 
 
 ## Recorrido de evaluación
 
-- **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa.
+- **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa. La consola de pista muestra cómo la banda sonora cambia de arreglo según el combate. En el hangar puedes explorar la terminal de mantenimiento.
 - **Taller.** Personalización, prueba en vista 3D y descarga de los modelos de chasis.
-- **Academia.** Ordena bloques, ejecuta el circuito y corrige cada paso. Spring valida las completaciones guardadas.
+- **Academia.** Ordena bloques, ejecuta el circuito de corrido o paso a paso y corrige el bloque que provocó el fallo. El navegador guarda el borrador por circuito en la pestaña. Spring valida las completaciones guardadas.
 - **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
 
 El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.

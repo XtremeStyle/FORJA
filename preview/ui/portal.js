@@ -4,7 +4,7 @@ import { validateRegistration, validateLogin } from './validation.js';
 import { mountIntro } from './intro.js';
 import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS, authErrorMessage } from './auth-feedback.js';
 
-mountIntro(document, { autoplay: false });
+mountIntro(document);
 mountChapterMotion(document.querySelector('.landing') ?? document.documentElement);
 const $ = id => document.getElementById(id);
 

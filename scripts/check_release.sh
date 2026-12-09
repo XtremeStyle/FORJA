@@ -62,6 +62,7 @@ fi
   cd frontend
   node tests/engine/release-browser.mjs
   node tests/engine/campaign-browser.mjs
+  node tests/engine/academy-browser.mjs
   node tests/engine/duel-browser.mjs
   node tests/engine/scene-browser.mjs
   node tests/engine/browser-check.mjs

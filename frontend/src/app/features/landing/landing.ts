@@ -16,6 +16,6 @@ export class LandingComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     const root = this.host.nativeElement;
     this.destroy.onDestroy(mountChapterMotion(root));
-    this.destroy.onDestroy(mountIntro(root, { autoplay: false }));
+    this.destroy.onDestroy(mountIntro(root));
   }
 }

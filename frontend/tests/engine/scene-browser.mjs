@@ -40,9 +40,12 @@ async function checkPortalMotion() {
     await page.waitForFunction(() => document.activeElement?.id === 'main');
     assert.equal(new URL(page.url()).pathname, '/about');
 
-    await section.scrollIntoViewIfNeeded();
-    const projectSection = page.locator('[aria-labelledby="projects-title"]');
-    await page.locator('[aria-labelledby="projects-title"].revealed').waitFor();
+    const projectSection = page.locator('.project-note').first();
+    await projectSection.scrollIntoViewIfNeeded();
+    await page.locator('.project-note:first-of-type.revealed').waitFor();
+    assert.equal(await page.locator('.project-note a[href^="https://github.com/XtremeStyle/"]').count(), 4);
+    const portrait = await page.locator('.profile-photo img').elementHandle();
+    await page.waitForFunction(image => image.complete && image.naturalWidth > 0, portrait);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await progress.waitFor({ state: 'detached' });
     await page.waitForFunction(node => {
@@ -60,10 +63,9 @@ async function checkPortalMotion() {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await progress.waitFor({ state: 'attached' });
     await page.getByRole('link', { name: 'Explorar', exact: true }).first().click();
-    await page.waitForURL('**/#league');
-    await page.locator('#league .robot-grid.revealed').waitFor();
-    await page.waitForFunction(() => document.activeElement?.id === 'league');
-    const heading = page.locator('#league-title');
+    await page.waitForURL('**/#modos');
+    await page.waitForFunction(() => document.activeElement?.id === 'modos');
+    const heading = page.locator('#modes-title');
     assert.ok(await heading.evaluate(node => {
       const top = node.getBoundingClientRect().top;
       return top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight;
@@ -89,6 +91,15 @@ async function checkPortalMotion() {
     await page.keyboard.press('Escape');
     await page.locator('#forja-opening').waitFor({ state: 'hidden' });
     assert.ok(await opening.evaluate(node => document.activeElement === node));
+    const fresh = await browser.newPage({ ...contextOptions, reducedMotion: 'no-preference' });
+    try {
+      await fresh.goto(origin);
+      await fresh.locator('#forja-opening[open]').waitFor();
+      await fresh.getByRole('button', { name: 'Omitir presentación' }).click();
+      await fresh.locator('#forja-opening').waitFor({ state: 'hidden' });
+      await fresh.reload();
+      assert.equal(await fresh.locator('#forja-opening[open]').count(), 0);
+    } finally { await fresh.close(); }
     await page.getByRole('link', { name: 'Centro de juego' }).click();
     await page.waitForURL('**/hub');
     await page.locator('main.motion-enabled').waitFor();

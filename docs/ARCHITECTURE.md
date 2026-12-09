@@ -4,10 +4,10 @@
 
 - `frontend/src/app` contiene el portal Angular con rutas diferidas, formularios tipados y un servicio de sesión compartido. El portal descarga la lógica del juego al abrir cada actividad.
 - `frontend/public` contiene las vistas de juego que se sirven como módulos. Arena mantiene la preparación, simulación y presentación separadas. Las reglas portables en `frontend/src/app/arena` se compilan a los módulos que comparten el juego y la revisión local.
-- `chapter-motion.js` dirige el encuadre del arte a partir del desplazamiento. Solo observa capítulos visibles, cancela su trabajo al salir y deja una lectura normal con movimiento reducido. El código se comparte entre Angular y la vista de revisión.
+- `chapter-motion.js` dirige el encuadre del arte a partir del desplazamiento. Solo observa capítulos visibles, cancela su trabajo al salir y deja una lectura normal con movimiento reducido. El código se comparte entre Angular y la vista de revisión. La apertura se muestra una vez por pestaña y se puede repetir desde la portada.
 - `furnace-trial.js` contiene las reglas del contrato opcional. `furnace-panel.js` presenta el estado y envía el resultado a la Arena. La mesa de relés solo ajusta el calor inicial de la primera ronda en la rama firmada y no asigna premios ni resultados del servidor.
 - Spring Boot publica el portal, la API y el WebSocket desde un origen. Los servicios validan identidad y reglas. Los repositorios JDBC usan PostgreSQL con Flyway. HSQLDB corresponde al adaptador local de revisión.
-- «Turno de colada» usa Web Audio y tres voces. El tempo, la mezcla y las capas cambian con la actividad y la fase. El volumen de música baja durante la narración y el motor gráfico no depende del reloj de audio.
+- «Turno de colada» usa Web Audio y tres voces. Los impactos y los ataques cercanos alimentan un medidor que decae cuando la pelea se calma. El arreglo cambia de motivo y tempo al comenzar el siguiente compás. El volumen musical baja un instante en los impactos fuertes. El volumen de música baja durante la narración y el motor gráfico no depende del reloj de audio.
 
 ## Identidad y sesiones
 

@@ -28,7 +28,7 @@ export function simulate(challenge,program){
  const compiled=compile(challenge,program);if(!compiled)return {ok:false,reason:'invalid',frames:[]};
  let [x,y,d]=challenge.start,seenClear=false,seenBlocked=false,checkpoint=0;const checkpoints=challenge.checkpoints||[],frames=[{x,y,d,index:-1,decision:null,checkpoint}],steps=[[0,-1],[1,0],[0,1],[-1,0]];
  for(const {cmd,at} of compiled.steps){const nx=x+steps[d][0],ny=y+steps[d][1],clear=nx>=0&&ny>=0&&nx<challenge.size&&ny<challenge.size&&!challenge.blocked.includes(`${nx},${ny}`);let decision=null;
-  if(cmd==='L')d=(d+3)%4;else if(cmd==='R')d=(d+1)%4;else if(cmd==='C'){if(clear){x=nx;y=ny;seenClear=true;decision='clear';}else{d=(d+1)%4;seenBlocked=true;decision='blocked';}}else {if(!clear)return {ok:false,reason:'collision',frames};x=nx;y=ny;}
+  if(cmd==='L')d=(d+3)%4;else if(cmd==='R')d=(d+1)%4;else if(cmd==='C'){if(clear){x=nx;y=ny;seenClear=true;decision='clear';}else{d=(d+1)%4;seenBlocked=true;decision='blocked';}}else {if(!clear)return {ok:false,reason:'collision',frames,failedIndex:at,blocked:[nx,ny]};x=nx;y=ny;}
   if((cmd==='F'||cmd==='C'&&decision==='clear')&&checkpoint<checkpoints.length&&x===checkpoints[checkpoint][0]&&y===checkpoints[checkpoint][1])checkpoint++;
   frames.push({x,y,d,index:at,decision,checkpoint});}
  const atGoal=x===challenge.goal[0]&&y===challenge.goal[1],objective=(!challenge.requiresLoop||compiled.loop)&&checkpoint===checkpoints.length&&(!['sensor'].includes(challenge.id)||(seenClear&&seenBlocked));

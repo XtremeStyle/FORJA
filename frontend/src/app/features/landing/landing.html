@@ -18,9 +18,11 @@
       <div class="hero-actions">
         <a class="button primary" routerLink="/hub">Entrar a la liga <span aria-hidden="true">↗</span></a>
         <a class="text-link" routerLink="/" fragment="league">Ver los chasis <span aria-hidden="true">↓</span></a>
+        <a class="text-link motion-entry" routerLink="/" fragment="modos">Ver los modos <span aria-hidden="true">↓</span></a>
       </div>
     </div>
-    <figure class="hero-poster">
+    <figure class="hero-poster" data-mode-chapter>
+      <div class="hero-calibration" aria-hidden="true"><b>F</b><span>FORJA<br>BOT LEAGUE</span></div>
       <img src="/assets/chassis/stills/atlas.webp" alt="Atlas, vista del mismo chasis 3D de FORJA" width="1050" height="730" fetchpriority="high">
       <figcaption><strong>ATLAS</strong><span>Chasis de la liga · A-04</span></figcaption>
     </figure>
@@ -113,7 +115,7 @@
     <div><h2>¿Listo para probarlo?</h2><p>El entrenamiento está abierto a invitados.</p></div>
     <div class="end-actions">
       <a class="button primary" href="/arena/index.html?mode=training">Ir a entrenamiento <span aria-hidden="true">↗</span></a>
-      <button class="intro-replay" id="replay-opening" type="button" hidden>Ver apertura con sonido</button>
+      <button class="intro-replay" id="replay-opening" type="button" hidden>Repetir apertura con sonido</button>
     </div>
   </section>
 </main>

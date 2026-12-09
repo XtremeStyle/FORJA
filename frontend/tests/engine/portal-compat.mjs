@@ -32,7 +32,10 @@ for (const name of requested) {
           await page.locator(selector).first().waitFor();
           assert.ok(await page.evaluate(limit => document.documentElement.scrollWidth <= limit + 1, width), name + ' ' + width + ' ' + path);
           if (path === '/') {
-            assert.equal(await page.locator('#forja-opening').isVisible(), false);
+            if (await page.locator('#forja-opening').isVisible()) {
+              assert.notEqual(width, 320);
+              await page.getByRole('button', { name: 'Omitir presentación' }).click();
+            }
             if (width === 320) assert.equal(await page.locator('.has-chapter-motion').count(), 0);
             else await page.locator('.has-chapter-motion main').waitFor();
           }
