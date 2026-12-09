@@ -38,7 +38,7 @@ docker exec "$database" pg_isready -h 127.0.0.1 -U forja -d forja >/dev/null
 docker run -d --name "$application" --network "$qa_id" -p "127.0.0.1:$port:8080" \
   --memory=512m --memory-swap=512m --cpus="${FORJA_RELEASE_CPUS:-1}" \
   -v "$scratch/server.key:/qa/server.key:ro" -v "$scratch/server.crt:/qa/server.crt:ro" \
-  -e SPRING_PROFILES_ACTIVE=production -e FORJA_PUBLIC_ORIGIN="$origin" \
+  -e JAVA_TOOL_OPTIONS -e SPRING_PROFILES_ACTIVE=production -e FORJA_PUBLIC_ORIGIN="$origin" \
   -e FORJA_JDBC_URL=jdbc:postgresql://postgres:5432/forja -e FORJA_DB_USER=forja -e FORJA_DB_PASSWORD="$password" \
   -e SERVER_SSL_ENABLED=true -e SERVER_SSL_CERTIFICATE=file:/qa/server.crt \
   -e SERVER_SSL_CERTIFICATE_PRIVATE_KEY=file:/qa/server.key "$image" >/dev/null

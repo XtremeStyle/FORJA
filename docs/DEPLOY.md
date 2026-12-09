@@ -21,7 +21,7 @@ Fuentes oficiales consultadas el 8 de diciembre de 2026. [Render Free](https://r
 4. Configura el correo y prueba ambos flujos con una cuenta de revisión. Comprueba registro, sesión, recarga directa de `/hub`, guardado del taller, partida con dos pilotos, revocación después de cerrar sesión y persistencia tras reiniciar el servicio.
 5. Usa `/api/health` como chequeo periódico liviano. Consulta `/api/ready` en la verificación de despliegue para comprobar conectividad a PostgreSQL. Un chequeo periódico a la base consume la cuota de cómputo incluso sin jugadores.
 
-El Blueprint limita la publicación automática a cambios con CI verde. Su configuración de IP cliente usa `CF-Connecting-IP` en el ingress de Render. En otros hosts conserva la configuración por defecto hasta verificar qué cabecera reemplaza el proxy y restringir el acceso directo al contenedor. Para Koyeb y servidores propios, comprueba el aislamiento del límite de login entre dos clientes antes de abrir el acceso público. [Blueprint de Render](https://render.com/docs/blueprint-spec) · [Cabecera de cliente en Render](https://render.com/articles/host-pocketbase-on-render).
+El Blueprint limita la publicación automática a cambios con CI verde y ajusta la compilación de la JVM para el arranque con 0,1 CPU. En la prueba local con esa cuota y una base nueva, FORJA tardó 148 segundos en estar disponible. Incluye ese margen en una demostración. Su configuración de IP cliente usa `CF-Connecting-IP` en el ingress de Render. En otros hosts conserva la configuración por defecto hasta verificar qué cabecera reemplaza el proxy y restringir el acceso directo al contenedor. Para Koyeb y servidores propios, comprueba el aislamiento del límite de login entre dos clientes antes de abrir el acceso público. [Blueprint de Render](https://render.com/docs/blueprint-spec) · [Cabecera de cliente en Render](https://render.com/articles/host-pocketbase-on-render).
 
 ## Correo transaccional
 
@@ -31,7 +31,7 @@ También se acepta un webhook HTTPS propio con `FORJA_MAIL_WEBHOOK` y `FORJA_MAI
 
 ## Verificación antes de publicar
 
-`scripts/check_release.sh` construye la imagen y levanta PostgreSQL 17 temporal. Pasa por HTTPS de loopback, comprueba las migraciones y ejecuta registro/login/logout en Angular, persistencia, cabeceras, campaña, dos navegadores conectados a un duelo y las vistas de juego en escritorio y emulación móvil. Requiere Docker, OpenSSL, Node 22, las dependencias del frontend instaladas y Chromium. En CI se prepara Chromium automáticamente. `FORJA_RELEASE_CPUS=0.1` permite repetir con el cupo de CPU de los planes gratuitos y el límite de memoria de 512 MiB.
+`scripts/check_release.sh` construye la imagen y levanta PostgreSQL 17 temporal. Pasa por HTTPS de loopback, comprueba las migraciones y ejecuta registro/login/logout en Angular, persistencia, cabeceras, campaña, dos navegadores conectados a un duelo y las vistas de juego en escritorio y emulación móvil. Requiere Docker, OpenSSL, Node 22, las dependencias del frontend instaladas y Chromium. En CI se prepara Chromium automáticamente. `JAVA_TOOL_OPTIONS=-XX:TieredStopAtLevel=1 FORJA_RELEASE_CPUS=0.1 scripts/check_release.sh` permite reproducir el cupo de CPU y memoria de la instancia gratuita.
 
 Antes de abrir el acceso real, repite la aceptación en la URL pública con tráfico representativo y correo real, configura copias de PostgreSQL y ensaya una restauración. Los planes gratuitos son adecuados para una demo de bajo tráfico. Los reinicios, los arranques en frío y las cuotas condicionan la disponibilidad.
 

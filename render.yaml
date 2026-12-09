@@ -9,6 +9,8 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:TieredStopAtLevel=1"
       - key: SERVER_FORWARD_HEADERS_STRATEGY
         value: native
       - key: SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER

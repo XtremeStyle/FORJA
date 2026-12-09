@@ -11,6 +11,7 @@ Prueba local del 8 de diciembre de 2026 con Java 21, Spring Boot 4.2.0, PostgreS
 | Demo académica | Docker Compose levantó el portal y OpenAPI mostró 27 rutas. |
 | Dependencias | npm audit y OSV sin coincidencias en las versiones analizadas. OSV comprobó 81 dependencias Java de ejecución. |
 | Modelos | Diez GLB aprobados por el validador de Khronos sin errores ni advertencias. Pasaron de 324.484 a 222.364 bytes en conjunto, una reducción del 31 %. |
-| Aplicación en Chromium | Portada en escritorio y emulación móvil. Perfil a 320, 390, 768 y 1.440 px. Campaña, dos pilotos por WebSocket, teclado, control táctil, reconexión y cierre de sesión en una sala activa. Ocho escenas revisadas en escritorio y móvil, con movimiento reducido. |
+| Arranque con recursos limitados | Imagen de entrega con 0,1 CPU y 512 MiB, compilación JVM ajustada y base nueva. Disponible en 148 s. El contenedor usó 140 MiB al terminar de arrancar. |
+| Aplicación en Chromium | Portada en escritorio y emulación móvil. Perfil a 320, 390, 768 y 1.440 px. Campaña, dos pilotos por WebSocket, teclado, control táctil, reconexión y cierre de sesión en una sala activa. Ocho escenas revisadas en escritorio y móvil, con movimiento reducido. Seis combinaciones de tamaño y renderizador para Arena. |
 
 La versión se ejecutó en el contenedor de publicación con HTTPS local. Las pruebas móviles usan emulación y la entrega pública requiere confirmar el comportamiento del alojamiento, sus recursos y el correo transaccional. Ver [despliegue](DEPLOY.md).
