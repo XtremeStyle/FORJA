@@ -2,6 +2,7 @@
 const SAMPLE_SECONDS = 0.1;
 const MAX_FRAMES = 80;
 const MAX_PARTICLES = 20;
+const MAX_PULSES = 4;
 const POSE_FIELDS = ['x','y','z','face','wheel','flip','roll','spinAngle','active','hit'];
 
 function captureFrame(game) {
@@ -16,6 +17,7 @@ function captureFrame(game) {
       buffs: {shield: b.buffs.shield}, color: [...b.color], team: [...b.team]
     })),
     pickups: game.pickups.map(p => ({x:p.x,z:p.z,type:p.type,cooldown:p.cooldown})),
+    projectiles: game.projectiles?.slice(0, MAX_PULSES).map(pulse => ({ ...pulse })) ?? [],
     particles: game.particles.slice(-MAX_PARTICLES).map(p => ({...p,color:[...p.color]}))
   };
 }

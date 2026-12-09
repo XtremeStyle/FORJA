@@ -2,7 +2,7 @@ import { advanceActiveMatch } from './match-step.js';
 import { advanceInactivePhase, isChampionshipComplete, resolveMatchWinner } from './round-core.js';
 export const GAME_CORE_STATE_FIELDS = Object.freeze([
     'bots', 'score', 'stats', 'round', 'roundBase', 'phase', 'phaseTime', 'lastAnnouncement',
-    'announceTime', 'end', 'simTime', 'timer', 'trainingMoved', 'arenaSurge', 'pickups', 'pressed',
+    'announceTime', 'end', 'simTime', 'timer', 'trainingMoved', 'arenaSurge', 'pickups', 'projectiles', 'pressed',
 ]);
 /** Renderer free owner of match state and round phase transitions. */
 export class GameCore {
@@ -14,7 +14,7 @@ export class GameCore {
             config: { mode }, bots: [], score: [0, 0], stats: [], round: 1, roundBase: [], phase: 'countdown',
             phaseTime: 3, lastAnnouncement: '3', announceTime: 0, end: false, simTime: 0, timer: 90,
             trainingMoved: false, arenaSurge: { phase: 'idle', cycle: 0, energyMultiplier: 1 },
-            pickups: [], pressed: new Set(),
+            pickups: [], projectiles: [], pressed: new Set(),
         };
     }
     advance(dt, { physics = null, arena, getControls }) {

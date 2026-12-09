@@ -51,7 +51,7 @@ La revisión del 9 de diciembre pasó 213 pruebas de frontend y 39 pruebas de Sp
 
 ## Fundición IX y Web Audio 1.4.0
 
-La entrega verifica 216 pruebas de frontend, 28 de Arena, sonido y repetición y 39 de Spring. El contrato REST pasó 47 comprobaciones sobre PostgreSQL 17 y HTTPS local, con las 14 migraciones aplicadas. La auditoría npm reportó cero vulnerabilidades.
+La entrega verifica 216 pruebas de frontend, 29 de Arena, sonido y repetición y 39 de Spring. El contrato REST pasó 47 comprobaciones sobre PostgreSQL 17 y HTTPS local, con las 14 migraciones aplicadas. La auditoría npm reportó cero vulnerabilidades.
 
 - Se comprobó la apertura, el acceso como invitado, el barrido al desplazar los capítulos, el perfil y el visor 3D con puntero y teclado. El ensayo de móvil usa emulación.
 - La campaña llegó al capítulo seis con una cuenta de prueba. Se verificaron el cierre oficial y el contrato de Lucifer tras obtener el sello. La prueba recorrió la mesa de relés y observó que el rival se mueve en la Arena.

@@ -13,7 +13,7 @@ export function createReplayView({canvas,range,toggle,clock,game,clip,motion}) {
   const draw=()=>{
     if(disposed)return;
     const f=replayFrame(clip,position);
-    Object.assign(scene,{bots:f.bots,pickups:f.pickups,particles:f.particles,t:f.time});
+    Object.assign(scene,{bots:f.bots,pickups:f.pickups,particles:f.particles,projectiles:f.projectiles,t:f.time});
     if(motion){
       const [a,b]=f.bots, x=(a.x+b.x)/2, z=(a.z+b.z)/2;
       const spread=Math.hypot(a.x-b.x,a.z-b.z), distance=Math.max(4.8,3.2+spread*.8);
@@ -33,11 +33,13 @@ export function createReplayView({canvas,range,toggle,clock,game,clip,motion}) {
     if(position>=clip.duration)stop();else raf=requestAnimationFrame(tick);
   }
   function play() {if(disposed||playing)return;if(position>=clip.duration)position=0;playing=true;toggle.textContent='Pausar';raf=requestAnimationFrame(tick);}
+  range.max=String(clip.duration);range.step='.01';
+  try { draw(); } catch (error) { r.dispose(); throw error; }
   toggle.onclick=()=>playing?stop():play();
-  range.max=String(clip.duration);range.step='.01';range.oninput=()=>{stop();position=Math.min(clip.duration,Math.max(0,Number(range.value)||0));draw();};
+  range.oninput=()=>{stop();position=Math.min(clip.duration,Math.max(0,Number(range.value)||0));draw();};
   const hide=()=>{if(document.hidden)stop();};
   document.addEventListener('visibilitychange',hide);
   const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!playing)draw()}):null;resize?.observe(canvas);
-  draw();if(motion)play();
+  if(motion)play();
   return {dispose(){if(disposed)return;stop();disposed=true;resize?.disconnect();document.removeEventListener('visibilitychange',hide);range.oninput=null;toggle.onclick=null;r.dispose();}};
 }

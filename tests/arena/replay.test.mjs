@@ -12,3 +12,17 @@ test('greater impact replaces highlight, not old round footage',()=>{const b=new
 test('interpolated positions and shortest angle, clamp boundaries',()=>{const b=new ReplayBuffer(),g=mockGame();g.bots[0].face=Math.PI-.1;b.observe(g);g.simTime=.1;g.bots[0].x=2;g.bots[0].face=-Math.PI+.1;b.observe(g);const c=b.clip(),m=replayFrame(c,.05);assert.equal(m.bots[0].x,1);assert(Math.abs(m.bots[0].face-Math.PI)<1e-6);assert.equal(replayFrame(c,-1).bots[0].x,0);assert.equal(replayFrame(c,9).bots[0].x,2);assert.equal(replayFrame(c,NaN).bots[0].x,0)});
 test('pause cancels scheduling and resume resets the clock and schedules exactly once',()=>{let next=0,resets=0,cancelled=[];globalThis.requestAnimationFrame=()=>++next;globalThis.cancelAnimationFrame=id=>cancelled.push(id);try{const g=Object.create(Game.prototype);Object.assign(g,{pause:false,keys:new Set(),pressed:new Set(),clock:{reset(){resets++}},config:{},audio:{start(){},setPaused(){}},raf:9,loop(){}});g.setPaused(true);assert.equal(g.raf,0);assert.deepEqual(cancelled,[9]);g.setPaused(false);assert.equal(resets,2);assert.equal(g.raf,1);g.setPaused(false);assert.equal(next,1);g.setPaused(true);assert.equal(g.raf,0);assert.equal(resets,4)}finally{delete globalThis.requestAnimationFrame;delete globalThis.cancelAnimationFrame}});
 test('empty and duplicate timestamps never create invalid clip',()=>{const b=new ReplayBuffer(),g=mockGame();assert.equal(b.clip(),null);b.observe(g);b.observe(g,true);assert.equal(b.frames.length,1);assert.equal(b.clip(),null)});
+
+test('replay captures the fired pulse independently from live match state', () => {
+ const buffer = new ReplayBuffer();
+ const game = mockGame();
+ game.projectiles = [{ owner: 0, kind: 'cannon', x: 3, z: 0, vx: 11, vz: 0, remaining: .4 }];
+ buffer.observe(game);
+ game.projectiles[0].x = 9;
+ game.projectiles.pop();
+ game.simTime = .1;
+ buffer.observe(game);
+ const clip = buffer.clip();
+ assert.equal(replayFrame(clip, 0).projectiles[0].x, 3);
+ assert.deepEqual(replayFrame(clip, .1).projectiles, []);
+});
