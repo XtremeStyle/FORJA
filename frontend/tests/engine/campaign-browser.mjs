@@ -27,7 +27,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
-  for (const [choice, rival] of [['pact-decline', 'ATLAS'], ['pact-sign', 'SOMBRA DE LA FUNDICIÓN']]) {
+  for (const [choice, rival] of [['pact-decline', 'ATLAS'], ['pact-sign', 'LUCIFER / FUNDICIÓN IX']]) {
     await page.goto(origin + '/arena/index.html?mode=campaign');
     await page.locator('[data-mode=campaign][aria-pressed=true]').waitFor();
     try {
@@ -36,7 +36,17 @@ try {
       const state = await page.evaluate(() => [document.querySelector('#cup-plan')?.textContent, document.querySelector('#story-status')?.textContent]);
       throw new Error(JSON.stringify({state, errors}), {cause: error});
     }
+    if (choice === 'pact-sign') {
+      await page.locator('.service-terminal summary').click();
+      await page.locator('#service-phrase').fill('GHOST');
+      await page.locator('#service-code button').click();
+    }
     await page.locator('#start').click();
+    if (choice === 'pact-decline') assert.equal(await page.locator('[data-command=pact-sign]').count(), 0);
+    else {
+      await page.getByRole('heading', { name: 'Contrato de reencarnación' }).waitFor();
+      if (evidence) await page.screenshot({ path: evidence + '/contrato-ix.png' });
+    }
     await page.locator(`[data-command=${choice}]`).click();
     if (choice === 'pact-sign') {
       const trial = page.locator('[data-trial]');
@@ -48,7 +58,13 @@ try {
       await trial.getByRole('button', { name: 'Leer un relé' }).click();
       assert.match(await trial.locator('[data-relay]').textContent(), /Lectura del relé/);
       assert.equal(await trial.getByRole('button', { name: 'Leer un relé' }).isDisabled(), true);
-      for (let turn = 0; turn < 6 && await trial.locator('[data-route=rival]').isVisible(); turn++) {
+      for (let turn = 0; turn < 6; turn++) {
+        await page.waitForFunction(() => {
+          const next = document.querySelector('[data-continue]');
+          const send = document.querySelector('[data-route=rival]');
+          return !next?.hidden || (!send?.hidden && !send?.disabled);
+        });
+        if (await trial.locator('[data-continue]').isVisible()) break;
         await trial.locator('[data-route=rival]').click();
       }
       await trial.locator('[data-continue]').waitFor();
@@ -57,6 +73,14 @@ try {
     }
     await page.locator('#battle').waitFor({ state: 'visible' });
     await page.waitForFunction(name => document.querySelector('#p2-hud [data-name]').textContent === name, rival);
+    if (choice === 'pact-sign') {
+      await page.waitForFunction(() => {
+        const marker = document.querySelector('#radar-b');
+        const x = Number(marker.getAttribute('cx'));
+        const y = Number(marker.getAttribute('cy'));
+        return x > 0 && y > 0 && Math.hypot(x - 167, y - 89) > 5;
+      });
+    }
   }
   assert.deepEqual(errors, []);
   console.log('PASS | campaign resumes at chapter six and both contract choices lead to the correct rival after the optional relay trial');

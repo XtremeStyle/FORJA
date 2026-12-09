@@ -16,14 +16,14 @@ export function resolveMeleeImpact(attacker, defender, previousHits = 0) {
     const hp = Math.max(0, defender.hp - damage);
     const stage = damageLevel({ ...defender, hp });
     const oldStage = defender.damageStage;
-    const flipDuration = attacker.m.kind === 'flipper' ? 2.4 : hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0;
+    const flipDuration = attacker.m.kind === 'flipper' ? (attacker.m.id === 'cefiro' ? 1.55 : 2.4) : hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0;
     return {
         damage,
         hp,
         stage,
         stageChanged: stage > oldStage,
         flipDuration,
-        verticalImpulse: attacker.m.kind === 'flipper' ? 4.1 : flipDuration ? 2.5 : 0,
+        verticalImpulse: attacker.m.kind === 'flipper' ? (attacker.m.id === 'cefiro' ? 2.9 : 4.1) : flipDuration ? 2.5 : 0,
         heavy: damage >= 17 || attacker.m.kind === 'flipper' || stage > oldStage,
     };
 }
@@ -34,13 +34,19 @@ export function applyMeleeContact(attacker, defender, stats, previousHits, norma
     defender.hp = impact.hp;
     defender.damageStage = impact.stage;
     attacker.charge = 0;
-    attacker.cd = 0.78;
+    const mechanism = attacker.m.kind;
+    const id = attacker.m.id;
+    attacker.cd = id === 'cefiro' ? .63 : mechanism === 'drum' ? .57 : mechanism === 'rammer' ? 1.05 : .78;
     attacker.active = 1;
     defender.hit = 0.25;
     defender.impactFlash = 0.5;
     defender.roll = sign * 0.23;
-    defender.vx += normal.nx * sign * 3.8;
-    defender.vz += normal.nz * sign * 3.8;
+    const thrust = mechanism === 'rammer' ? 6.2 : mechanism === 'brawler' ? 4.8 : 3.8;
+    const sweep = mechanism === 'horizontal' ? 2.6 : id === 'brasa' ? 1.8 : 0;
+    defender.vx += (normal.nx * thrust - normal.nz * sweep) * sign;
+    defender.vz += (normal.nz * thrust + normal.nx * sweep) * sign;
+    if (id === 'gavilan')
+        attacker.vy += 1.4;
     attacker.vx -= normal.nx * sign * 1.3;
     attacker.vz -= normal.nz * sign * 1.3;
     if (impact.flipDuration) {

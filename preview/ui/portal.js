@@ -1,11 +1,16 @@
 import { mountChapterMotion } from './assets/chapter-motion.js';
 import { mountMotion } from './assets/scroll-motion.js';
 import { validateRegistration, validateLogin } from './validation.js';
+import { mountMenuMusic } from './menu-music.js';
 import { mountIntro } from './intro.js';
 import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS, authErrorMessage } from './auth-feedback.js';
 
-mountIntro(document);
-mountChapterMotion(document.querySelector('.landing') ?? document.documentElement);
+const scene = document.querySelector('main');
+if (scene?.matches('.landing,.hub')) {
+  mountIntro(scene);
+  mountMenuMusic(scene);
+  mountChapterMotion(scene);
+}
 const $ = id => document.getElementById(id);
 
 async function api(path, method = 'GET', data) {

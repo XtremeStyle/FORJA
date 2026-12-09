@@ -1,38 +1,38 @@
-/** Fictional campaign-only rival. The four phases use ordinary combat resources. */
+/** The campaign rival is fictional; every attack uses the same bounded Arena resources. */
 export const PACT_BOSS = Object.freeze({
   id: 'sombra',
-  name: 'SOMBRA DE LA FUNDICIÓN',
+  name: 'LUCIFER / FUNDICIÓN IX',
   role: 'Custodio / F-09',
-  hp: 164,
-  speed: 5.1,
-  damage: 19,
-  scale: 1.18,
-  color: '#b84a3f',
+  hp: 188,
+  speed: 5.5,
+  damage: 23,
+  scale: 1.22,
+  color: '#8e2520',
   kind: 'horizontal',
-  charge: 1.35,
-  weight: 1.23,
+  charge: .99,
+  weight: 1.35,
 });
 
-const PHASES = ['Citación', 'Amago', 'Carga por pulsos', 'Cláusula final'];
+const PHASES = ['Citación', 'Cobro', 'Amago de ceniza', 'Cláusula final'];
+const clamp = value => Math.max(-1, Math.min(1, value));
 
 export function pactTactics(bot, opponent, input, time) {
   const health = bot.hp / bot.m.hp;
   const phase = health > .75 ? 0 : health > .5 ? 1 : health > .25 ? 2 : 3;
-  const near = Math.hypot(bot.x - opponent.x, bot.z - opponent.z) < 3.4;
-  const controls = { ...input };
-  if (!bot.flipTimer) {
-    if (phase === 0) controls.boost = false;
-    if (phase === 1 && near && opponent.charge > .65) {
-      controls.throttle = -.55;
-      controls.action = false;
-      controls.boost = false;
-    }
-    if (phase === 2) {
-      const active = time % 3.2 > 1.25;
-      controls.action = input.action && active;
-      controls.throttle = active ? input.throttle : Math.min(input.throttle, .25);
-      controls.boost = input.boost && active;
-    }
-  }
+  const offsetX = opponent.x - bot.x;
+  const offsetZ = opponent.z - bot.z;
+  const distance = Math.hypot(offsetX, offsetZ);
+  const angle = Math.atan2(offsetX, offsetZ) - bot.face;
+  const heading = Math.atan2(Math.sin(angle), Math.cos(angle));
+  const opening = Math.abs(heading) < .65;
+  const feint = phase === 2 && distance < 3.1 && time % 3.7 < .7;
+  const controls = {
+    ...input,
+    turn: clamp(heading * 1.5),
+    throttle: feint ? -.62 : Math.abs(heading) > 1.15 ? .18 : 1,
+    action: !feint && (opening || distance < 2.7),
+    boost: opening && distance > (phase === 3 ? 2.4 : 4.2) && bot.energy > 24,
+    recover: true,
+  };
   return { phase, label: PHASES[phase], controls };
 }

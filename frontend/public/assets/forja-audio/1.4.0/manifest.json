@@ -1,0 +1,109 @@
+{
+  "version": "1.4.0",
+  "module": "./forja-audio.mjs",
+  "sha256": "f7b46e785af1647e7f102548b7a9077a59d5c5ffb3dc9555a67f4e91c9c13dfb",
+  "bytes": 57520,
+  "tracks": [
+    "main-theme",
+    "contract",
+    "academy",
+    "workshop",
+    "arena",
+    "critical",
+    "boss",
+    "victory",
+    "defeat"
+  ],
+  "effects": [
+    "light-impact",
+    "robot-impact",
+    "critical-impact",
+    "armor-hit",
+    "blocked",
+    "footstep",
+    "combo-impact",
+    "uppercut",
+    "slam",
+    "shield-break",
+    "ricochet",
+    "landing",
+    "debris",
+    "servo",
+    "motor-start",
+    "dash",
+    "shutdown",
+    "door",
+    "motor-stop",
+    "hydraulics",
+    "charge",
+    "energy-release",
+    "repair",
+    "scanner",
+    "reactor-idle",
+    "overheat",
+    "low-health",
+    "round-start",
+    "countdown",
+    "ui-select",
+    "ui-confirm",
+    "ui-error",
+    "victory-sting",
+    "defeat-sting",
+    "contract-stamp",
+    "unlock",
+    "menu-open",
+    "menu-close",
+    "tape-glitch",
+    "contract-whisper",
+    "signal-loss",
+    "heartbeat"
+  ],
+  "scenes": {
+    "menu": {
+      "track": "main-theme",
+      "loop": true,
+      "intensity": 0.68
+    },
+    "contract": {
+      "track": "contract",
+      "loop": true,
+      "intensity": 0.44
+    },
+    "academy": {
+      "track": "academy",
+      "loop": true,
+      "intensity": 0.28
+    },
+    "workshop": {
+      "track": "workshop",
+      "loop": true,
+      "intensity": 0.52
+    },
+    "arena": {
+      "track": "arena",
+      "loop": true,
+      "intensity": 0.35
+    },
+    "critical": {
+      "track": "critical",
+      "loop": true,
+      "intensity": 0.85
+    },
+    "boss": {
+      "track": "boss",
+      "loop": true,
+      "intensity": 0.65
+    },
+    "victory": {
+      "track": "victory",
+      "loop": false,
+      "intensity": 0.8
+    },
+    "defeat": {
+      "track": "defeat",
+      "loop": false,
+      "intensity": 0.4
+    }
+  },
+  "audioAssets": 0
+}

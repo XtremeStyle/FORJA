@@ -1,9 +1,85 @@
-import { applyMeleeContact, selectMeleeContacts } from './combat-core.js';
+import { applyMeleeContact, damageLevel, selectMeleeContacts } from './combat-core.js';
 import { resolveBotCollision } from './collision-core.js';
 import { applyPowerUp, canCollectPower, selectPickupCollector } from './pickup-core.js';
 import { resolveRoundWinner } from './round-core.js';
 import { stepPilotSimulation } from './pilot-simulation.js';
 import { resolveArenaSurge } from './arena-event.js';
+const RANGED = {
+    cannon: { speed: 11, duration: .63, damage: 13, cooldown: 1.35, charge: .94 },
+    missile: { speed: 7, duration: 1.15, damage: 11, cooldown: 1.75, charge: .97 },
+};
+function rangedPulse(match, dt, arena, launched) {
+    const pulses = match.projectiles ?? (match.projectiles = []);
+    const events = [];
+    for (let i = pulses.length - 1; i >= 0; i--) {
+        const pulse = pulses[i];
+        const target = match.bots[1 - pulse.owner];
+        if (pulse.kind === 'missile' && target.hp > 0) {
+            const distance = Math.hypot(target.x - pulse.x, target.z - pulse.z);
+            if (distance > .01) {
+                const speed = RANGED.missile.speed;
+                const turn = Math.min(1, dt * 2.4);
+                pulse.vx += (((target.x - pulse.x) / distance) * speed - pulse.vx) * turn;
+                pulse.vz += (((target.z - pulse.z) / distance) * speed - pulse.vz) * turn;
+            }
+        }
+        pulse.x += pulse.vx * dt;
+        pulse.z += pulse.vz * dt;
+        pulse.remaining -= dt;
+        const blocked = arena.obstacles.some(([x, z, width, depth]) => Math.abs(pulse.x - x) <= width / 2 && Math.abs(pulse.z - z) <= depth / 2);
+        if (pulse.remaining <= 0 || blocked || Math.abs(pulse.x) > 10.3 || Math.abs(pulse.z) > 8.4) {
+            pulses.splice(i, 1);
+            continue;
+        }
+        if (target.hp <= 0 || Math.hypot(target.x - pulse.x, target.z - pulse.z) > 1.15)
+            continue;
+        const attacker = match.bots[pulse.owner];
+        const damage = Math.min(target.hp, Math.ceil(RANGED[pulse.kind].damage * (target.buffs.shield > 0 ? .6 : 1)));
+        const oldStage = target.damageStage;
+        target.hp -= damage;
+        const stage = damageLevel(target);
+        target.damageStage = stage;
+        target.hit = .24;
+        target.impactFlash = .46;
+        const speed = Math.hypot(pulse.vx, pulse.vz) || 1;
+        const normal = { nx: pulse.vx / speed, nz: pulse.vz / speed };
+        target.vx += normal.nx * 1.7;
+        target.vz += normal.nz * 1.7;
+        const stats = match.stats[attacker.i];
+        stats.hits++;
+        stats.damage += damage;
+        events.push({
+            attackerIndex: attacker.i, attackerName: attacker.m.name,
+            targetIndex: target.i, targetName: target.m.name,
+            attackerPosition: { x: pulse.x, y: 0, z: pulse.z },
+            targetPosition: { x: target.x, y: target.y, z: target.z, hp: target.hp, damageStage: target.damageStage, flipTimer: target.flipTimer },
+            normal, sign: 1,
+            impact: { damage, hp: target.hp, stage, stageChanged: stage > oldStage, flipDuration: 0, verticalImpulse: 0, heavy: false },
+            oldStage, combo: 1, skillTriggered: false, hitCount: stats.hits,
+        });
+        pulses.splice(i, 1);
+    }
+    for (const attacker of match.bots) {
+        const kind = attacker.m.kind;
+        if (kind !== 'cannon' && kind !== 'missile')
+            continue;
+        const target = match.bots[1 - attacker.i];
+        const spec = RANGED[kind];
+        if (!attacker.actionHeld || attacker.charge < spec.charge || attacker.cd > 0 || attacker.hp <= 0 ||
+            attacker.flipTimer > 0 || Math.hypot(target.x - attacker.x, target.z - attacker.z) < 2.2)
+            continue;
+        const horizontal = Math.sin(attacker.face);
+        const vertical = Math.cos(attacker.face);
+        attacker.charge = 0;
+        attacker.active = .95;
+        attacker.cd = spec.cooldown;
+        pulses.push({ owner: attacker.i, kind, x: attacker.x + horizontal, z: attacker.z + vertical,
+            vx: horizontal * spec.speed, vz: vertical * spec.speed, remaining: spec.duration });
+        launched.push({ pilotIndex: attacker.i, kind });
+        match.stats[attacker.i].actions++;
+    }
+    return events;
+}
 export function advanceReadyPowerups(match, dt, { training = false } = {}) {
     const events = [];
     for (const pickup of match.pickups) {
@@ -68,6 +144,8 @@ export function advanceActiveMatch(match, dt, { physics = null, arena, getContro
     match.pressed?.clear();
     const pickups = advanceReadyPowerups(match, dt, { training });
     const impacts = resolveActiveContacts(match, physics);
+    const launches = [];
+    impacts.push(...rangedPulse(match, dt, arena, launches));
     physics?.reconcile?.(match.bots);
     if (training && Math.hypot(match.bots[0].x + 5.7, match.bots[0].z) > 0.8)
         match.trainingMoved = true;
@@ -82,7 +160,7 @@ export function advanceActiveMatch(match, dt, { physics = null, arena, getContro
         winner = resolveRoundWinner(match.bots[0], match.bots[1], match.stats, match.roundBase);
     }
     return {
-        pilots, pickups, impacts, trainingKnockouts, winner,
+        pilots, pickups, impacts, launches, trainingKnockouts, winner,
         surgeChanged: previousSurge === match.arenaSurge.phase ? null : { ...match.arenaSurge },
     };
 }

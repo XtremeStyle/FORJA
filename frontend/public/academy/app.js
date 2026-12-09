@@ -1,3 +1,4 @@
+import { mountSceneryAudio } from '../assets/scenery-audio.js';
 import {CHALLENGES,COMMANDS,simulate,compile,validLeagueProfile} from './challenges.js';
 const $=id=>document.getElementById(id);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let challenge=CHALLENGES[0],program=[],progress=null,running=false,verifying=false,runId=0,activeStep=-1;
 let playback;
@@ -174,3 +175,5 @@ async function refreshProgress() {
 }
 renderChallenge();
 void refreshProgress();
+
+mountSceneryAudio('academy');

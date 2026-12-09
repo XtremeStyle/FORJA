@@ -47,3 +47,12 @@ La revisión del 9 de diciembre pasó 213 pruebas de frontend y 39 pruebas de Sp
 - El perfil usa la fotografía del portafolio, con sus metadatos retirados, y enlaza los cuatro repositorios públicos del autor.
 - La Arena modifica la pose del mecanismo durante la carga y el impacto. Los impactos y la cercanía cambian la banda sonora entre Ronda, Presión y Sobrecarga. La prueba en Chromium llegó a Sobrecarga usando los controles del juego.
 - La prueba del laboratorio recorrió una colisión paso a paso, recuperó un borrador al cambiar de circuito y recargar, completó el primer circuito y comprobó su registro en PostgreSQL. También abrió el entrenamiento GHOST desde la terminal del hangar.
+
+
+## Fundición IX y Web Audio 1.4.0
+
+La entrega verifica 216 pruebas de frontend, 28 de Arena, sonido y repetición y 39 de Spring. El contrato REST pasó 47 comprobaciones sobre PostgreSQL 17 y HTTPS local, con las 14 migraciones aplicadas. La auditoría npm reportó cero vulnerabilidades.
+
+- Se comprobó la apertura, el acceso como invitado, el barrido al desplazar los capítulos, el perfil y el visor 3D con puntero y teclado. El ensayo de móvil usa emulación.
+- La campaña llegó al capítulo seis con una cuenta de prueba. Se verificaron el cierre oficial y el contrato de Lucifer tras obtener el sello. La prueba recorrió la mesa de relés y observó que el rival se mueve en la Arena.
+- El módulo de audio conserva las huellas publicadas en el manifiesto del paquete. La prueba de Chromium verifica reproducción, música por escena, intensidad en cuatro capas, efectos, atenuación por narración y liberación en pausa. El motor se sirve desde el mismo origen y genera los recursos en el dispositivo.

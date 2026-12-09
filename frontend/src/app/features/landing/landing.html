@@ -4,118 +4,29 @@
   <div class="opening-title" aria-hidden="true">
     <div class="opening-emblem"><img src="/assets/logo.svg" width="128" height="128" alt=""></div>
     <div class="opening-wordmark">FORJA</div><div class="opening-subtitle">BOT LEAGUE</div>
-    <div class="opening-rule"></div><p>Construye. Programa. Compite.</p>
+    <div class="opening-rule"></div><p>Liga de robótica virtual</p>
   </div>
-  <button type="button" class="opening-sound" data-intro-sound aria-pressed="false">Activar sonido</button>
   <button type="button" class="opening-skip" data-intro-skip autofocus>Omitir presentación <span aria-hidden="true">→</span></button>
 </dialog>
 
-  <section class="hero shell" aria-labelledby="hero-title">
+  <section class="hero shell entry" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow">Liga de robótica virtual</p>
       <h1 id="hero-title">El acero<br><span>se <em>prueba.</em></span></h1>
-      <p class="lede">Diseña tu robot. Llévalo al circuito y descubre de qué está hecho.</p>
+      <p class="lede">Elige un chasis. Domina su mecanismo. Abre paso hasta la última ronda.</p>
       <div class="hero-actions">
-        <a class="button primary" routerLink="/hub">Entrar a la liga <span aria-hidden="true">↗</span></a>
-        <a class="text-link" routerLink="/" fragment="league">Ver los chasis <span aria-hidden="true">↓</span></a>
-        <a class="text-link motion-entry" routerLink="/" fragment="modos">Ver los modos <span aria-hidden="true">↓</span></a>
+        <a class="button primary" routerLink="/hub">Jugar como invitado <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" routerLink="/login">Iniciar sesión</a>
+      </div>
+      <div class="entry-controls">
+        <button class="intro-replay" id="replay-opening" type="button" hidden>Repetir apertura</button>
+        <button class="intro-replay" data-menu-mute type="button" aria-pressed="false" hidden>Silenciar música</button>
       </div>
     </div>
     <figure class="hero-poster" data-mode-chapter>
       <div class="hero-calibration" aria-hidden="true"><b>F</b><span>FORJA<br>BOT LEAGUE</span></div>
       <img src="/assets/chassis/stills/atlas.webp" alt="Atlas, vista del mismo chasis 3D de FORJA" width="1050" height="730" fetchpriority="high">
-      <figcaption><strong>ATLAS</strong><span>Chasis de la liga · A-04</span></figcaption>
+      <figcaption><strong>ATLAS</strong><span>Registro de chasis · A-04</span></figcaption>
     </figure>
-  </section>
-
-  <div class="edition-line"><div class="shell"><span>FORJA / BOT LEAGUE</span><span>Se puede jugar sin cuenta.</span><a routerLink="/" fragment="modos">Explorar los modos <span aria-hidden="true">↓</span></a></div></div>
-
-  <section class="chapters" id="modos" tabindex="-1" aria-labelledby="modes-title">
-    <div class="shell chapter-intro">
-      <h2 id="modes-title">Tres formas<br>de entrar.</h2>
-      <p>En la Arena gana el pilotaje. En el Taller manda el diseño. En la Academia, cada instrucción cuenta.</p>
-    </div>
-
-    <article class="mode-chapter chapter-arena" data-mode-chapter>
-      <div class="shell chapter-layout">
-        <div class="chapter-copy">
-          <p class="eyebrow">01 / Competición</p>
-          <h3>Arena</h3>
-          <p>Aprende a conducir, toma la curva por dentro y ataca cuando tengas espacio. Pasa del entrenamiento a la campaña o juega con alguien en el mismo equipo.</p>
-          <a class="button primary" href="/arena/index.html">Entrar a la Arena <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="mode-plate">
-          <div class="plate-art"><img src="/assets/chassis/stills/atlas.webp" alt="" width="1050" height="730" loading="lazy"></div>
-          <figcaption><span>ARENA</span><span>Fundición</span></figcaption>
-        </figure>
-      </div>
-    </article>
-
-    <article class="mode-chapter chapter-workshop" data-mode-chapter>
-      <div class="shell chapter-layout">
-        <div class="chapter-copy">
-          <p class="eyebrow">02 / Diseño</p>
-          <h3>Taller</h3>
-          <p>Compara los chasis, elige el acabado y prueba tu configuración en pista. Descarga el modelo 3D si quieres examinarlo por tu cuenta.</p>
-          <a class="button primary" href="/workshop/index.html">Abrir el Taller <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="mode-plate">
-          <div class="plate-art"><img src="/assets/chassis/stills/volt.webp" alt="" width="1050" height="730" loading="lazy"></div>
-          <figcaption><span>TALLER</span><span>Volt / V-02</span></figcaption>
-        </figure>
-      </div>
-    </article>
-
-    <article class="mode-chapter chapter-academy" data-mode-chapter>
-      <div class="shell chapter-layout">
-        <div class="chapter-copy">
-          <p class="eyebrow">03 / Programación</p>
-          <h3>Academia</h3>
-          <p>Lee el tablero, organiza bloques y ejecuta el programa paso a paso. Prueba de nuevo hasta que el robot complete el recorrido.</p>
-          <a class="button primary" href="/academy/index.html">Abrir la Academia <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure class="mode-plate">
-          <div class="plate-art"><img src="/assets/chassis/stills/lynx.webp" alt="" width="1050" height="730" loading="lazy"></div>
-          <figcaption><span>ACADEMIA</span><span>Lynx / L-X</span></figcaption>
-        </figure>
-      </div>
-    </article>
-  </section>
-
-<section class="shell league" id="league" tabindex="-1" aria-labelledby="league-title">
-  <div class="section-head" data-reveal>
-    <h2 id="league-title">Los primeros chasis</h2>
-    <a class="text-link" href="/workshop/index.html">Ver el catálogo <span aria-hidden="true">→</span></a>
-  </div>
-  <div class="robot-grid" data-reveal>
-    <article class="robot-card atlas">
-      <img src="/assets/chassis/stills/atlas.webp" alt="" width="1050" height="730" loading="lazy">
-      <div class="robot-name"><h3>Atlas</h3><span>A-04</span></div>
-      <p>Estable y resistente.</p>
-    </article>
-    <article class="robot-card lynx">
-      <img src="/assets/chassis/stills/lynx.webp" alt="" width="1050" height="730" loading="lazy">
-      <div class="robot-name"><h3>Lynx</h3><span>L-X</span></div>
-      <p>Ágil en espacios cortos.</p>
-    </article>
-    <article class="robot-card volt">
-      <img src="/assets/chassis/stills/volt.webp" alt="" width="1050" height="730" loading="lazy">
-      <div class="robot-name"><h3>Volt</h3><span>V-02</span></div>
-      <p>Precisión en el ataque.</p>
-    </article>
-    <article class="robot-card specter">
-      <img src="/assets/chassis/stills/specter.webp" alt="" width="1050" height="730" loading="lazy">
-      <div class="robot-name"><h3>Specter</h3><span>S-9</span></div>
-      <p>Velocidad de reacción.</p>
-    </article>
-  </div>
-</section>
-
-  <section class="shell edition-end">
-    <div><h2>¿Listo para probarlo?</h2><p>El entrenamiento está abierto a invitados.</p></div>
-    <div class="end-actions">
-      <a class="button primary" href="/arena/index.html?mode=training">Ir a entrenamiento <span aria-hidden="true">↗</span></a>
-      <button class="intro-replay" id="replay-opening" type="button" hidden>Repetir apertura con sonido</button>
-    </div>
   </section>
 </main>

@@ -63,7 +63,7 @@ async function checkPortalMotion() {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await progress.waitFor({ state: 'attached' });
     await page.getByRole('link', { name: 'Explorar', exact: true }).first().click();
-    await page.waitForURL('**/#modos');
+    await page.waitForURL('**/hub#modos');
     await page.waitForFunction(() => document.activeElement?.id === 'modos');
     const heading = page.locator('#modes-title');
     assert.ok(await heading.evaluate(node => {
@@ -84,7 +84,10 @@ async function checkPortalMotion() {
     await page.locator('.has-chapter-motion').waitFor({ state: 'detached' });
     assert.equal(await chapter.locator('img').evaluate(node => getComputedStyle(node).transform), 'none');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    assert.equal(await page.locator('#forja-opening').isVisible(), false);
+    await page.goto(origin);
+    const intro = page.locator('#forja-opening');
+    if (await intro.isVisible()) await page.keyboard.press('Escape');
+    await intro.waitFor({ state: 'hidden' });
     const opening = page.locator('#replay-opening');
     await opening.click();
     await page.locator('#forja-opening[open]').waitFor();
@@ -95,12 +98,12 @@ async function checkPortalMotion() {
     try {
       await fresh.goto(origin);
       await fresh.locator('#forja-opening[open]').waitFor();
-      await fresh.getByRole('button', { name: 'Omitir presentación' }).click();
+      await fresh.keyboard.press('Escape');
       await fresh.locator('#forja-opening').waitFor({ state: 'hidden' });
       await fresh.reload();
       assert.equal(await fresh.locator('#forja-opening[open]').count(), 0);
     } finally { await fresh.close(); }
-    await page.getByRole('link', { name: 'Centro de juego' }).click();
+    await page.getByRole('link', { name: 'Jugar como invitado' }).click();
     await page.waitForURL('**/hub');
     await page.locator('main.motion-enabled').waitFor();
     assert.equal(await progress.count(), 1);
@@ -152,6 +155,22 @@ try {
       assert.equal(response.status(), 200, name);
       const scene = page.locator('main[data-static-motion]');
       await scene.waitFor();
+      if (name === 'workshop' && !mobile) {
+        const model = page.locator('#model[data-orbit-yaw]');
+        await model.waitFor();
+        const initial = await model.getAttribute('data-orbit-yaw');
+        await model.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(start => document.querySelector('#model').dataset.orbitYaw !== start, initial);
+        const beforeDrag = await model.getAttribute('data-orbit-yaw');
+        const box = await model.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * .71, box.y + box.height * .55, { steps: 4 });
+        await page.mouse.up();
+        await page.waitForFunction(start => document.querySelector('#model').dataset.orbitYaw !== start, beforeDrag);
+        assert.ok(Math.abs((await model.boundingBox()).height - box.height) <= 1);
+      }
       const target = scene.locator('[data-reveal]').last();
       await target.scrollIntoViewIfNeeded();
       if (mobile) {

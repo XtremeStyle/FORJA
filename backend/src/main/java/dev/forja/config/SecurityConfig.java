@@ -52,7 +52,8 @@ public class SecurityConfig {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
     private static final Pattern VERSIONED_ASSET = Pattern.compile(
         "^/(?:(?:main|chunk|polyfills|styles)-[A-Z0-9]{8}\\.(?:js|css)"
-        + "|arena/runtime/(?:assets|chunks)/[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\\.(?:js|wasm))$"
+        + "|arena/runtime/(?:assets|chunks)/[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\\.(?:js|wasm)"
+        + "|assets/forja-audio/[0-9]+\\.[0-9]+\\.[0-9]+/(?:forja-audio\\.mjs|manifest\\.json))$"
     );
     private static final List<SimpleGrantedAuthority> PILOT_ROLE = List.of(new SimpleGrantedAuthority("ROLE_PILOT"));
 

@@ -175,3 +175,50 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
  .battle .keyline { font-size: .68rem; }
 }
 @media (max-height: 550px) and (orientation: landscape) { .battle:has(.touch-deck:not([hidden])) .keyline { display: none; } }
+
+.pit-console { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; padding: 0; background: none; border: 0; border-block: 1px solid #594c3d; }
+.pit-header { flex: 1 1 240px; justify-content: space-between; padding: 5px 0; }
+.pit-console details { flex: 0 0 auto; }
+.pit-console summary { padding: 9px 4px; color: #e6decb; cursor: pointer; font-size: .8rem; }
+.pit-console details[open] { flex: 1 0 100%; padding-bottom: 8px; }
+.pit-console .powerbar { grid-template-columns: repeat(auto-fit, minmax(133px, 1fr)); }
+.pit-console .keyline { padding: 4px; margin: 0; border: 0; }
+.coach.done-collapsed { display: none; }
+
+[data-kind="pact"] .pact-paper {
+  position: relative; margin: 8px auto 14px; padding: clamp(17px, 4vw, 35px); overflow: hidden;
+  color: #292016; background: #dbc49c;
+  background-image: radial-gradient(ellipse at 60% 25%, #f2dfb8, #c3a477);
+  border: 1px solid #a57e51;
+  box-shadow: inset 0 0 0 5px #b6996a, 0 9px 23px #0008;
+  font-family: Georgia, serif;
+}
+.pact-paper h3 { margin: .4em 0 .6em; font-size: clamp(24px, 6vw, 38px); }
+.pact-paper p, .pact-paper li { color: #312419; }
+.pact-paper .pact-inventory { letter-spacing: .12em; font: 700 .65rem/1.3 ui-monospace, monospace; }
+.pact-paper ol { padding-left: 1.2em; }
+.pact-emblem {
+  position: absolute; top: 17px; right: 17px; display: grid; place-items: center;
+  width: 54px; height: 54px; border: 2px solid #8b2d21; color: #782c22; border-radius: 50%;
+  font-size: 1.45rem; transform: rotate(12deg); opacity: .7;
+}
+.pact-signature { display: flex; align-items: baseline; gap: 12px; font-style: italic; font-size: 1.6rem; border-bottom: 1px solid #7f5839; }
+.pact-signature span { font: .66rem/1.3 ui-monospace, monospace; }
+.pact-paper .primary { background: #722d24; color: #fff0db; }
+.furnace-table {
+  padding: 12px; display: grid; grid-template-columns: 1fr auto 1fr; place-items: center; overflow: hidden;
+  gap: 12px; border-block: 2px solid #a26042; background: repeating-linear-gradient(90deg,#42281f 0 14px,#482d22 15px 18px);
+  color: #f2c3a0; font: 850 1.3rem ui-monospace, monospace;
+}
+.furnace-table i {
+  display: block; width: clamp(48px, 14vw, 92px); aspect-ratio: 1; border-radius: 50%; border: 4px double #d0a184;
+  background: radial-gradient(circle,#e5bf9e,#821f18 55%,#2c1610 58%);
+}
+[data-last-chip="hot"] .furnace-table i { background: radial-gradient(circle,#ffc455,#b83d23 55%,#35120a 58%); }
+[data-last-chip="cool"] .furnace-table i { background: radial-gradient(circle,#b4e3d6,#367d84 55%,#101d1c 58%); }
+@media (prefers-reduced-motion: no-preference) {
+ .pact-paper { animation: unfold-contract .55s cubic-bezier(.22,.7,.19,1) both; transform-origin: top center; }
+ .pact-emblem { animation: stamp-contract .43s .32s ease-out both; }
+ @keyframes unfold-contract { from { transform: perspective(540px) rotateX(-55deg) translateY(-16px); opacity: .45; } }
+ @keyframes stamp-contract { from { scale: 1.5; opacity: .1; } to { scale: 1; } }
+}

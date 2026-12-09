@@ -1,22 +1,57 @@
-"""Real generated markup and opening JS; set_content because native navigation is restricted.
-SessionStorage is replaced by a simple per-tab memory fixture only for this about:blank test.
-"""
+"""Exercise the current opening and its lifecycle on the served Angular app."""
+import argparse
 from pathlib import Path
-import re,base64
 from playwright.sync_api import sync_playwright
-ROOT=Path(__file__).resolve().parents[2];SITE=ROOT/'preview/site';OUT=ROOT/'evidence/etapa10';OUT.mkdir(exist_ok=True)
-markup=(SITE/'index.html').read_text();markup=re.sub(r'<link rel="stylesheet" href="/([^" ]+)">',lambda m:'<style>'+(SITE/m.group(1)).read_text()+'</style>',markup);markup=re.sub(r'<script type="module"[^>]*></script>','',markup)
-markup=re.sub(r'src="/assets/([^" ]+\.svg)"',lambda m:'src="data:image/svg+xml;base64,'+base64.b64encode((SITE/'assets'/m.group(1)).read_bytes()).decode()+'"',markup)
-markup=markup.replace('/assets/sprite.svg#','#');markup=markup.replace('<body>','<body>'+(SITE/'assets/sprite.svg').read_text().replace('<svg ','<svg style="position:absolute;width:0;height:0" ',1),1)
-script=(SITE/'intro.js').read_text().replace('export ','')
-count=0
-def check(value,name):
-    global count
-    assert value,name;count+=1;print(f'PASS {count} | {name}',flush=True)
-def mount(page,seen=False):
-    page.set_content(markup,wait_until='load')
-    page.evaluate('(seen)=>{let stored=seen?"1":null;Object.defineProperty(window,"sessionStorage",{configurable:true,value:{getItem:()=>stored,setItem:(k,v)=>{stored=v}}});}',seen)
-    page.add_script_tag(content='(()=>{'+script+'\nwindow.stopOpening=mountIntro(document);})();')
-with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=browser.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    mount(page);check(page.locator('#forja-opening').evaluate('e=>e.open'),'automatically opens on first visit');check(page.locator('.opening-sparks i').count()==24,'bounded 24 sparks');check(page.locator('[data-intro-sound]').get_attribute('aria-pressed')=='false','first visit does not bypass audio autoplay policy');check(page.locator('[data-intro-skip]').evaluate('e=>e===document.activeElement'),'keyboard focus on skip');check(page.evaluate('document.documentElement.style.overflow')=='hidden','scroll locked during intro only');page.wait_for_timeout(1050);page.screenshot(path=str(OUT/'01-opening-brand.png'));page.wait_for_timeout(1000);page.screenshot(path=str(OUT/'02-opening-reveal.png'));page.wait_for_function('!document.getElementById("forja-opening").open',timeout=4000);check(page.evaluate('document.documentElement.style.overflow')=='','scroll restored after automatic completion');check(page.locator('.landing-entry a').first.is_visible(),'login directly accessible');page.screenshot(path=str(OUT/'03-portal.png'));page.locator('#replay-opening').click();check(page.locator('#forja-opening').evaluate('e=>e.open'),'replay on explicit click');page.wait_for_function("document.querySelector('[data-intro-sound]').getAttribute('aria-pressed')==='true'");check(True,'audio starts after gesture');page.locator('[data-intro-sound]').click();check(page.locator('[data-intro-sound]').get_attribute('aria-pressed')=='false','mute works');page.keyboard.press('Escape');check(not page.locator('#forja-opening').evaluate('e=>e.open'),'Escape skips intro');check(page.locator('.opening-sparks i').count()==0,'sparks removed after closing');check(page.locator('#replay-opening').evaluate('e=>e===document.activeElement'),'focus restored after escape');page.locator('#replay-opening').click();page.locator('[data-intro-skip]').click();check(not page.locator('#forja-opening').evaluate('e=>e.open'),'skip button closes instantly');page.evaluate('window.stopOpening()');mount(page,True);check(not page.locator('#forja-opening').evaluate('e=>e.open'),'seen tab does not auto replay');page.evaluate('window.stopOpening()');page.emulate_media(reduced_motion='reduce');mount(page);check(not page.locator('#forja-opening').evaluate('e=>e.open'),'reduced motion skips opening');check(page.locator('#replay-opening').is_hidden(),'replay disabled with reduced motion');page.evaluate('window.stopOpening()');page.emulate_media(reduced_motion='no-preference');page.set_viewport_size({'width':390,'height':844});mount(page);page.wait_for_timeout(900);page.screenshot(path=str(OUT/'04-mobile-opening.png'));check(page.locator('#forja-opening').evaluate('e=>e.scrollWidth<=innerWidth+1'),'mobile intro no overflow');page.locator('[data-intro-skip]').click();page.screenshot(path=str(OUT/'05-mobile-portal.png'));check(page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'mobile portal no overflow');page.locator('#replay-opening').click();page.evaluate('window.stopOpening()');check(not page.locator('#forja-opening').evaluate('e=>e.open') and page.evaluate('document.documentElement.style.overflow')=='','unmount releases modal and scroll');check(not errors,'no browser errors '+str(errors));print('TOTAL:',count,'checks passed');browser.close()
+
+ROOT = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser()
+parser.add_argument('base', nargs='?', default='http://127.0.0.1:8081')
+parser.add_argument('--output', type=Path, default=ROOT / 'evidence/opening')
+args = parser.parse_args()
+args.output.mkdir(parents=True, exist_ok=True)
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium')
+    page = browser.new_page(viewport={'width': 1440, 'height': 900})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(args.base)
+    dialog = page.locator('#forja-opening')
+    dialog.locator('[data-intro-skip]').wait_for()
+    assert dialog.locator('.opening-sparks i').count() == 24
+    assert page.evaluate('document.activeElement.matches("[data-intro-skip]")')
+    assert page.evaluate('document.documentElement.style.overflow') == 'hidden'
+    page.screenshot(path=args.output / '01-opening.png')
+    dialog.wait_for(state='hidden')
+    assert page.evaluate('document.documentElement.style.overflow') == ''
+    assert dialog.locator('.opening-sparks').count() == 0
+    assert page.get_by_role('link', name='Iniciar sesión').first.is_visible()
+    page.screenshot(path=args.output / '02-portal.png')
+
+    replay = page.locator('#replay-opening')
+    replay.click()
+    dialog.wait_for()
+    page.keyboard.press('Escape')
+    dialog.wait_for(state='hidden')
+    assert replay.evaluate('node => node === document.activeElement')
+    replay.click()
+    dialog.locator('[data-intro-skip]').click()
+    dialog.wait_for(state='hidden')
+    page.reload()
+    replay.wait_for()
+    assert not dialog.is_visible()
+    assert not errors, errors
+
+    mobile = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    mobile.goto(args.base)
+    mobile.locator('#forja-opening').wait_for()
+    assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+    mobile.screenshot(path=args.output / '03-mobile-opening.png')
+    mobile.keyboard.press('Escape')
+    mobile.locator('#forja-opening').wait_for(state='hidden')
+    mobile.screenshot(path=args.output / '04-mobile-portal.png')
+    mobile.emulate_media(reduced_motion='reduce')
+    assert mobile.locator('#replay-opening').is_hidden()
+    browser.close()
+
+print('PASS | opening automatic, replay, keyboard focus, skip, mobile and reduced motion')

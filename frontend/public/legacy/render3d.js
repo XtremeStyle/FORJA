@@ -96,6 +96,14 @@ export function robot(r,b,t,preview=false){
  }else if(kind==='horizontal'){
   let rotor=mul(root,pose(0,.17,len*.56,1,1,1,spin));part('armor',0,0,0,2.55,.16,.32,steel,0,0,0,0,rotor);part('armor',0,.08,0,.52,.18,.52,c,0,0,0,0,rotor);for(let side of [-1,1])part('armor',side*1.14,0,0,.27,.25,.58,dark,0,0,0,0,rotor);
  }
+ if (m.id === 'sombra') {
+  for (const side of [-1, 1]) {
+   part('armor',side*.68,.67,-.42,.29,.62,.27,[.18,.05,.045],.25,0,-.18,-side*.32);
+   part('armor',side*.79,.99,-.47,.16,.29,.19,[1,.33,.14],.6,0,-.19,-side*.31);
+  }
+  part('ring',0,.54,-.12,.59,.31,.59,[1,.31,.12],1.15);
+  part('cyl',0,.54,-.12,.29,.14,.29,[.95,.44,.13],1.4);
+ }
  if(m.id==='brasa'){
   part('ring',-.52,.52,-.08,1.52,.58,1.52,c,.25,0,.3,Math.PI*.5);
   part('cyl',-.52,.52,-.08,.38,.24,.38,light,0,0,0,Math.PI*.5);
@@ -138,6 +146,12 @@ export function arenaGeometry(r,a){let accent=a.accent,metal=[.20,.26,.32],dark=
 export function heroPreview(canvas,m){
  let r;try{r=new Renderer(canvas)}catch{return null}
  let raf=0,dead=false,lastDraw=0,lastTick=0,t=0,frames=0;
+ let yaw = .66, pitch = .46, drag, manual = false;
+ const listeners = new AbortController();
+ const listen = { signal: listeners.signal };
+ canvas.setAttribute('tabindex', '0');
+ canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home');
+ canvas.classList.add('orbit-preview');
  const bounds=canvas.getBoundingClientRect();let visible=bounds.bottom>0&&bounds.top<innerHeight;
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const reduced=()=>media.matches||document.documentElement.classList.contains('reduce-motion')||document.body.classList.contains('reduce-motion');
@@ -147,19 +161,56 @@ export function heroPreview(canvas,m){
   const c=rgb(m.color);
   r.box(0,-.17,0,4.12,.23,4.12,[.10,.115,.135],0,0,1,'cyl');
   r.draw('ring',pose(0,-.046,0,4.0,.09,4.0),[.26,.29,.31],.06);
-  robot(r,{m,x:0,z:0,face:.68+t*.25,color:c,team:c,spinAngle:t*2.4,
+  robot(r,{m,x:0,z:0,face:0,color:c,team:c,spinAngle:t*2.4,
    active: Math.max(0, Math.sin(t * 2.2)) ** 4, actionHeld: t > 0, charge: Math.min(1, Math.max(0, Math.sin(t * 2.2))) },t,true);
-  r.frame([{eye:[3.8,3.2,5.0],at:[0,.48,0],fov:.68}],[.04,.047,.057],[.44,.38,.30],.85);
+  const aspect = canvas.clientWidth / canvas.clientHeight;
+  const radius = 7.25 / Math.min(1, Math.max(.45, aspect / 1.27));
+  const azimuth = yaw + (manual ? 0 : t * .24);
+  const eye = [Math.sin(azimuth) * radius * Math.cos(pitch), .47 + Math.sin(pitch) * radius,
+    Math.cos(azimuth) * radius * Math.cos(pitch)];
+  canvas.dataset.orbitYaw = yaw.toFixed(3);
+  r.frame([{eye,at:[0,.47,0],fov:.74}],[.04,.047,.057],[.44,.38,.30],.85);
   frames++;
  };
  const cancel=()=>{cancelAnimationFrame(raf);raf=0;lastTick=0;lastDraw=0};
  const animate=ts=>{raf=0;if(dead||!visible||document.hidden||reduced())return;if(lastTick)t+=Math.min(.1,(ts-lastTick)/1000);lastTick=ts;if(!lastDraw||ts-lastDraw>=48){lastDraw=ts;draw()}raf=requestAnimationFrame(animate)};
  const sync=()=>{if(dead)return;if(!visible||document.hidden){cancel();return}if(reduced()){cancel();draw();return}if(!raf)raf=requestAnimationFrame(animate)};
+ const orbit = (horizontal, vertical) => {
+  manual = true;
+  yaw += horizontal;
+  pitch = Math.max(.18, Math.min(1.22, pitch + vertical));
+  if (reduced()) draw();
+ };
+ canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add('orbit-dragging');
+ }, listen);
+ canvas.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  orbit((drag.x - event.clientX) * .012, (event.clientY - drag.y) * .009);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+ }, listen);
+ const release = event => {
+  if (drag?.id !== event.pointerId) return;
+  drag = undefined;
+  canvas.classList.remove('orbit-dragging');
+ };
+ for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, release, listen);
+ canvas.addEventListener('keydown', event => {
+  const step = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, .13], ArrowDown: [0, -.13] }[event.key];
+  if (step) orbit(...step);
+  else if (event.key === 'Home') { yaw = .66; pitch = .46; orbit(0, 0); }
+  else return;
+  event.preventDefault();
+ }, listen);
  const intersection=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}):null;intersection?.observe(canvas);
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(visible&&!document.hidden&&reduced())draw()}):null;resize?.observe(canvas);
  const mutation=new MutationObserver(sync);mutation.observe(document.documentElement,{attributes:true,attributeFilter:['class']});mutation.observe(document.body,{attributes:true,attributeFilter:['class']});
  const scrollFallback=()=>{const box=canvas.getBoundingClientRect();visible=box.bottom>0&&box.top<innerHeight;sync()};
  if(!intersection)window.addEventListener('scroll',scrollFallback,{passive:true});
  document.addEventListener('visibilitychange',sync);media.addEventListener?.('change',sync);sync();
- return {kind:r.kind,get running(){return !!raf},get frames(){return frames},dispose(){if(dead)return;dead=true;cancel();intersection?.disconnect();resize?.disconnect();mutation.disconnect();document.removeEventListener('visibilitychange',sync);media.removeEventListener?.('change',sync);window.removeEventListener('scroll',scrollFallback);r.dispose()}};
+ return {kind:r.kind,get running(){return !!raf},get frames(){return frames},dispose(){if(dead)return;dead=true;cancel();listeners.abort();intersection?.disconnect();resize?.disconnect();mutation.disconnect();document.removeEventListener('visibilitychange',sync);media.removeEventListener?.('change',sync);window.removeEventListener('scroll',scrollFallback);r.dispose()}};
 }

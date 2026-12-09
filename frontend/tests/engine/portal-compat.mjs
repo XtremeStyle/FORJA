@@ -34,7 +34,7 @@ for (const name of requested) {
           if (path === '/') {
             if (await page.locator('#forja-opening').isVisible()) {
               assert.notEqual(width, 320);
-              await page.getByRole('button', { name: 'Omitir presentación' }).click();
+              await page.keyboard.press('Escape');
             }
             if (width === 320) assert.equal(await page.locator('.has-chapter-motion').count(), 0);
             else await page.locator('.has-chapter-motion main').waitFor();

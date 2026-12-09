@@ -52,11 +52,14 @@ try {
     await mobile.locator('#hero-title').waitFor();
     assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.equal(await mobile.locator('#forja-opening').isVisible(), false);
-    await mobile.getByRole('link', { name: 'Ver los chasis' }).click();
-    await mobile.waitForURL('**/#league');
+    assert.equal(await mobile.locator('#modos').count(), 0);
+    await mobile.getByRole('link', { name: 'Jugar como invitado' }).click();
+    await mobile.waitForURL('**/hub');
+    await mobile.locator('#league').waitFor();
     assert.equal(await mobile.locator('#league .robot-card').count(), 4);
     if (evidence) {
-      await mobile.evaluate(() => scrollTo(0, 0));
+      await mobile.goto(origin);
+      await mobile.locator('#hero-title').waitFor();
       await mobile.screenshot({ path: join(evidence, 'portada-movil.png'), fullPage: true });
     }
   } finally {

@@ -45,9 +45,9 @@ try {
   await page.locator('#service-code button').click();
   await page.locator('#ghost-practice').click();
   await page.locator('#battle').waitFor();
-  await page.waitForFunction(() => document.querySelector('#p2-hud [data-name]').textContent.includes('SOMBRA'));
+  await page.waitForFunction(() => document.querySelector('#p2-hud [data-name]').textContent.includes('ECO DE MANTENIMIENTO'));
   assert.deepEqual(errors, []);
-  console.log('PASS | Academy step debugging and saved drafts, real PostgreSQL progress and GHOST sparring');
+  console.log('PASS | Academy step debugging and saved drafts, real PostgreSQL progress and GHOST archive and Echo sparring');
 } finally {
   await browser.close();
 }

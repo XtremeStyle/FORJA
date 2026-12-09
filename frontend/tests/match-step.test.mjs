@@ -45,3 +45,24 @@ test('active match announces the surge transition and gives both pilots matching
  const steady=advanceActiveMatch(state,.02,{arena,getControls:()=>({throttle:0,turn:0,action:false,recover:false,boost:false})});
  assert.equal(steady.surgeChanged,null);
 });
+
+
+test('Kestrel sends a travelling pulse that hits at range or stops at a wall', () => {
+  function run(obstacles) {
+    const firing = pilot(0, { x: 0, z: -3, charge: .98 });
+    firing.m.kind = 'cannon';
+    const state = match({ bots: [firing, pilot(1, { x: 0, z: 2.3 })] });
+    const step = () => advanceActiveMatch(state, 1 / 60, {
+      arena: { obstacles },
+      getControls: bot => ({ throttle: 0, turn: 0, action: bot.i === 0, recover: false, boost: false }),
+    });
+    const release = step();
+    assert.equal(release.impacts.length, 0);
+    assert.deepEqual(release.launches, [{ pilotIndex: 0, kind: 'cannon' }]);
+    assert.equal(state.projectiles[0].kind, 'cannon');
+    for (let i = 0; i < 43; i++) step();
+    return state.bots[1].hp;
+  }
+  assert.equal(run([]), 87);
+  assert.equal(run([[0, 0, 2, .8]]), 100);
+});

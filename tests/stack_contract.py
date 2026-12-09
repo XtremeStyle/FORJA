@@ -7,6 +7,7 @@ import argparse
 import http.cookiejar
 import ipaddress
 import json
+import ssl
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
@@ -15,17 +16,19 @@ from uuid import uuid4
 
 def loopback_origin(value):
     parsed = urlsplit(value)
-    if parsed.scheme != 'http' or parsed.hostname not in ('127.0.0.1', 'localhost', '::1') or not parsed.port or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
-        raise argparse.ArgumentTypeError('Use an explicit HTTP loopback origin with port, without path.')
+    if parsed.scheme not in ('http', 'https') or parsed.hostname not in ('127.0.0.1', 'localhost', '::1') or not parsed.port or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        raise argparse.ArgumentTypeError('Use an explicit HTTP or HTTPS loopback origin with port, without path.')
     return value
 
 
 def review_origin(value):
     parsed = urlsplit(value)
-    if parsed.scheme != 'http' or not parsed.port or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+    if parsed.scheme not in ('http', 'https') or not parsed.port or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
         raise argparse.ArgumentTypeError('Use an explicit HTTP origin with port, without path.')
     if parsed.hostname in ('127.0.0.1', 'localhost', '::1'):
         return value
+    if parsed.scheme == 'https':
+        raise argparse.ArgumentTypeError('HTTPS test origins must be loopback.')
     try:
         address = ipaddress.ip_address(parsed.hostname)
     except ValueError as error:
@@ -39,10 +42,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', type=loopback_origin, default='http://127.0.0.1:8080')
     parser.add_argument('--origin', type=review_origin, default='http://localhost:4200')
+    parser.add_argument('--ca-cert', help='CA for a disposable HTTPS test certificate.')
     parser.add_argument('--adapter', choices=['spring-postgresql', 'java-jdbc-local'], default='spring-postgresql')
     parser.add_argument('--disposable', action='store_true', required=True, help='Confirm the DB is isolated and can be discarded.')
     args = parser.parse_args()
     count = 0
+    tls = ssl.create_default_context(cafile=args.ca_cert)
 
     def check(condition, name):
         nonlocal count
@@ -52,7 +57,8 @@ def main():
         print(f'PASS {count} | {name}', flush=True)
 
     def client():
-        return urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=tls),
+                                         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def call(c, path, method='GET', data=None, raw=None, csrf=True, origin=None, extra=None):
         headers = {'Accept': 'application/json', **(extra or {})}

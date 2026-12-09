@@ -51,6 +51,8 @@ curl --fail --silent --show-error --max-time 6 --cacert "$scratch/server.crt" "$
 printf '\n'
 docker exec "$database" psql -U forja -d forja -c 'SELECT version, success FROM flyway_schema_history ORDER BY installed_rank'
 
+python3 tests/stack_contract.py --base "$origin" --origin "$origin" --ca-cert "$scratch/server.crt" --disposable
+
 export FORJA_BROWSER_URL="$origin" FORJA_TEST_TLS=1
 if [[ -n ${FORJA_BROWSER_EVIDENCE_DIR:-} ]]; then
   export FORJA_BROWSER_EVIDENCE_DIR
@@ -65,6 +67,7 @@ fi
   node tests/engine/academy-browser.mjs
   node tests/engine/duel-browser.mjs
   node tests/engine/scene-browser.mjs
+  node tests/engine/audio-browser.mjs
   node tests/engine/browser-check.mjs
   node scripts/strict-tests.mjs tests/engine/render-adapter-browser.test.mjs
   npm run test:workshop-lifecycle

@@ -1,6 +1,6 @@
 # FORJA Bot League
 
-Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. Puedes jugar como invitado. La cuenta de piloto permite guardar diseños, sincronizar progreso y abrir duelos online.
+Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. La cuenta de piloto permite guardar diseños, sincronizar progreso y abrir duelos online.
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
@@ -16,7 +16,7 @@ Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. 
 
 ## Recorrido de evaluación
 
-- **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa. La consola de pista muestra cómo la banda sonora cambia de arreglo según el combate. En el hangar puedes explorar la terminal de mantenimiento.
+- **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa. La consola de pista muestra cómo la banda sonora cambia de arreglo según el combate. El visor del hangar gira con arrastre, flechas y la tecla Inicio para centrarlo. La terminal de mantenimiento de la campaña contiene una pista sobre un contrato sellado.
 - **Taller.** Personalización, prueba en vista 3D y descarga de los modelos de chasis.
 - **Academia.** Ordena bloques, ejecuta el circuito de corrido o paso a paso y corrige el bloque que provocó el fallo. El navegador guarda el borrador por circuito en la pestaña. Spring valida las completaciones guardadas.
 - **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
@@ -46,8 +46,12 @@ Arranca `docker compose up --build database api` y ejecuta `npm ci` y `npm start
 
 `scripts/check_release.sh` construye y verifica la imagen de publicación con HTTPS, PostgreSQL temporal y Chromium. Requiere Node 22, OpenSSL y las dependencias instaladas en `frontend`. GitHub Actions también ejecuta los controles de dependencias y las pruebas estrictas de Java y JavaScript.
 
+## Audio
+
+El juego sirve el motor FORJA Audio 1.4.0 desde `/assets/forja-audio/1.4.0/`. El manifiesto fija su SHA-256 y enumera nueve partituras y 42 efectos disponibles. La Arena prepara la pista durante la cuenta regresiva y suma capas conforme sube la presión del combate. Taller y Academia tienen música opcional. Si el navegador requiere interacción, la apertura intenta sonar con el primer gesto mientras sigue visible.
+
 ## Créditos
 
-La portada usa vistas renderizadas desde los GLB de la colección. Se regeneran con `node frontend/scripts/render-chassis.mjs` tras instalar las dependencias del frontend. La banda sonora procedural «Turno de colada» se reproduce con Web Audio. La fuente Barlow Condensed se sirve localmente bajo la [SIL Open Font License](frontend/public/assets/fonts/OFL-Barlow.txt).
+La portada usa vistas renderizadas desde los GLB de la colección. Se regeneran con `node frontend/scripts/render-chassis.mjs` tras instalar las dependencias del frontend. La fuente Barlow Condensed se sirve localmente bajo la [SIL Open Font License](frontend/public/assets/fonts/OFL-Barlow.txt).
 
 [XtremeStyle en GitHub](https://github.com/XtremeStyle)

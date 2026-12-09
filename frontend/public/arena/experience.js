@@ -104,9 +104,9 @@ export const CAMPAIGN_STAGES=Object.freeze([
  Object.freeze({name:'Campana de cierre',difficulty:'hard',arena:2,opponent:0,briefing:'Rechaza el contrato y disputa el cierre oficial contra ATLAS. Tu nombre ya figura en la lista de aspirantes por derecho propio.',victory:'La Fundición registra tu victoria en el acta oficial. El sindicato exige que la campana suene una sola vez.'})
 ]);
 const PACT_STAGE = Object.freeze({
- name:'La última cláusula',difficulty:'hard',arena:2,opponent:3,
- briefing:'La firma libera a la Sombra de la Fundición. Su máquina golpea antes de que empiece a sonar el eco.',
- victory:'La Sombra devuelve la firma tachada. Tu piloto conserva la victoria y el contrato queda sin efecto.'
+ name:'La última cláusula',difficulty:'hard',arena:0,opponent:3,
+ briefing:'Lucifer vuelve en el chasis F-09. Al perder blindaje, acorta la distancia y acelera sus embestidas.',
+ victory:'Lucifer deja la firma tachada. Tu piloto conserva la victoria y el contrato queda sin efecto.'
 });
 
 /** Personal story run. Results never grant XP, ranking, or inventory. */

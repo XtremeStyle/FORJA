@@ -1,6 +1,8 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService, friendlyError } from '../../core/session.service';
+import { mountChapterMotion } from '../../../../public/assets/chapter-motion.js';
+import { mountMenuMusic } from '../../shared/menu-music.js';
 import { ScrollMotionDirective } from '../../shared/motion';
 
 @Component({
@@ -8,7 +10,7 @@ import { ScrollMotionDirective } from '../../shared/motion';
   imports: [RouterLink, ScrollMotionDirective],
   templateUrl: './hub.html',
 })
-export class HubComponent implements OnInit {
+export class HubComponent implements OnInit, AfterViewInit {
   private readonly destroy = inject(DestroyRef);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
@@ -20,6 +22,14 @@ export class HubComponent implements OnInit {
   readonly hasPilot = computed(() => this.session.pilot() !== null);
   readonly pilotName = computed(() => this.session.pilot()?.handle ?? 'invitado');
   readonly pilotEmail = computed(() => this.session.pilot()?.email ?? 'Puedes crear una cuenta cuando quieras.');
+
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  ngAfterViewInit(): void {
+    const root = this.host.nativeElement;
+    this.destroy.onDestroy(mountChapterMotion(root));
+    this.destroy.onDestroy(mountMenuMusic(root));
+  }
 
   ngOnInit(): void {
     void this.refresh();

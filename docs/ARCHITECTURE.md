@@ -7,7 +7,7 @@
 - `chapter-motion.js` dirige el encuadre del arte a partir del desplazamiento. Solo observa capítulos visibles, cancela su trabajo al salir y deja una lectura normal con movimiento reducido. El código se comparte entre Angular y la vista de revisión. La apertura se muestra una vez por pestaña y se puede repetir desde la portada.
 - `furnace-trial.js` contiene las reglas del contrato opcional. `furnace-panel.js` presenta el estado y envía el resultado a la Arena. La mesa de relés solo ajusta el calor inicial de la primera ronda en la rama firmada y no asigna premios ni resultados del servidor.
 - Spring Boot publica el portal, la API y el WebSocket desde un origen. Los servicios validan identidad y reglas. Los repositorios JDBC usan PostgreSQL con Flyway. HSQLDB corresponde al adaptador local de revisión.
-- «Turno de colada» usa Web Audio y tres voces. Los impactos y los ataques cercanos alimentan un medidor que decae cuando la pelea se calma. El arreglo cambia de motivo y tempo al comenzar el siguiente compás. El volumen musical baja un instante en los impactos fuertes. El volumen de música baja durante la narración y el motor gráfico no depende del reloj de audio.
+- La Arena aplica histéresis a la presión de combate y mezcla cuatro capas de la pista con Web Audio. Las colisiones, las descargas y las habilidades emiten efectos dedicados.
 
 ## Identidad y sesiones
 
@@ -52,7 +52,7 @@ La ilustración SVG de Atlas es conceptual, no una captura 3D ni un plano físic
 
 `CareerService` consulta `CompletionStore` y `CareerStore` con el propietario resuelto por sesión. La misión elegible se deriva de un circuito específico o de los tres; `JdbcCareerStore` registra `(pilot_id,mission_id)` con PK/FK/CHECK (V5). Si el registro ya existe, devuelve un resultado idempotente. XP se deriva del catálogo de Academy, no de solicitudes o reclamos. `GET /api/career` expone el estado; `POST /api/career/claim` recibe únicamente `{mission}` y devuelve el estado actualizado. Seguridad Spring y preview usan el mismo servicio y reglas. La UI `career/` es una ruta estática, aún no un componente Angular.
 
-`AudioFX` (ES module) comparte un único contexto Web Audio por partida, mezcla efectos discretos y tres voces de banda sonora más un motor dinámico, aplica compresión y actualiza parámetros a 10 Hz sin modificar las reglas ni el timestep. La síntesis se genera en memoria, no descarga audio; límite de ocho grupos de sonidos y limpieza al destruir la partida. El narrador Web Speech es opt-in. La presentación de pilotos se activa solo por la cuenta regresiva existente. La revisión usa CPU/Web Audio offline para evidencias, no valida GPU real, altavoces ni voces instaladas.
+`AudioFX` traduce eventos de partida a la interfaz del paquete FORJA Audio. `frontend/public/assets/audio-session.js` mantiene un contexto Web Audio por documento, coordina cambios de escena y activa el modo de combate cuando la pista y los efectos están preparados. La física conserva el paso fijo.
 
 ## Etapa 06: interfaz de videojuego y equipamiento cosmético
 
@@ -71,7 +71,7 @@ Hosting: la única publicación Angular es `dist/forja/browser`. Auditoría de p
 
 V7 añade configuración de módulos por diseño con integridad referencial. El servidor valida identidad, presupuesto y desbloqueo; no se aceptan valores arbitrarios de atributos. Los módulos solo afectan el modo práctica. V8 amplía el conjunto permitido de desafíos de Academy preservando completaciones. `Challenge` y `VirtualProgram` (Java) comprueban el DSL de cuadrícula; `frontend/public/academy/challenges.js` simula el mismo contrato de forma local. `AcademyService` almacena únicamente completaciones verificadas y calcula XP/nivel; no recibe XP del cliente. El test de paridad usa el catálogo y las decisiones de los dos runtimes, no un parser compartido que oculte divergencias. Las instrucciones son abstractas y acotadas, sin evaluación de código arbitrario ni hardware.
 
-`frontend/src/app/shared/intro.js` crea la apertura como mejora progresiva: animación CSS de 2,7 s, chispas acotadas y limpieza al terminar. `synthesizeOpening` genera PCM mono determinista de 64.800 muestras a 24 kHz, solo por gesto, sin audio ni vídeo descargados. El control del diálogo y la liberación de recursos conservan la omisión, Escape y movimiento reducido. El MP4 y las capturas se mantienen en evidence, fuera de public/dist. El motor gráfico definitivo continúa pendiente.
+`frontend/src/app/shared/intro.js` coordina la animación CSS de 2,7 s, 24 chispas temporales y el efecto `door` del paquete. Intenta usar Web Audio al montar la portada y vuelve a intentarlo con el primer gesto mientras la apertura siga visible.
 
 
 ## Championship (0.11, migration V9)
@@ -98,3 +98,14 @@ Rank by solved descending, totalSteps ascending; handle key sorts equal scores d
 ## Etapa 13: desacoplamiento del motor (propuesta)
 
 El núcleo de juego debe aislar contratos de render y física, preservando módulos de negocio Java. Ver `ENGINE_DECISION.md`: comparar PlayCanvas/Rapier, PlayCanvas/Ammo y Three.js/Rapier en Omarchy; solo un renderer y un motor físico por build. No implementados ni medidos aquí. Se preservan las vistas y el motor de revisión.
+
+
+## Entrada, visor y Fundición IX
+
+La portada muestra las acciones de acceso. El Centro de juego contiene los capítulos cuyo encuadre sigue el desplazamiento. El sonido de las puertas y la música original del menú se preparan automáticamente. Si el navegador suspende Web Audio, el primer gesto normal permite reproducirlo. La preferencia de movimiento reducido mantiene las vistas estáticas.
+
+El visor de Arena y Taller mantiene el tamaño de su cuadro CSS y ajusta la cámara a la proporción disponible. La captura de puntero permite arrastrar la órbita. Las flechas cambian el ángulo y la tecla Inicio vuelve al encuadre inicial.
+
+Kestrel y Harrier emiten pulsos en la simulación local. Los pulsos ordinarios siguen el rumbo de salida, los guiados giran con un límite y ambos se extinguen al llegar a un obstáculo o al fin de su duración. Las colisiones actualizan la misma salud y las mismas estadísticas que los contactos de otros chasis. Las reglas de combate online siguen en el servidor.
+
+La terminal de mantenimiento otorga el sello IX. En el capítulo final, el sello abre el contrato de Lucifer. El duelo previo cambia el calor inicial de la primera ronda. La IA de Lucifer persigue y carga siguiendo su propio estado, con un amago en la tercera fase.

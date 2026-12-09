@@ -1,0 +1,46 @@
+export type TrackId='main-theme'|'contract'|'academy'|'workshop'|'arena'|'critical'|'boss'|'victory'|'defeat';
+export type Layer='drums'|'bass'|'guitars'|'atmosphere';
+export type SfxId='light-impact'|'robot-impact'|'critical-impact'|'armor-hit'|'blocked'|'footstep'|'combo-impact'|'uppercut'|'slam'|'shield-break'|'ricochet'|'landing'|'debris'|'servo'|'motor-start'|'dash'|'shutdown'|'door'|'motor-stop'|'hydraulics'|'charge'|'energy-release'|'repair'|'scanner'|'reactor-idle'|'overheat'|'low-health'|'round-start'|'countdown'|'ui-select'|'ui-confirm'|'ui-error'|'victory-sting'|'defeat-sting'|'contract-stamp'|'unlock'|'menu-open'|'menu-close'|'tape-glitch'|'contract-whisper'|'signal-loss'|'heartbeat';
+export type Progress={layer:Layer;completed:number;total:number};
+export type Options={masterVolume?:number;musicVolume?:number;sfxVolume?:number;sampleRate?:number;maxVoices?:number;cacheLimitBytes?:number};
+export const TRACKS:Readonly<Record<TrackId,Readonly<{title:string;bpm:number;bars:number;tonic:number;character:string;progress:readonly number[];variant:number}>>>;
+export type SceneId='menu'|'contract'|'academy'|'workshop'|'arena'|'critical'|'boss'|'victory'|'defeat';
+export const SCENES:Readonly<Record<SceneId,Readonly<{track:TrackId;loop:boolean;intensity:number}>>>;
+export const LAYERS:readonly Layer[];
+export const SFX:Readonly<Record<SfxId,string>>;
+export const RENDER_RATE:number;
+export const MAX_SFX_VOICES:number;
+export function loopSeconds(id:TrackId):number;
+export function layerLevels(intensity:number,id?:TrackId):Record<Layer,number>;
+export function renderStems(id:TrackId,options?:{sampleRate?:number;onProgress?:(p:Progress)=>void}):Promise<Record<Layer,AudioBuffer>>;
+export function renderPreview(id:TrackId,options?:{intensity?:number;volume?:number;sampleRate?:number}):Promise<AudioBuffer>;
+export function renderArrangement(id:TrackId,options?:{passes?:number;volume?:number;sampleRate?:number}):Promise<AudioBuffer>;
+export function audioBufferToWav(buffer:AudioBuffer):ArrayBuffer;
+export class ForjaAudio {
+ constructor(options?:Options);
+ initialize():Promise<this>;
+ prepareMusic(id:TrackId,options?:{onProgress?:(p:Progress)=>void}):Promise<{id:TrackId;duration:number;bytes:number}>;
+ playMusic(id:TrackId,options?:{intensity?:number;loop?:boolean;fade?:number;onProgress?:(p:Progress)=>void}):Promise<boolean>;
+ stopMusic(fade?:number):void;
+ setIntensity(value:number):void;
+ setLayerVolume(layer:Layer,value:number):void;
+ resetLayers():void;
+ setMasterVolume(v:number):void;
+ setMusicVolume(v:number):void;
+ setSfxVolume(v:number):void;
+ preloadEffects():number;
+ beginCombat(options?:{tracks?:TrackId[]}):ReturnType<ForjaAudio['getDiagnostics']>;
+ endCombat():void;
+ isMusicPrepared(id:TrackId):boolean;
+ releaseMusic(id:TrackId):boolean;
+ setDucking(value:number):void;
+ setListener(options?:{position?:[number,number,number];forward?:[number,number,number];up?:[number,number,number]}):void;
+ playSFX(id:SfxId,options?:{volume?:number;pan?:number;rate?:number;position?:[number,number,number];spatialModel?:'equalpower'|'HRTF'}):boolean;
+ getAnalyser():AnalyserNode|null;
+ getDiagnostics():{state:string;track:TrackId|null;intensity:number;activeSfx:number;maxSfxVoices:number;cacheLimitBytes:number;ducking:number;cachedTracks:TrackId[];cachedMusicBytes:number;cachedSfxBytes:number;musicSources:number;sampleRate:number|null;renderSampleRate:number;pendingTracks:number;combatMode:boolean;protectedTracks:TrackId[];effectsPrepared:number;baseLatencySeconds:number|null;outputLatencySeconds:number|null;droppedSfx:number;blockedColdRequests:number;sfxCalls:number;sfxSchedulingMaxMs:number;sfxSchedulingTotalMs:number};
+ suspend():Promise<void>;
+ resume():Promise<this>;
+ dispose():Promise<void>;
+}
+
+export const VERSION: "1.4.0";

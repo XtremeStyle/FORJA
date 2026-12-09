@@ -56,11 +56,11 @@ test('KO, overturn, cooldown and uncharged action suppress each pilot independen
 
 const stateful=(i,values={})=>({i,vx:0,vy:0,vz:0,charge:.8,cd:0,active:0,roll:0,hit:0,impactFlash:0,combo:0,comboTime:0,...bot(),...values});
 
-test('selected contact applies damage, impulses, lockouts and hit statistics',()=>{
+test('rammer contact trades longer cooldown for its stronger straight impulse',()=>{
  const attacker=stateful(0),defender=stateful(1),stats=[{hits:0,damage:0,bestCombo:0},{hits:0,damage:0,bestCombo:0}];
  const result=applyMeleeContact(attacker,defender,stats,0,{nx:1,nz:0},1);
- assert.equal(defender.hp,80);assert.equal(defender.vx,3.8);assert.equal(attacker.vx,-1.3);
- assert.equal(attacker.charge,0);assert.equal(attacker.cd,.78);assert.equal(attacker.active,1);
+ assert.equal(defender.hp,80);assert.equal(defender.vx,6.2);assert.equal(attacker.vx,-1.3);
+ assert.equal(attacker.charge,0);assert.equal(attacker.cd,1.05);assert.equal(attacker.active,1);
  assert.equal(defender.hit,.25);assert.equal(defender.impactFlash,.5);assert.equal(defender.roll,.23);
  assert.equal(stats[0].hits,1);assert.equal(stats[0].damage,20);assert.equal(attacker.combo,1);assert.equal(attacker.comboTime,10);
  assert.equal(result.skillTriggered,false);assert.equal(result.oldStage,0);
@@ -88,4 +88,15 @@ test('guided missile follows the heavy impact rules by damage threshold',()=>{
  const missile=bot({m:{damage:20,kind:'missile'}});
  const outcome=resolveMeleeImpact(missile,bot({hp:50}));
  assert.equal(outcome.damage,20);assert.equal(outcome.heavy,true);assert.equal(outcome.flipDuration,0);
+});
+
+
+test('Céfiro lifts for less time while the horizontal bar throws sideways', () => {
+ const target = stateful(1);
+ const scaled = resolveMeleeImpact(bot({ m: { damage: 15, kind: 'flipper', id: 'cefiro' } }), target);
+ assert.equal(scaled.flipDuration, 1.55);
+ const stats = [{ hits: 0, damage: 0 }, { hits: 0, damage: 0 }];
+ applyMeleeContact(stateful(0, { m: { damage: 15, kind: 'horizontal' } }), target, stats, 0, { nx: 1, nz: 0 }, 1);
+ assert.equal(target.vx, 3.8);
+ assert.equal(target.vz, 2.6);
 });
