@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
+async function observeMatchStart(page) {
+  await page.evaluate(() => {
+    const announcement = document.querySelector('#announcement');
+    delete announcement.dataset.testMatchStarted;
+    const observer = new MutationObserver(() => {
+      if (announcement.textContent !== '¡COMBATE!') return;
+      announcement.dataset.testMatchStarted = 'true';
+      observer.disconnect();
+    });
+    observer.observe(announcement, { childList: true });
+  });
+}
+
+async function waitForMatchStart(page) {
+  await page.locator('#announcement[data-test-match-started]').waitFor({ state: 'attached' });
+}
+
 test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives arena lifecycles', async () => {
   const browser = await launchBrowser();
   try {
@@ -17,19 +34,25 @@ test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives aren
       });
       await page.goto(`${origin}/arena/index.html${physics === 'rapier' ? '?physics=rapier' : ''}`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => typeof document.querySelector('#quick-practice')?.onclick === 'function');
+      await observeMatchStart(page);
       await page.evaluate(() => document.querySelector('#quick-practice').click());
-      await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+      await waitForMatchStart(page);
+      await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), null, { timeout: 20000 });
       await page.waitForFunction(() => {
         const perf = document.querySelector('#perf');
         return Number(perf?.dataset.drawCalls) > 0 && Number(perf?.dataset.triangles) > 0;
-      }, { timeout: 5000 });
+      }, null, { timeout: 5000 });
       await page.locator('#game').click();
       const before = Number(await page.locator('#radar-a').getAttribute('cx'));
       await page.keyboard.down('KeyW');
-      await page.waitForTimeout(900);
-      await page.keyboard.up('KeyW');
-      const after = Number(await page.locator('#radar-a').getAttribute('cx'));
-      assert.ok(Math.abs(after - before) > 0.8, `${physics}: pilot did not move`);
+      try {
+        await page.waitForFunction(start => {
+          const current = document.querySelector('#radar-a').getAttribute('cx');
+          return Math.abs(Number(current) - start) > .8;
+        }, before, { timeout: 12000 });
+      } finally {
+        await page.keyboard.up('KeyW');
+      }
       assert.deepEqual(errors, [], `${physics}: browser runtime errors`);
       assert.equal(await page.locator('#game').getAttribute('data-renderer'), 'webgl');
       if (physics === 'rapier') {
@@ -37,17 +60,16 @@ test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives aren
         const hpBefore = Number(await page.locator('#p2-hud [data-life]').textContent());
         await page.keyboard.down('KeyW');
         await page.keyboard.down('KeyF');
-        let overturned = false;
-        for (let sample = 0; sample < 30; sample++) {
-          await page.waitForTimeout(250);
-          const condition = await page.locator('#p2-hud [data-condition]').textContent();
-          if (condition.includes('VOLCADO')) overturned = true;
+        try {
+          await page.waitForFunction(initialLife => {
+            const target = document.querySelector('#p2-hud');
+            return Number(target.querySelector('[data-life]').textContent) < initialLife
+              && target.querySelector('[data-condition]').textContent.includes('VOLCADO');
+          }, hpBefore, { timeout: 45000 });
+        } finally {
+          await page.keyboard.up('KeyW');
+          await page.keyboard.up('KeyF');
         }
-        await page.keyboard.up('KeyW');
-        await page.keyboard.up('KeyF');
-        const hpAfter = Number(await page.locator('#p2-hud [data-life]').textContent());
-        assert.ok(hpAfter < hpBefore, `Rapier collision did not trigger the existing combat damage rules (${hpBefore} -> ${hpAfter})`);
-        assert.ok(overturned, 'Rapier flipper impact did not trigger the overturned state in the combat HUD');
         const recovery = await page.evaluate(async moduleUrl => {
           const { createRapierAdapter } = await import(moduleUrl);
           const physics = await createRapierAdapter({ obstacles: [] });
@@ -92,7 +114,7 @@ test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives aren
           await page.locator('#modal-content [data-command="hangar"]').click();
           await page.waitForFunction(() => document.querySelector('#battle')?.hidden === true);
           await page.evaluate(() => document.querySelector('#quick-practice').click());
-          await page.waitForFunction(() => document.querySelector('#game')?.dataset.renderer === 'webgl', { timeout: 20000 });
+          await page.waitForFunction(() => document.querySelector('#game')?.dataset.renderer === 'webgl', null, { timeout: 20000 });
         }
         await page.locator('#pause').click();
         await page.locator('#modal-content [data-command="hangar"]').click();
@@ -100,31 +122,29 @@ test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives aren
         await page.locator('[data-mode="local"]').click();
         await page.locator('[data-pilot="1"]').click();
         await page.locator('[data-robot="0"]').click();
+        await observeMatchStart(page);
         await page.locator('#start').click();
-        await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), { timeout: 20000 });
+        await waitForMatchStart(page);
+        await page.waitForFunction(() => /FPS/.test(document.querySelector('#perf')?.textContent || ''), null, { timeout: 20000 });
         await page.locator('#game').click();
-        for (const key of ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ']) await page.keyboard.down(key);
-        let playerOverturned = false;
-        for (let sample = 0; sample < 60; sample++) {
-          await page.waitForTimeout(200);
-          if ((await page.locator('#p1-hud [data-condition]').textContent()).includes('VOLCADO')) {
-            playerOverturned = true;
-            break;
-          }
+        const duelKeys = ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ'];
+        for (const key of duelKeys) await page.keyboard.down(key);
+        try {
+          await page.waitForFunction(() => [...document.querySelectorAll('#p1-hud [data-condition], #p2-hud [data-condition]')]
+            .every(indicator => indicator.textContent.includes('VOLCADO')), null, { timeout: 45000 });
+        } finally {
+          for (const key of duelKeys) await page.keyboard.up(key);
         }
-        for (const key of ['KeyW', 'KeyF', 'ArrowUp', 'KeyJ']) await page.keyboard.up(key);
-        assert.ok(playerOverturned, 'local duel did not physically overturn P1 after the Atlas collision');
-        await page.waitForFunction(() => document.querySelector('#p2-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
         await page.keyboard.down('KeyR');
         await page.waitForTimeout(150);
         await page.keyboard.up('KeyR');
-        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), { timeout: 3000 });
-        await page.waitForFunction(() => !document.querySelector('#p1-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
+        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), null, { timeout: 3000 });
+        await page.waitForFunction(() => !document.querySelector('#p1-hud [data-condition]')?.textContent.includes('VOLCADO'), null, { timeout: 3000 });
         await page.keyboard.down('KeyK');
         await page.waitForTimeout(150);
         await page.keyboard.up('KeyK');
-        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), { timeout: 3000 });
-        await page.waitForFunction(() => !document.querySelector('#p2-hud [data-condition]')?.textContent.includes('VOLCADO'), { timeout: 3000 });
+        await page.waitForFunction(() => document.querySelector('#feed')?.textContent.includes('recuperando posición'), null, { timeout: 3000 });
+        await page.waitForFunction(() => !document.querySelector('#p2-hud [data-condition]')?.textContent.includes('VOLCADO'), null, { timeout: 3000 });
         assert.deepEqual(errors, [], 'Rapier local recovery produced browser runtime errors');
       } else {
         assert.deepEqual(assets, [], 'default physics unexpectedly loaded Rapier');

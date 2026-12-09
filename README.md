@@ -2,6 +2,8 @@
 
 Proyecto académico de Aulas de Ciudad. FORJA reúne una liga de robots virtuales, un taller de chasis y una academia de programación. El visitante puede jugar sin cuenta. El acceso de piloto habilita diseños guardados, progreso y duelos por código de sala.
 
+![Portada de FORJA con el chasis Atlas en el hangar](docs/media/forja-portada.png)
+
 ## Inicio rápido
 
 Requiere Docker con Compose y conexión a internet para la primera compilación.

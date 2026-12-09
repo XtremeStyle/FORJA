@@ -9,7 +9,11 @@ test('Workshop disposes and recreates its 3D preview across ten hub cycles', asy
     const errors = [];
     page.on('pageerror', error => errors.push(`page: ${error.message}`));
     page.on('console', message => {
-      if (message.type() === 'error' && !message.text().includes('401 (Unauthorized)')) errors.push(`console: ${message.text()}`);
+      if (message.type() !== 'error') return;
+      // The response observer below classifies HTTP failures by status and endpoint.
+      if (!message.text().startsWith('Failed to load resource: the server responded with a status of ')) {
+        errors.push(`console: ${message.text()}`);
+      }
     });
     page.on('response', response => {
       const path = new URL(response.url()).pathname;
