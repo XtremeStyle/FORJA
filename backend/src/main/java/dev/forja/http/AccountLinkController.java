@@ -2,11 +2,12 @@ package dev.forja.http;
 
 import dev.forja.auth.AccountLinkService;
 import dev.forja.auth.AttemptLimiter;
-import dev.forja.auth.AuthService;
+import dev.forja.auth.Pilot;
 import dev.forja.auth.Rules;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,14 +22,10 @@ public class AccountLinkController {
     public record Confirmation(String token) {}
 
     private final AccountLinkService accounts;
-    private final AuthService auth;
-    private final SessionCookies cookies;
     private final AttemptLimiter limit;
 
-    public AccountLinkController(AccountLinkService accounts, AuthService auth, SessionCookies cookies, Clock clock) {
+    public AccountLinkController(AccountLinkService accounts, Clock clock) {
         this.accounts = accounts;
-        this.auth = auth;
-        this.cookies = cookies;
         this.limit = new AttemptLimiter(clock, 6, 900_000);
     }
 
@@ -52,10 +49,9 @@ public class AccountLinkController {
 
     @PostMapping("/request-verification")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void requestVerification(HttpServletRequest request) {
-        String session = cookies.read(request);
-        limit.check("verification:" + auth.me(session).id());
-        accounts.requestVerification(session);
+    public void requestVerification(@AuthenticationPrincipal Pilot pilot) {
+        limit.check("verification:" + pilot.id());
+        accounts.requestVerification(pilot);
     }
 
     @PostMapping("/verify")

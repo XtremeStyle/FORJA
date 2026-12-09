@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
-const origin = process.env.FORJA_BROWSER_URL || 'http://localhost:4200';
 const evidence = process.env.FORJA_BROWSER_EVIDENCE_DIR;
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: '/usr/bin/chromium',
-  args: ['--use-gl=angle', '--use-angle=' + (process.env.FORJA_BROWSER_ANGLE || 'swiftshader'), '--enable-unsafe-swiftshader'],
-});
+const browser = await launchBrowser();
 const screens = [
   ['arena', '/arena/index.html'],
   ['workshop', '/workshop/index.html'],
@@ -25,6 +20,7 @@ try {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const mobile = reducedMotion === 'reduce';
     const context = await browser.newContext({
+      ...contextOptions,
       reducedMotion,
       viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
       isMobile: mobile,

@@ -1,7 +1,8 @@
 package dev.forja.http;
 
 import dev.forja.online.DuelService;
-import java.security.Principal;
+import dev.forja.auth.Pilot;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import java.util.Locale;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,13 +21,13 @@ public class DuelController {
     }
 
     @PostMapping("/create")
-    public DuelService.Seat create(Principal pilot) {
-        return duels.create(pilot.getName());
+    public DuelService.Seat create(@AuthenticationPrincipal Pilot pilot) {
+        return duels.create(pilot.id());
     }
 
     @PostMapping("/join")
-    public DuelService.Seat join(Principal pilot, @RequestBody Invitation invitation) {
+    public DuelService.Seat join(@AuthenticationPrincipal Pilot pilot, @RequestBody Invitation invitation) {
         var code = invitation.code() == null ? "" : invitation.code().strip().toUpperCase(Locale.ROOT);
-        return duels.join(pilot.getName(), code);
+        return duels.join(pilot.id(), code);
     }
 }

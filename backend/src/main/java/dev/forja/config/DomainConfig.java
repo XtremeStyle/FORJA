@@ -34,8 +34,8 @@ public class DomainConfig {
     @Bean ChampionshipService championshipService(AuthService auth,ChampionshipStore store,Clock clock){return new ChampionshipService(auth,store,clock);}
     @Bean StoryService storyService(AuthService auth,DataSource ds){return new StoryService(auth,new JdbcStoryStore(ds::getConnection));}
     @Bean DuelService duelService(Clock clock){return new DuelService(clock);}
-    @Bean AccountLinkService accountLinkService(AuthStore store,AuthService auth,DataSource ds,AccountMailDelivery delivery,Clock clock){
-        return new AccountLinkService(store,auth,new AccountLinkStore(ds::getConnection),delivery,clock);
+    @Bean AccountLinkService accountLinkService(AuthStore store,DataSource ds,AccountMailDelivery delivery,Clock clock){
+        return new AccountLinkService(store,new AccountLinkStore(ds::getConnection),delivery,clock);
     }
     @Bean AttemptLimiter attemptLimiter(Clock clock){return new AttemptLimiter(clock,12,60_000);}
 }

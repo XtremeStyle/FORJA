@@ -2,10 +2,10 @@ package dev.forja.config;
 
 import dev.forja.http.SessionCookies;
 import dev.forja.online.DuelSocket;
-import java.util.Arrays;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpRequest;
@@ -24,10 +24,18 @@ public class DuelSocketConfig implements WebSocketConfigurer {
     private final SessionCookies cookies;
     private final String[] origins;
 
-    public DuelSocketConfig(DuelSocket socket, SessionCookies cookies, @Value("${forja.public-origin}") String origins) {
+    public DuelSocketConfig(DuelSocket socket, SessionCookies cookies, DeploymentSettings settings) {
         this.socket = socket;
         this.cookies = cookies;
-        this.origins = Arrays.stream(origins.split(",")).map(String::strip).filter(s -> !s.isEmpty()).toArray(String[]::new);
+        this.origins = settings.origins().toArray(String[]::new);
+    }
+
+    // Database validation may block while a remote database wakes up.
+    @Bean(defaultCandidate = false)
+    ThreadPoolTaskScheduler duelSessionScheduler() {
+        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setThreadNamePrefix("duel-session-");
+        return scheduler;
     }
 
     @Override

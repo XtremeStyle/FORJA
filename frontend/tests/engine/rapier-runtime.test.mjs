@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chromium } from 'playwright-core';
-
-const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
-const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
 test('Rapier is opt-in, moves, overturns, recovers at any yaw, and survives arena lifecycles', async () => {
-  const browser = await chromium.launch({ headless: true, executablePath,
-    args: ['--use-gl=swiftshader', '--enable-webgl', '--no-sandbox'] });
+  const browser = await launchBrowser();
   try {
     for (const physics of ['rapier', 'default']) {
-      const page = await browser.newPage();
+      const page = await browser.newPage(contextOptions);
       const errors = [], assets = [];
       let rapierAdapterUrl = '';
       page.on('pageerror', error => errors.push(error.message));

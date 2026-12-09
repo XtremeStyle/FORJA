@@ -1,6 +1,10 @@
 # FORJA Bot League — instructions for contributors and Codex
 
-Read `CODEX_START_HERE.md`, `docs/ENGINE_DECISION.md`, `docs/AULAS_DE_CIUDAD.md`, `docs/CODEX_HANDOFF.md`, `docs/DEVELOPER_CONTEXT.md`, `docs/QUALITY_GATES.md`, `docs/ARCHITECTURE.md` and `README.md` before making changes. This is the cumulative 0.13.0 local review checkpoint, not a deployed release. Preserve working behavior and all cumulative tests.
+## FORJA FINAL VER
+
+Use the root README, `docs/EVALUACION.md`, `docs/DEPLOY.md` and `SECURITY.md` for the current project. The release stack is Angular, Java 21, Spring Boot 4.2 and PostgreSQL 17 in a single-origin image. Run `scripts/check_release.sh` for container acceptance. Historical checkpoints below describe their original state. The private context, transfer manifest and local evidence stay outside source control.
+
+Read `CODEX_START_HERE.md`, `docs/ENGINE_DECISION.md`, `docs/AULAS_DE_CIUDAD.md`, `docs/CODEX_HANDOFF.md`, `docs/QUALITY_GATES.md`, `docs/ARCHITECTURE.md` and `README.md` before making changes. This is the cumulative 0.13.0 local review checkpoint, not a deployed release. Preserve working behavior and all cumulative tests.
 
 ## Primary goals
 - FORJA first: an immersive browser-based virtual robot competition and creation platform. Arena, Workshop, Academy and Career share identity and persistence; a multi-game entertainment hub is a later expansion, not a reason to dilute FORJA.

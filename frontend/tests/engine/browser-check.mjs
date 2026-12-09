@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright-core';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
-const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
-const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium';
-const browser = await chromium.launch({ headless: true, executablePath, args: ['--use-gl=swiftshader', '--enable-webgl', '--no-sandbox'] });
+const browser = await launchBrowser();
 const results = [];
 const evidenceDir = resolve(process.env.FORJA_BROWSER_EVIDENCE_DIR || '../docs/evidence/0.16/browser');
 mkdirSync(evidenceDir, { recursive: true });
@@ -16,7 +14,7 @@ try {
       ['mobile-portrait', { width: 390, height: 844, isMobile: true, hasTouch: true }],
       ['mobile-landscape', { width: 844, height: 390, isMobile: true, hasTouch: true }],
     ]) {
-      const page = await browser.newPage({ viewport });
+      const page = await browser.newPage({ ...contextOptions, viewport });
       const touchSession = device.startsWith('mobile') ? await page.context().newCDPSession(page) : null;
       if (touchSession) await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       const errors = [], failedAssets = [];
@@ -31,9 +29,9 @@ try {
       assert.equal(await page.locator('#telemetry').getAttribute('aria-expanded'), compactTelemetry ? 'false' : 'true', `${device} ${renderer}: telemetry control state not announced`);
       if (device === 'desktop') {
         await page.setViewportSize({ width: 390, height: 844 });
-        assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), 'collapsed', `${renderer}: HUD did not compact when viewport narrowed`);
+        await page.locator('#battle-hud-details[data-telemetry=collapsed]').waitFor({ state: 'attached' });
         await page.setViewportSize(viewport);
-        assert.equal(await page.locator('#battle-hud-details').getAttribute('data-telemetry'), 'expanded', `${renderer}: HUD did not restore desktop telemetry after resize`);
+        await page.locator('#battle-hud-details[data-telemetry=expanded]').waitFor({ state: 'attached' });
       }
       if (device.startsWith('mobile')) {
         await page.locator('#settings').click();

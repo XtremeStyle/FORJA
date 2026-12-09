@@ -19,31 +19,55 @@ function exportModel(model) {
   const chunks = [];
   let size = 0;
 
-  function attributesFor(shape) {
+  function addBufferView(bytes, target, byteStride) {
+    const bufferView = gltf.bufferViews.length;
+    gltf.bufferViews.push({ buffer: 0, byteOffset: size, byteLength: bytes.length, target, byteStride });
+    const padding = Buffer.alloc((4 - bytes.length % 4) % 4);
+    chunks.push(bytes, padding);
+    size += bytes.length + padding.length;
+    return bufferView;
+  }
+
+  function geometryFor(shape) {
     if (geometry.has(shape)) return geometry.get(shape);
     const data = meshData[shape];
-    const bytes = Buffer.alloc(data.length * 4);
+    const vertices = [];
+    const indices = Buffer.alloc(data.length / 3);
+    const lookup = new Map();
     const min = [Infinity, Infinity, Infinity];
     const max = [-Infinity, -Infinity, -Infinity];
-    data.forEach((value, index) => {
-      bytes.writeFloatLE(value, index * 4);
-      const axis = index % 6;
-      if (axis < 3) {
-        min[axis] = Math.min(min[axis], value);
-        max[axis] = Math.max(max[axis], value);
+
+    for (let offset = 0; offset < data.length; offset += 6) {
+      const vertex = data.slice(offset, offset + 6).map(Math.fround);
+      const key = vertex.join(',');
+      if (!lookup.has(key)) {
+        lookup.set(key, vertices.length / 6);
+        vertices.push(...vertex);
+        for (let axis = 0; axis < 3; axis++) {
+          min[axis] = Math.min(min[axis], vertex[axis]);
+          max[axis] = Math.max(max[axis], vertex[axis]);
+        }
       }
-    });
-    const bufferView = gltf.bufferViews.length;
-    gltf.bufferViews.push({ buffer: 0, byteOffset: size, byteLength: bytes.length, byteStride: 24, target: 34962 });
-    chunks.push(bytes);
-    size += bytes.length;
-    const accessor = { bufferView, componentType: 5126, count: data.length / 6, type: 'VEC3' };
-    const ids = {
-      POSITION: gltf.accessors.push({ ...accessor, byteOffset: 0, min, max }) - 1,
-      NORMAL: gltf.accessors.push({ ...accessor, byteOffset: 12 }) - 1,
+      indices.writeUInt16LE(lookup.get(key), offset / 3);
+    }
+
+    const bytes = Buffer.alloc(vertices.length * 4);
+    vertices.forEach((value, index) => bytes.writeFloatLE(value, index * 4));
+    const accessor = {
+      bufferView: addBufferView(bytes, 34962, 24), componentType: 5126,
+      count: vertices.length / 6, type: 'VEC3',
     };
-    geometry.set(shape, ids);
-    return ids;
+    const reference = {
+      attributes: {
+        POSITION: gltf.accessors.push({ ...accessor, byteOffset: 0, min, max }) - 1,
+        NORMAL: gltf.accessors.push({ ...accessor, byteOffset: 12 }) - 1,
+      },
+      indices: gltf.accessors.push({
+        bufferView: addBufferView(indices, 34963), componentType: 5123, count: data.length / 6, type: 'SCALAR',
+      }) - 1,
+    };
+    geometry.set(shape, reference);
+    return reference;
   }
 
   robot({ draw(shape, matrix, color, glow, opacity = 1) {
@@ -60,7 +84,7 @@ function exportModel(model) {
     const meshKey = shape + key;
     if (!meshes.has(meshKey)) {
       meshes.set(meshKey, gltf.meshes.push({
-        primitives: [{ attributes: attributesFor(shape), material: materials.get(key) }],
+        primitives: [{ ...geometryFor(shape), material: materials.get(key) }],
       }) - 1);
     }
     const node = gltf.nodes.push({ mesh: meshes.get(meshKey), matrix: Array.from(matrix) }) - 1;

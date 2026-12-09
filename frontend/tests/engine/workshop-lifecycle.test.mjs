@@ -1,18 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
-
-const origin = process.env.FORJA_BROWSER_URL || 'http://127.0.0.1:4200';
-const executablePath = process.env.FORJA_CHROMIUM_PATH || '/usr/bin/chromium';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
 test('Workshop disposes and recreates its 3D preview across ten hub cycles', async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath,
-    args: ['--use-gl=swiftshader', '--enable-webgl', '--no-sandbox'],
-  });
+  const browser = await launchBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ ...contextOptions, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(`page: ${error.message}`));
     page.on('console', message => {
@@ -32,7 +25,7 @@ test('Workshop disposes and recreates its 3D preview across ten hub cycles', asy
       await page.waitForURL('**/workshop/index.html');
       await page.locator('#session-title').waitFor({ state: 'visible' });
       await page.waitForFunction(() => ['MODELO 3D', 'ILUSTRACIÓN DE RESPALDO'].includes(document.querySelector('#renderer')?.textContent));
-      assert.equal(await page.locator('#chassis button').count(), 4, `cycle ${cycle}: chassis list was not restored`);
+      assert.equal(await page.locator('#chassis button').count(), 10, `cycle ${cycle}: chassis list was not restored`);
       assert.equal(await page.locator('#slots .slot').count(), 5, `cycle ${cycle}: garage slots were not restored`);
       assert.equal(await page.locator('#model').count(), 1, `cycle ${cycle}: duplicate preview canvas`);
       await page.locator('header nav a[href="/hub"]').click();

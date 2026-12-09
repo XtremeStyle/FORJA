@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
-const origin = process.env.FORJA_BROWSER_URL || 'http://localhost:4200';
 const evidence = process.env.FORJA_BROWSER_EVIDENCE_DIR;
-const browser = await chromium.launch({
-  executablePath: '/usr/bin/chromium',
-  headless: true,
-  args: ['--use-gl=angle', '--use-angle=' + (process.env.FORJA_BROWSER_ANGLE || 'swiftshader'), '--enable-unsafe-swiftshader'],
-});
+const browser = await launchBrowser();
 
 const post = (context, path, data) => context.request.post(origin + path, {
   data,
@@ -17,7 +12,7 @@ const post = (context, path, data) => context.request.post(origin + path, {
 });
 
 async function pilot(options = {}) {
-  const context = await browser.newContext(options);
+  const context = await browser.newContext({ ...contextOptions, ...options });
   const handle = 'Duel' + randomUUID().replaceAll('-', '').slice(0, 12);
   const password = 'Duel-' + randomUUID();
   assert.equal((await post(context, '/api/auth/register', {
@@ -56,7 +51,7 @@ async function enter(page, code) {
 }
 
 try {
-  const guest = await browser.newContext();
+  const guest = await browser.newContext(contextOptions);
   assert.equal((await post(guest, '/api/duel/create', {})).status(), 401);
   const first = await pilot({ viewport: { width: 1100, height: 760 } });
   const second = await pilot({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -101,8 +96,10 @@ try {
   await enter(reconnected.page, code);
   await waitFor(() => reconnected.status.current?.status === 'playing');
   assert.ok(reconnected.status.current.second.x < startB);
+  assert.equal((await post(second, '/api/auth/logout', {})).status(), 204);
+  await waitFor(() => a.status.current?.status === 'reconnecting');
   assert.deepEqual(errors, []);
-  console.log('PASS | guest denied, separate accounts, room limit, authoritative keyboard and touch input, 3D and reconnection');
+  console.log('PASS | guest denied, separate accounts, room limit, authoritative keyboard and touch input, 3D, reconnection and live session revocation');
 } finally {
   await browser.close();
 }

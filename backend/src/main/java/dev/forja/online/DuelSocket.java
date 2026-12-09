@@ -1,12 +1,14 @@
 package dev.forja.online;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import dev.forja.auth.AuthException;
 import dev.forja.auth.AuthService;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Clock;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -94,7 +96,7 @@ public final class DuelSocket extends TextWebSocketHandler {
                 new DuelService.Input(input.get("x").intValue(), input.get("z").intValue(),
                     input.get("attack").booleanValue(), input.get("boost").booleanValue()));
             peer.lastSequence = sequence;
-        } catch (AuthException | IOException e) {
+        } catch (AuthException | JacksonException e) {
             close(peer, CloseStatus.BAD_DATA);
         }
     }
@@ -120,22 +122,32 @@ public final class DuelSocket extends TextWebSocketHandler {
     @Scheduled(fixedRate = 50)
     public void broadcast() {
         duels.tick();
+        if (peers.isEmpty()) return;
+        Map<String, TextMessage> frames = new HashMap<>();
         for (Peer peer : peers.values()) {
             try {
-                peer.session.sendMessage(new TextMessage(json.writeValueAsString(duels.snapshot(peer.slot.code))));
-            } catch (AuthException | IOException | IllegalStateException e) {
+                String room = peer.slot.code;
+                TextMessage message = frames.get(room);
+                if (message == null) {
+                    message = new TextMessage(json.writeValueAsString(duels.snapshot(room)));
+                    frames.put(room, message);
+                }
+                peer.session.sendMessage(message);
+            } catch (AuthException | IOException | JacksonException | IllegalStateException e) {
                 close(peer, CloseStatus.GOING_AWAY);
             }
         }
     }
 
-    @Scheduled(fixedRate = 3000)
+    @Scheduled(fixedDelay = 3000, scheduler = "duelSessionScheduler")
     public void checkSessions() {
         for (Peer peer : peers.values()) {
             try {
                 auth.me(peer.token);
             } catch (AuthException e) {
                 close(peer, CloseStatus.POLICY_VIOLATION);
+            } catch (IllegalStateException unavailable) {
+                close(peer, CloseStatus.SERVER_ERROR);
             }
         }
     }

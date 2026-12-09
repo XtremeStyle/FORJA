@@ -1,21 +1,43 @@
-# Despliegue de FORJA en un solo origen
+# Despliegue de FORJA
 
-El Dockerfile de la raíz compila Angular, ejecuta las pruebas Java y publica los archivos del juego desde Spring. El WebSocket usa el mismo host y la misma cookie que el portal. La vista previa local de Java/HSQLDB sirve para las pruebas sin red.
+El contenedor de la raíz publica Angular, la API Spring y el WebSocket desde un único origen. La aplicación usa Java 21 y PostgreSQL 17 con migraciones Flyway. El duelo online conserva las salas en memoria de una instancia y pierde las partidas en curso tras un reinicio.
 
-1. Construye la imagen desde la raíz con docker build -t forja-full . Usa una base exclusiva de PostgreSQL y conserva las credenciales en variables del servicio.
-2. En Render se puede partir de render.yaml. Define FORJA_JDBC_URL, FORJA_DB_USER, FORJA_DB_PASSWORD y FORJA_PUBLIC_ORIGIN. El origen debe coincidir exactamente con la URL HTTPS pública, sin barra final. Conserva FORJA_COOKIE_SECURE=true y FORJA_SWAGGER=false.
-3. Valida la ruta /api/health, las migraciones Flyway, los enlaces internos y la recarga directa de las rutas Angular. Prueba registro, sesión y dos pilotos online desde navegadores independientes con la URL pública autorizada.
-4. Mantén PostgreSQL fuera del filesystem del servidor. Render ofrece WebSocket sobre HTTPS y su plan gratuito duerme tras 15 minutos sin tráfico. PostgreSQL gratuito de Render caduca a los 30 días. No se ha activado una cuenta ni un servicio público. [WebSocket en Render](https://render.com/docs/websocket) · [Condiciones del plan gratuito](https://render.com/docs/free)
+## Opciones gratuitas
 
-La configuración Netlify y API aparte se conserva para el portal HTTP. La ruta online requiere un proxy que acepte la actualización a WebSocket o la imagen de un solo origen.
+| Opción | Qué aloja | Límite operativo |
+| --- | --- | --- |
+| **Render Web Service + Neon** | Toda la aplicación en Docker y una base PostgreSQL externa. Es la ruta preparada con `render.yaml`. | Render Free ofrece 512 MB y 0,1 CPU, entra en reposo tras 15 minutos y documenta arranques de alrededor de un minuto. El PostgreSQL gratuito de Render vence a los 30 días. Neon publica 1 GB y 100 CU-horas mensuales por proyecto en su modalidad gratuita, con reposo de cómputo. |
+| **Koyeb Free + Neon** | El mismo Dockerfile como servicio web con puerto 8080, HTTPS y WebSocket. | 512 MB y 0,1 vCPU, una instancia gratuita por organización y reposo tras una hora. |
+| **Oracle Cloud Always Free** | Una VM con Docker detrás de un proxy TLS. Permite alojar también PostgreSQL o usar Neon. | Depende de capacidad y elegibilidad de la cuenta. El operador mantiene DNS, TLS, actualizaciones del sistema y copias de la base. Las instancias ociosas pueden ser recuperadas por el proveedor. |
+| **GitHub Pages** | Archivos estáticos. Puede alojar una página de presentación. | FORJA completo requiere un servicio que ejecute Spring, gestione sesiones y exponga WebSocket. |
 
-## Enlaces de cuenta
+Fuentes oficiales consultadas el 8 de diciembre de 2026. [Render Free](https://render.com/docs/free) · [Planes Render](https://render.com/docs/compute-plans) · [Neon Free](https://neon.com/faqs) · [Koyeb Free](https://www.koyeb.com/docs/reference/instances) · [HTTPS y WebSocket en Koyeb](https://www.koyeb.com/docs/reference/edge-network) · [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) · [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 
-La recuperación y verificación se habilitan cuando el servicio tiene FORJA_MAIL_WEBHOOK y FORJA_MAIL_API_KEY. El adaptador recibe una petición HTTPS con autorización Bearer y un JSON con los campos to, template (reset o verify) y url. El adaptador autorizado entrega ese enlace al destinatario. La recuperación usa un enlace de un solo uso que vence en 15 minutos y revoca las sesiones previas al cambiar la contraseña. No habilites la entrega hasta validar el adaptador y los mensajes con una cuenta de revisión.
+## Configuración de un solo origen
+
+1. Prepara una base PostgreSQL exclusiva de FORJA. Usa la conexión **directa** para Flyway y el pool de la aplicación. Guarda el usuario y la contraseña por separado. Para una base remota con certificado de una CA pública, usa una URL como `jdbc:postgresql://HOST/DATABASE?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&connectTimeout=8&socketTimeout=15`.
+2. En Render, conecta el repositorio y usa el Blueprint de la raíz. Define `FORJA_JDBC_URL`, `FORJA_DB_USER`, `FORJA_DB_PASSWORD` y `FORJA_PUBLIC_ORIGIN` en la configuración del servicio. El origen debe coincidir con la URL pública HTTPS, sin barra final. El primer origen también construye los enlaces de correo.
+3. En Koyeb, crea un Web Service desde el Dockerfile de la raíz. Expón 8080 en la ruta `/`, define las mismas variables y activa `SPRING_PROFILES_ACTIVE=production` con `FORJA_COOKIE_SECURE=true` y `FORJA_SWAGGER=false`.
+4. Configura el correo y prueba ambos flujos con una cuenta de revisión. Comprueba registro, sesión, recarga directa de `/hub`, guardado del taller, partida con dos pilotos, revocación después de cerrar sesión y persistencia tras reiniciar el servicio.
+5. Usa `/api/health` como chequeo periódico liviano. Consulta `/api/ready` en la verificación de despliegue para comprobar conectividad a PostgreSQL. Un chequeo periódico a la base consume la cuota de cómputo incluso sin jugadores.
+
+El Blueprint limita la publicación automática a cambios con CI verde. Su configuración de IP cliente usa `CF-Connecting-IP` en el ingress de Render. En otros hosts conserva la configuración por defecto hasta verificar qué cabecera reemplaza el proxy y restringir el acceso directo al contenedor. Para Koyeb y servidores propios, comprueba el aislamiento del límite de login entre dos clientes antes de abrir el acceso público. [Blueprint de Render](https://render.com/docs/blueprint-spec) · [Cabecera de cliente en Render](https://render.com/articles/host-pocketbase-on-render).
+
+## Correo transaccional
+
+Para Resend, configura `FORJA_RESEND_API_KEY` y `FORJA_MAIL_FROM` con un remitente de un dominio verificado. Su plan gratuito anuncia hasta 100 mensajes por día y 3.000 al mes. El dominio debe estar disponible para configurar sus registros DNS. Desactiva el seguimiento de clics para estos enlaces. La aplicación envía el enlace por HTTPS desde el servidor. [Precios de Resend](https://resend.com/pricing) · [API de correo](https://resend.com/features/email-api).
+
+También se acepta un webhook HTTPS propio con `FORJA_MAIL_WEBHOOK` y `FORJA_MAIL_API_KEY`. Recibe `Authorization: Bearer …` y JSON con `to`, `template` y `url`. Configura un solo método. La recuperación vence en 15 minutos y revoca las sesiones anteriores al cambiar la contraseña. La verificación de correo vence en una hora. Cada enlace se acepta una vez.
+
+## Verificación antes de publicar
+
+`scripts/check_release.sh` construye la imagen y levanta PostgreSQL 17 temporal. Pasa por HTTPS de loopback, comprueba las migraciones y ejecuta registro/login/logout en Angular, persistencia, cabeceras, campaña, dos navegadores conectados a un duelo y las vistas de juego en escritorio y emulación móvil. Requiere Docker, OpenSSL, Node 22, las dependencias del frontend instaladas y Chromium. En CI se prepara Chromium automáticamente. `FORJA_RELEASE_CPUS=0.1` permite repetir con el cupo de CPU de los planes gratuitos y el límite de memoria de 512 MiB.
+
+Antes de abrir el acceso real, repite la aceptación en la URL pública con tráfico representativo y correo real, configura copias de PostgreSQL y ensaya una restauración. Los planes gratuitos son adecuados para una demo de bajo tráfico. Los reinicios, los arranques en frío y las cuotas condicionan la disponibilidad.
 
 ## Guardrails de peso (0.8)
 
-El ZIP de traspaso incluye evidencias históricas por decisión del titular. El árbol servido no las contiene. Ejecutar `cd frontend && npm run audit:public` antes de construir. `npm run build` compila Angular y ejecuta la auditoría sobre `dist/forja/browser`; si falla, no publicar. La regla rechaza evidencias, pruebas, docs, archivos privados, mapas fuente, ZIP/JAR/SQL/logs y enlaces simbólicos; límites iniciales de 1,5 MiB para public y 6 MiB para dist, además de límites por archivo y del budget inicial Angular. Revisión del build Angular pendiente de ejecución en Omarchy; no confundir estos límites con condiciones de los proveedores. Mantener lazy load, compresión y caché para recursos versionados; evitar cachear API o datos de sesión. No configurar llamadas periódicas de mantenimiento para eludir reposo gratuito.
+El ZIP de traspaso incluye evidencias históricas por decisión del titular. El árbol servido no las contiene. Ejecutar `cd frontend && npm run audit:public` antes de construir. `npm run build` compila Angular y ejecuta la auditoría sobre `dist/forja/browser`; si falla, no publicar. La regla rechaza evidencias, pruebas, docs, archivos privados, mapas fuente, ZIP/JAR/SQL/logs y enlaces simbólicos; límites iniciales de 1,5 MiB para public y 6 MiB para dist, además de límites por archivo y del budget inicial Angular. Estos presupuestos son del proyecto y las cuotas de la plataforma se miden por separado. Mantener lazy load, compresión y caché para recursos versionados; evitar cachear API o datos de sesión. No configurar llamadas periódicas de mantenimiento para eludir reposo gratuito.
 
 
 ## Championship / V9
@@ -25,16 +47,6 @@ Ejecutar migración V9 en staging PostgreSQL y verificar constraints, concurrenc
 ## Cinematic Experience
 
 Servir `assets/scenes.css` con los recursos estáticos. Comprobar transición normal entre documentos same-origin y rutas Angular, entrada inicial con intro aprobada, reduced motion, fallback en navegadores sin View Transitions y navegación hacia atrás/adelante. No incluir `evidence/etapa12/*.wav` en dist. La voz y Web Audio requieren compatibilidad y gestos; probar volumen/mute, suspensión de pestaña y consumo de CPU en dispositivos físicos. No se ha validado ningún proveedor ni build en esta etapa.
-
-## Etapa 13: condiciones gratuitas revisadas (05-12-2026)
-
-- Netlify, plan Free basado en créditos: 300 créditos/mes con tope estricto; la documentación indica 15 por publicación de producción, 20 por GB de transferencia y 2 por 10.000 peticiones. Reservar margen para otras categorías de consumo; usar previews autorizados y publicar solo hitos probados. No confundir la estimación gzip del árbol público con el tráfico mensual real.
-- Render Free: 750 horas por workspace/mes, reposo tras 15 minutos sin solicitudes o mensajes WebSocket, reactivación que puede tomar aproximadamente un minuto, filesystem efímero y reinicios posibles. Render desaconseja usar su servicio gratuito para producción que requiera SLA. Postgres gratuito de Render tiene caducidad de 30 días, por eso la propuesta usa Neon. No usar keepalive artificial; el proxy puede devolver HTML/errores de arranque, probar login/reintentos. No usar SMTP directo en Render gratuito (puertos 25/465/587 bloqueados); evaluar un proveedor autorizado con API HTTPS y cuota gratuita para correo, o mantener el acceso público restringido hasta resolverlo.
-- Neon: plan gratuito con cuotas y suspensión de compute; la documentación consultada presenta diferencias en la cifra de almacenamiento entre sus páginas. Confirmar la cuota efectiva del panel al crear el proyecto; diseñar con margen conservador, sin polling ni escrituras por frame. Verificar conexiones TLS, tamaño del pool, límites y recuperación de migración. No crear servicios sin autorización.
-- El objetivo es una **demo académica pública** a $0 dentro de cuotas, no disponibilidad perpetua ni garantía comercial. Pruebas de integración nativas obligatorias antes de publicación. Revisar manualmente plan, gastos, logs, datos privados, cookies HTTPS, CSRF y límites de JSON. No activar recargas ni planes pagos.
-
-Fuentes oficiales: https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/ ; https://www.netlify.com/pricing/ ; https://render.com/docs/free ; https://neon.com/docs/introduction/plans . Las condiciones pueden cambiar; verificar en el momento de despliegue.
-
 
 ## Gate final antes de publicar
 

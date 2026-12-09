@@ -1,5 +1,12 @@
 package dev.forja;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-@SpringBootApplication
-public class ForjaApplication { public static void main(String[] args){SpringApplication.run(ForjaApplication.class,args);} }
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
+
+@SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
+public class ForjaApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ForjaApplication.class, args);
+    }
+}

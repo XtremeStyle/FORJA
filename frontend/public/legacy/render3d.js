@@ -41,29 +41,49 @@ class DepthRenderer {
  dispose(){}
 }
 const steel=[.28,.36,.43],black=[.058,.083,.115],gun=[.13,.18,.23],silver=[.48,.57,.64];
+const HULL_DIMENSIONS={horizontal:[2.05,1.88],flipper:[1.85,2.35],cannon:[1.80,2.26],
+  brawler:[1.74,1.94],missile:[1.86,2.10],rammer:[2.05,2.20]};
 // Stylized competition robots. All geometry is original and purely for display.
 export function robot(r,b,t,preview=false){
  const damage=b.damageStage||0;const m=b.m,c=b.hit>0?[1,.69,.47]:b.color||rgb(m.color),team=b.team||c,s=m.scale||1,black=[.055,.065,.08],steel=[.37,.44,.50],dark=[.12,.16,.19],light=[.65,.72,.77];
  const tilt=b.flip||0,root=mul(pose(b.x||0,(b.y||0)+.48*s,b.z||0,s,s,s,b.face||0),pose(0,0,0,1,1,1,0,tilt,b.roll||0));
  const part=(shape,x,y,z,w,h,d,col,gl=0,ry=0,rx=0,rz=0,parent=root)=>r.draw(shape,mul(parent,pose(x,y,z,w,h,d,ry,rx,rz)),col,gl);
  const box=(...args)=>part('armor',...args);
- const kind=m.kind,w=kind==='horizontal'?2.05:1.85,len=kind==='flipper'?2.35:1.88;
+ const kind=m.kind;
+ const [w,len]=HULL_DIMENSIONS[kind]||[1.85,1.88];
  // Ground shadow, tires, side armor, top panels, cosmetic status lamps.
  r.draw('cyl',pose(b.x||0,.018,b.z||0,2.5*s,.02,2.5*s),[.015,.02,.027],0,.42);
  for(let side of [-1,1])for(let end of [-1,1]){let x=side*(w/2-.08),z=end*len*.32;let wheel=mul(root,pose(x,-.10,z,1,1,1,0,b.wheel||0,Math.PI/2));part('cyl',0,0,0,.39,.34,.39,black,0,0,0,0,wheel);part('cyl',0,side*.18,0,.22,.055,.22,steel,0,0,0,0,wheel);for(let k=0;k<6;k++){let a=k*Math.PI/3;part('cube',Math.cos(a)*.31,0,Math.sin(a)*.31,.13,.35,.10,dark,0,0,0,0,wheel)}}
  box(0,-.12,0,w,.37,len,dark);box(0,.11,-.11,w*.87,.40,len*.80,c);box(0,.33,-.15,w*.64,.09,len*.57,damage>=2?dark:steel);if(damage<3)box(0,.40,-.20,w*.45,.06,len*.36,dark);else{box(0,.39,-.20,w*.36,.04,len*.29,[.15,.10,.08]);for(let j=0;j<4;j++)box(-.24+j*.15,.43,-.18,.04,.055,.34,j%2?c:black,0,0,0,.2);}for(let side of [-1,1]){box(side*w*.47,.02,-.02,.30,.44,len*.91,steel);if(damage>=2&&side===1)box(side*w*.46,.16,-.04,.21,.085,len*.44,steel,0,0,0,-.32);else box(side*w*.47,.21,-.05,.20,.075,len*.66,c);box(side*w*.33,.22,-len*.47,.26,.075,.045,team,1.2);box(side*w*.31,.22,len*.45,.20,.075,.045,[.95,.84,.64],.6);for(let j=0;j<4;j++)part('cube',side*w*.30,.39,-.61+j*.13,.28,.018,.045,dark);for(let j of [-1,1])part('cyl',side*w*.32,.36,j*len*.26,.075,.028,.075,light)}
  for(let j=0;j<3;j++)part('cube',-.35+j*.33,.40,-.06,.16,.02,.46,kind==='horizontal'?[.24,.24,.32]:c,0,0,0,-.12);
  let spin=b.spinAngle??t*5,active=b.active||0;
- if(kind==='cannon'){box(0,.05,0,w*.85,.36,len*.9,c);box(0,.02,len*.25,w*.8,.1,len*.42,steel);box(0,.02,len*.62,w*.18,.18,len*.18,dark)}
- else if(kind==='brawler'){let arm=.5+Math.sin(spin*.8)*.12;box(0,.05,0,w*.62,.3,len*.75,c);box(-w*.4,.1,len*.3,w*.15,.24,arm,dark,0,spin*.5);box(w*.4,.1,len*.3,w*.15,.24,arm,dark,0,-spin*.5)}
- if(kind==='missile'){box(0,.05,0,w*.8,.34,len*.8,c);box(0,.02,len*.5,w*.66,.1,len*.44,steel);for(let j=0;j<4;j++){let a=j*Math.PI/2;part('armor',Math.cos(a)*.55,0,Math.sin(a)*.55,.3,.26,.3,light,0,0,0,0)}}
+ if(kind==='cannon'){
+  box(0,.29,-.29,w*.68,.41,len*.48,dark);
+  box(0,.54,.02,w*.34,.22,len*.77,c,0,0,-.09);
+  box(0,.52,.84,w*.39,.27,.32,steel);
+ }else if(kind==='brawler'&&m.id!=='brasa'){
+  const arm=.54+Math.sin(spin*.8)*.10;
+  for(const side of [-1,1]){
+   box(side*w*.37,.17,len*.34,.30,.29,arm,steel,0,side*.14,-active*.26);
+   box(side*w*.40,.25,-.39,.27,.22,.64,c,0,-side*.17);
+  }
+ }else if(kind==='missile'){
+  box(0,.28,-.16,.84,.47,1.06,dark);
+  box(0,.54,-.15,.62,.16,.89,c);
+  part('cyl',0,.73,-.15,.34,.29,.34,steel);
+  for(const side of [-1,1])box(side*.61,.28,.06,.28,.18,1.14,c,0,side*.22);
+ }else if(kind==='rammer'){
+  for(const side of [-1,1])box(side*w*.44,-.10,0,.35,.31,len*.89,black);
+  box(0,.16,len*.50,w*.83,.42,.28,steel);
+  box(0,.12,len*.64,w*.56,.31,.34,dark);
+ }
  if(kind==='flipper'){
   let flap=mul(root,pose(0,.27,-.66,1,1,1,0,-.13-active*1.05));box(0,.03,.83,w*.88,.16,1.64,c,0,0,0,0,flap);box(0,-.01,1.60,w*.96,.085,.25,light,0,0,0,0,flap);for(let side of [-1,1])box(side*w*.37,.13,.86,.15,.085,1.25,dark,0,0,0,0,flap);
  }else if(kind==='drum'){
   let rotor=mul(root,pose(0,.12,len*.48,1,1,1,0,spin,Math.PI/2));part('cyl',0,0,0,.42,w*.74,.42,c,0,0,0,0,rotor);for(let k=0;k<4;k++){let a=k*Math.PI/2;part('armor',Math.cos(a)*.37,0,Math.sin(a)*.37,.24,w*.65,.21,light,0,0,0,0,rotor)}for(let side of [-1,1])box(side*w*.43,.13,len*.49,.23,.50,.48,steel);
  }else if(kind==='vertical'){
   let disc=mul(root,pose(0,.38,len*.40,1,1,1,0,spin,Math.PI/2));part('cyl',0,0,0,.67,.20,.67,dark,0,0,0,0,disc);part('cyl',0,0,0,.55,.25,.55,c,0,0,0,0,disc);for(let k=0;k<6;k++){let a=k*Math.PI/3;part('armor',Math.cos(a)*.58,0,Math.sin(a)*.58,.25,.29,.21,light,0,0,0,0,disc)}for(let side of [-1,1])box(side*.43,.16,len*.38,.25,.45,.64,steel);
- }else{
+ }else if(kind==='horizontal'){
   let rotor=mul(root,pose(0,.17,len*.56,1,1,1,spin));part('armor',0,0,0,2.55,.16,.32,steel,0,0,0,0,rotor);part('armor',0,.08,0,.52,.18,.52,c,0,0,0,0,rotor);for(let side of [-1,1])part('armor',side*1.14,0,0,.27,.25,.58,dark,0,0,0,0,rotor);
  }
  if(m.id==='brasa'){
@@ -78,6 +98,12 @@ export function robot(r,b,t,preview=false){
   for(const side of [-1,1]){
    box(side*.51,.28,.52,.23,.15,1.25,light,0,side*.24,-active*.3);
    box(side*.71,.21,-.41,.22,.09,.92,c,0,-side*.29);
+  }
+ }
+ if(preview){
+  for(const side of [-1,1]){
+   box(side*w*.42,.235,-.05,.07,.025,len*.50,light);
+   part('cyl',side*w*.32,.395,-len*.31,.093,.038,.093,steel);
   }
  }
  if(m.id==='sombra'){
@@ -105,13 +131,17 @@ export function heroPreview(canvas,m){
  const reduced=()=>media.matches||document.documentElement.classList.contains('reduce-motion')||document.body.classList.contains('reduce-motion');
  const draw=()=>{
   if(dead||!visible||document.hidden||canvas.clientWidth<=1||canvas.clientHeight<=1)return;
-  r.reset();let c=rgb(m.color);r.box(0,-.17,0,4.3,.25,4.3,[.085,.105,.14],0,0,1,'cyl');r.draw('ring',pose(0,.006,0,3.7,.2,3.7),c,.8);r.draw('ring',pose(0,.01,0,4.1,.18,4.1),[.18,.51,.65],.45);
-  robot(r,{m,x:0,z:0,face:t*.42+.45,color:c,team:[.18,.89,.94],spinAngle:t*5,active:m.kind==='flipper'?(Math.sin(t*2)+1)*.35:0},t,true);
-  for(let j=0;j<12;j++){let a=j*Math.PI/6+t*.35;r.box(Math.cos(a)*1.8,.05,Math.sin(a)*1.8,.07,.08,.22,c,.8,-a)}
-  r.frame([{eye:[3.8,3.2,5.0],at:[0,.48,0],fov:.68}],[.025,.045,.070],[.23,.79,.94],.85);frames++;
+  r.reset();
+  const c=rgb(m.color);
+  r.box(0,-.17,0,4.12,.23,4.12,[.10,.115,.135],0,0,1,'cyl');
+  r.draw('ring',pose(0,-.046,0,4.0,.09,4.0),[.26,.29,.31],.06);
+  robot(r,{m,x:0,z:0,face:.68+t*.25,color:c,team:c,spinAngle:t*2.4,
+   active:m.kind==='flipper'?.12+Math.sin(t*1.25)*.10:0},t,true);
+  r.frame([{eye:[3.8,3.2,5.0],at:[0,.48,0],fov:.68}],[.04,.047,.057],[.44,.38,.30],.85);
+  frames++;
  };
  const cancel=()=>{cancelAnimationFrame(raf);raf=0;lastTick=0;lastDraw=0};
- const animate=ts=>{raf=0;if(dead||!visible||document.hidden||reduced())return;if(lastTick)t+=Math.min(.1,(ts-lastTick)/1000);lastTick=ts;if(!lastDraw||ts-lastDraw>=33){lastDraw=ts;draw()}raf=requestAnimationFrame(animate)};
+ const animate=ts=>{raf=0;if(dead||!visible||document.hidden||reduced())return;if(lastTick)t+=Math.min(.1,(ts-lastTick)/1000);lastTick=ts;if(!lastDraw||ts-lastDraw>=48){lastDraw=ts;draw()}raf=requestAnimationFrame(animate)};
  const sync=()=>{if(dead)return;if(!visible||document.hidden){cancel();return}if(reduced()){cancel();draw();return}if(!raf)raf=requestAnimationFrame(animate)};
  const intersection=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}):null;intersection?.observe(canvas);
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(visible&&!document.hidden&&reduced())draw()}):null;resize?.observe(canvas);

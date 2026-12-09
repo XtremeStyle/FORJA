@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { chromium } from 'playwright-core';
+import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
-const origin = process.env.FORJA_BROWSER_URL || 'http://localhost:4200';
-const browser = await chromium.launch({
-  executablePath: '/usr/bin/chromium',
-  headless: true,
-  args: ['--use-gl=angle', '--use-angle=' + (process.env.FORJA_BROWSER_ANGLE || 'swiftshader'), '--enable-unsafe-swiftshader'],
-});
+const browser = await launchBrowser();
 
 try {
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const context = await browser.newContext({ ...contextOptions, reducedMotion: 'reduce' });
   const handle = 'Story' + randomUUID().replaceAll('-', '').slice(0, 12);
   const password = 'Story-' + randomUUID();
   const post = (path, data) => context.request.post(origin + path, {

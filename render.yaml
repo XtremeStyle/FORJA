@@ -3,9 +3,16 @@ services:
     name: forja-api
     runtime: docker
     plan: free
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      - key: SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER
+        value: CF-Connecting-IP
       - key: FORJA_JDBC_URL
         sync: false
       - key: FORJA_DB_USER

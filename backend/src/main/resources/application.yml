@@ -1,5 +1,9 @@
 server:
   port: ${PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,image/svg+xml,application/wasm
   error:
     include-message: never
     include-stacktrace: never
@@ -7,6 +11,8 @@ server:
     max-http-form-post-size: 8KB
     max-swallow-size: 64KB
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
   datasource:
     url: ${FORJA_JDBC_URL}
     username: ${FORJA_DB_USER}

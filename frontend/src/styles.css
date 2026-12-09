@@ -119,3 +119,118 @@ body:has(.game-hub) .site-header .nav-row>div:last-child{visibility:hidden;point
     }
   }
 }
+
+/* The portal uses the game's original artwork and a quiet, high-contrast layout. */
+.landing .hero {
+  min-height: clamp(470px, 48vw, 640px);
+  grid-template-columns: minmax(290px, .86fr) minmax(0, 1.14fr);
+  gap: clamp(32px, 5vw, 76px);
+  padding-block: 56px;
+  background-image: none;
+}
+.landing .hero h1 {
+  font-size: clamp(46px, 5.85vw, 88px);
+  font-weight: 760;
+  line-height: .94;
+  letter-spacing: -.069em;
+  margin: 20px 0;
+}
+.landing .hero h1 em { white-space: nowrap; }
+.landing .hero .lede { color: var(--muted); font-size: clamp(16px, 1.45vw, 19px); max-width: 34ch; }
+.landing .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 26px; }
+.landing .hero-actions .button { min-width: 112px; }
+.landing .hero-actions .text-link { margin: 0; }
+.landing .intro-replay {
+  margin-top: 24px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  text-align: left;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.landing .intro-replay:hover { color: var(--ink); }
+.landing .hero-art { margin: 0; border-radius: 8px; border-color: #3b3935; box-shadow: none; }
+.landing .hero-art img { display: block; height: auto; }
+.landing .art-caption {
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 12px 16px;
+  background: #101215ef;
+  border-top: 1px solid #3b3935;
+  justify-content: space-between;
+  font-size: .76rem;
+  color: var(--ink);
+}
+.landing .art-caption span { font: inherit; color: var(--muted); }
+.landing :is(.league, .universe) { border-top: 1px solid var(--line); padding-block: clamp(32px, 5vw, 68px); }
+.landing .section-head { align-items: baseline; gap: 12px 20px; margin-bottom: 22px; }
+.landing .section-head h2 { font-size: clamp(30px, 4vw, 50px); margin: 0; letter-spacing: -.055em; }
+.landing .section-head .text-link { margin: 0; }
+.landing .robot-grid { gap: 10px; }
+.landing .robot-card {
+  background: #15181b;
+  border-radius: 7px;
+  padding: clamp(10px, 1.4vw, 18px);
+}
+.landing .robot-card .robot-name { margin-top: 7px; }
+.landing .robot-card h3 { font-size: clamp(16px, 2vw, 22px); font-weight: 675; letter-spacing: -.035em; }
+.landing .robot-card:hover { transform: translateY(-2px); }
+.landing .robot-card:hover img { transform: scale(1.035); }
+.landing .feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  background: #15181b;
+  border-radius: 7px;
+  padding: 16px;
+  transition: border-color .18s, background-color .18s;
+}
+.landing .feature:is(:hover, :focus-visible) { border-color: #8b6d55; background: #1a1d20; }
+.landing .feature h3 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+.landing .feature p { grid-row: 2; margin: 0; }
+.landing .feature span { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--orange); }
+
+[data-portal-scene="hub"] .game-stage { border-color: #45413a; background-image: none; }
+[data-portal-scene="hub"] .game-stage h2 {
+  font-size: clamp(56px, 8vw, 106px);
+  font-weight: 760;
+  letter-spacing: -.075em;
+  text-transform: none;
+}
+[data-portal-scene="hub"] .game-stage-copy > p { max-width: 30ch; }
+[data-portal-scene="hub"] .dock-item { background-image: none; }
+[data-portal-scene="hub"] .dock-item img, [data-portal-scene="hub"] .dock-art { height: 60px; }
+[data-portal-scene="hub"] .game-profile h1 { overflow-wrap: anywhere; }
+[data-portal-scene="access"] :is(.auth-visual, .panel) { border-color: #49443b; }
+[data-portal-scene="about"] .about-hero { background: none; border-color: var(--line); }
+[data-portal-scene="about"] h1 { font-size: clamp(35px, 5.7vw, 78px); }
+[data-portal-scene="about"] .about-section > p { max-width: 62ch; line-height: 1.65; }
+[data-portal-scene="about"] .feature h3 { margin-top: 0; }
+
+
+@media (max-width: 760px) {
+  .landing .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 28px;
+    padding-block: 32px;
+  }
+  .landing .hero h1 { font-size: clamp(48px, 12vw, 78px); }
+  .landing .hero-art img { aspect-ratio: 1.25; }
+  .landing .feature-grid { grid-template-columns: 1fr; gap: 8px; }
+  .landing .section-head { display: flex; flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .site-header .nav-login { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-header .nav-register { display: none; }
+}
+
+@media (max-width: 420px) {
+  .landing .robot-name span { display: inline; }
+  .landing .hero-actions { gap: 12px 18px; }
+}

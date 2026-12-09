@@ -11,16 +11,14 @@ public final class AccountLinkService {
     }
 
     private final AuthStore accounts;
-    private final AuthService auth;
     private final AccountLinkStore links;
     private final Delivery delivery;
     private final PasswordHasher passwords = new PasswordHasher();
     private final SecureRandom random = new SecureRandom();
     private final Clock clock;
 
-    public AccountLinkService(AuthStore accounts, AuthService auth, AccountLinkStore links, Delivery delivery, Clock clock) {
+    public AccountLinkService(AuthStore accounts, AccountLinkStore links, Delivery delivery, Clock clock) {
         this.accounts = accounts;
-        this.auth = auth;
         this.links = links;
         this.delivery = delivery;
         this.clock = clock;
@@ -35,9 +33,9 @@ public final class AccountLinkService {
             .ifPresent(pilot -> issue(pilot, "reset", 15 * 60_000));
     }
 
-    public void requestVerification(String session) {
+    public void requestVerification(Pilot pilot) {
         requireDelivery();
-        issue(auth.me(session), "verify", 60 * 60_000);
+        issue(pilot, "verify", 60 * 60_000);
     }
 
     public void reset(String token, String password) {

@@ -1,0 +1,16 @@
+# Validación de FORJA FINAL VER
+
+Prueba local del 8 de diciembre de 2026 con Java 21, Spring Boot 4.2.0, PostgreSQL 17.12, Node 22.12 y Chromium.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Compilación Angular y controles de publicación | Pasaron. El paquete inicial ronda los 277 kB, con una transferencia estimada de 74 kB. Three y Rapier se cargan por separado. |
+| Código y dominio | 206 casos de frontend, 28 de Arena y sonido, 39 de Java y 9 del verificador de pruebas. |
+| PostgreSQL | 14 migraciones sobre una base nueva. Actualizar V10 a V14 conservó la cuenta de prueba. El contrato REST pasó sus 47 comprobaciones. |
+| Cuentas y privacidad | Registro, inicio y cierre de sesión, cookie segura, CSRF, persistencia tras recarga, separación de cuentas, recuperación de un solo uso y revocación. Para la recuperación se usó un receptor de correo local de pruebas. |
+| Demo académica | Docker Compose levantó el portal y OpenAPI mostró 27 rutas. |
+| Dependencias | npm audit y OSV sin coincidencias en las versiones analizadas. OSV comprobó 81 dependencias Java de ejecución. |
+| Modelos | Diez GLB aprobados por el validador de Khronos sin errores ni advertencias. Pasaron de 324.484 a 222.364 bytes en conjunto, una reducción del 31 %. |
+| Aplicación en Chromium | Portada en escritorio y emulación móvil. Perfil a 320, 390, 768 y 1.440 px. Campaña, dos pilotos por WebSocket, teclado, control táctil, reconexión y cierre de sesión en una sala activa. Ocho escenas revisadas en escritorio y móvil, con movimiento reducido. |
+
+La versión se ejecutó en el contenedor de publicación con HTTPS local. Las pruebas móviles usan emulación y la entrega pública requiere confirmar el comportamiento del alojamiento, sus recursos y el correo transaccional. Ver [despliegue](DEPLOY.md).

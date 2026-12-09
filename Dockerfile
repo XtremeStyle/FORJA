@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /src
 COPY frontend/package.json frontend/package-lock.json ./
@@ -10,7 +11,7 @@ WORKDIR /src
 COPY backend/pom.xml .
 COPY backend/src ./src
 COPY --from=frontend /src/dist/forja/browser/ ./src/main/resources/static/
-RUN mvn -B verify -DfailIfNoTests=true
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B verify -DfailIfNoTests=true
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
