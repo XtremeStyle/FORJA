@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { contextOptions, launchBrowser, origin } from './browser-target.mjs';
 
@@ -100,8 +101,9 @@ async function checkPortalMotion() {
       await fresh.locator('#forja-opening[open]').waitFor();
       await fresh.keyboard.press('Escape');
       await fresh.locator('#forja-opening').waitFor({ state: 'hidden' });
-      await fresh.reload();
-      assert.equal(await fresh.locator('#forja-opening[open]').count(), 0);
+      await fresh.reload({ waitUntil: 'domcontentloaded' });
+      await fresh.locator('#forja-opening[open]').waitFor();
+      await fresh.keyboard.press('Escape');
     } finally { await fresh.close(); }
     await page.getByRole('link', { name: 'Jugar como invitado' }).click();
     await page.waitForURL('**/hub');
@@ -146,6 +148,18 @@ try {
       isMobile: mobile,
       hasTouch: mobile,
     });
+    const uid = 'Scene' + randomUUID().replaceAll('-', '').slice(0, 12);
+    const password = 'Scene-' + randomUUID();
+    const headers = { Origin: origin, 'X-Forja-Client': '1' };
+    const protectedPage = await context.request.get(origin + '/career/index.html', { maxRedirects: 0 });
+    assert.equal(protectedPage.status(), 302);
+    assert.equal(protectedPage.headers().location, '/login?destino=career');
+    assert.equal((await context.request.post(origin + '/api/auth/register', {
+      headers, data: { handle: uid, email: uid + '@example.invalid', password },
+    })).status(), 201);
+    assert.equal((await context.request.post(origin + '/api/auth/login', {
+      headers, data: { identifier: uid, password },
+    })).status(), 200);
     const page = await context.newPage();
     for (const [name, path] of screens) {
       const errors = [];

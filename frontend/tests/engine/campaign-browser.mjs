@@ -45,6 +45,15 @@ try {
     if (choice === 'pact-decline') assert.equal(await page.locator('[data-command=pact-sign]').count(), 0);
     else {
       await page.getByRole('heading', { name: 'Contrato de reencarnación' }).waitFor();
+      assert.match(await page.locator('.pact-paper').textContent(), /caja negra/);
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: 390, height: 720 });
+      const action = await page.locator('[data-command=pact-sign]').boundingBox();
+      assert.ok(action.y >= 0 && action.y + action.height <= 720, 'signature remains visible on a short phone');
+      await page.setViewportSize(size);
+      await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry =>
+        new URL(entry.name).pathname === '/assets/pact-score.mp3'));
+
       if (evidence) await page.screenshot({ path: evidence + '/contrato-ix.png' });
     }
     await page.locator(`[data-command=${choice}]`).click();
@@ -80,6 +89,11 @@ try {
         const y = Number(marker.getAttribute('cy'));
         return x > 0 && y > 0 && Math.hypot(x - 167, y - 89) > 5;
       });
+      await page.evaluate(async () => {
+        const { audioSession } = await import('/assets/audio-session.js');
+        window.readBossAudio = audioSession.diagnostics;
+      });
+      await page.waitForFunction(() => window.readBossAudio().track === 'boss');
     }
   }
   assert.deepEqual(errors, []);

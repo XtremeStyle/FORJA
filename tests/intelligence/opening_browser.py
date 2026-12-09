@@ -38,8 +38,9 @@ with sync_playwright() as playwright:
     dialog.locator('[data-intro-skip]').click()
     dialog.wait_for(state='hidden')
     page.reload()
-    replay.wait_for()
-    assert not dialog.is_visible()
+    dialog.wait_for()
+    page.keyboard.press('Escape')
+    dialog.wait_for(state='hidden')
     assert not errors, errors
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)

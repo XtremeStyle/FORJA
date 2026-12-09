@@ -1,6 +1,6 @@
 # FORJA Bot League
 
-Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. La cuenta de piloto permite guardar diseños, sincronizar progreso y abrir duelos online.
+Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. Como invitado puedes entrenar, jugar duelos locales, probar diseños y resolver el primer circuito. La cuenta abre la campaña, la copa, los circuitos posteriores y el guardado de progreso.
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
@@ -18,7 +18,7 @@ Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. 
 
 - **Arena.** Empieza en Entrenamiento. La campaña añade seis capítulos y una decisión opcional al llegar al último. También hay duelo local y copa. La consola de pista muestra cómo la banda sonora cambia de arreglo según el combate. El visor del hangar gira con arrastre, flechas y la tecla Inicio para centrarlo. La terminal de mantenimiento de la campaña contiene una pista sobre un contrato sellado.
 - **Taller.** Personalización, prueba en vista 3D y descarga de los modelos de chasis.
-- **Academia.** Ordena bloques, ejecuta el circuito de corrido o paso a paso y corrige el bloque que provocó el fallo. El navegador guarda el borrador por circuito en la pestaña. Spring valida las completaciones guardadas.
+- **Academia.** Ordena bloques, ejecuta el circuito de corrido o paso a paso y corrige el bloque que provocó el fallo. El navegador guarda el borrador por circuito en la pestaña. Spring valida las completaciones y desbloquea el siguiente circuito. Los niveles pasados quedan disponibles para repetir.
 - **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
 
 El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.
@@ -48,10 +48,29 @@ Arranca `docker compose up --build database api` y ejecuta `npm ci` y `npm start
 
 ## Audio
 
-El juego sirve el motor FORJA Audio 1.4.0 desde `/assets/forja-audio/1.4.0/`. El manifiesto fija su SHA-256 y enumera nueve partituras y 42 efectos disponibles. La Arena prepara la pista durante la cuenta regresiva y suma capas conforme sube la presión del combate. Taller y Academia tienen música opcional. Si el navegador requiere interacción, la apertura intenta sonar con el primer gesto mientras sigue visible.
+El juego sirve el motor FORJA Audio 1.4.0 desde `/assets/forja-audio/1.4.0/`. El manifiesto fija su SHA-256 y enumera nueve partituras y 42 efectos disponibles. La Arena prepara la pista durante la cuenta regresiva y suma capas conforme sube la presión del combate. La música del menú continúa al pasar de la portada al Centro sin cuenta. El contrato usa el audio aportado para esta revisión y el combate de Lucifer tiene la partitura «El Último Titán». Taller y Academia tienen música opcional. Si el navegador requiere interacción, la apertura intenta sonar con el primer gesto mientras sigue visible.
 
 ## Créditos
 
 La portada usa vistas renderizadas desde los GLB de la colección. Se regeneran con `node frontend/scripts/render-chassis.mjs` tras instalar las dependencias del frontend. La fuente Barlow Condensed se sirve localmente bajo la [SIL Open Font License](frontend/public/assets/fonts/OFL-Barlow.txt).
 
 [XtremeStyle en GitHub](https://github.com/XtremeStyle)
+
+## Revisión académica
+
+En un entorno de revisión con base de datos dedicada, habilita las cuatro cuentas persistentes con:
+
+```bash
+docker compose --env-file .env --env-file docs/demo-pilots.env.example --profile review up --build portal
+```
+
+| Usuario de revisión | Contraseña sintética | Inicio |
+| --- | --- | --- |
+| `forja-demo-1` | `Forja-Demo-Acero-482!` | Campaña y Academia desde cero |
+| `forja-demo-2` | `Forja-Demo-Pulso-619!` | Segunda cuenta para probar un duelo |
+| `forja-demo-3` | `Forja-Demo-Volt-753!` | Cuenta independiente para guardados |
+| `forja-demo-4` | `Forja-Demo-Sello-914!` | Capítulo seis, listo para buscar el sello y firmar |
+
+La creación de cuenta sigue disponible desde la portada. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
+
+[Informe técnico y ruta de los secretos](docs/PULIDO.md) · [Despliegue](docs/DEPLOY.md)

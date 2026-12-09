@@ -29,7 +29,10 @@ try {
   assert.equal(await page.locator('#sequence .block.active').getAttribute('data-index'), '2');
   if (evidence) await page.screenshot({ path: evidence + '/laboratorio-bloque.png', fullPage: true });
   await page.locator('#challenges [data-challenge=route]').click();
-  await page.locator('#challenges [data-challenge=first]').click();
+  assert.equal(await page.locator('#challenges [data-challenge=first]').getAttribute('aria-pressed'), 'true');
+  const locked = await request('/api/academy/complete', { challenge: 'route', program: 'F' });
+  assert.equal(locked.status(), 409);
+  assert.equal((await locked.json()).code, 'CHALLENGE_LOCKED');
   assert.equal(await page.locator('#sequence .block').count(), 3);
   await page.reload();
   assert.equal(await page.locator('#sequence .block').count(), 3);
@@ -39,6 +42,10 @@ try {
   await page.locator('#message').getByText(/Circuito verificado/).waitFor();
   const saved = await context.request.get(origin + '/api/academy');
   assert.deepEqual((await saved.json()).completed, ['first']);
+  await page.locator('#challenges [data-challenge=route]').click();
+  assert.equal(await page.locator('#challenges [data-challenge=route]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#challenges [data-challenge=first]').click();
+  assert.equal(await page.locator('#sequence .block').count(), 7);
   await page.goto(origin + '/arena/index.html?mode=training');
   await page.locator('.service-terminal summary').click();
   await page.locator('#service-phrase').fill('GHOST');

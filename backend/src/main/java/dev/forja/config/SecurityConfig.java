@@ -49,6 +49,11 @@ public class SecurityConfig {
         "/api/career", "/api/career/claim", "/api/equipment", "/api/championship/me",
         "/api/championship/submit", "/api/championship/visibility"
     );
+    private static final Map<String, String> PILOT_PAGES = Map.of(
+        "/career/index.html", "career", "/career/", "career",
+        "/equipment/index.html", "equipment", "/equipment/", "equipment",
+        "/championship/index.html", "championship", "/championship/", "championship"
+    );
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
     private static final Pattern VERSIONED_ASSET = Pattern.compile(
         "^/(?:(?:main|chunk|polyfills|styles)-[A-Z0-9]{8}\\.(?:js|css)"
@@ -65,6 +70,15 @@ public class SecurityConfig {
             protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                     throws ServletException, IOException {
                 String path = req.getRequestURI();
+                if (PILOT_PAGES.containsKey(path) && SAFE_METHODS.contains(req.getMethod())) {
+                    res.setHeader("Cache-Control", "no-store");
+                    try {
+                        auth.me(cookies.read(req));
+                    } catch (AuthException error) {
+                        res.sendRedirect("/login?destino=" + PILOT_PAGES.get(path));
+                        return;
+                    }
+                }
                 if (path.startsWith("/api/")) {
                     res.setHeader("Cache-Control", "no-store");
                     // The exact origin allowlist and a non-simple header protect cookie mutations.

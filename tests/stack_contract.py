@@ -119,6 +119,8 @@ def main():
         check(call(a, '/api/workshop/save', 'POST', design)[:2] == (200, design), 'garage saves ' + chassis)
         check(call(a, '/api/pilot/loadout', 'POST', favorite)[:2] == (200, favorite), 'favorite saves ' + chassis)
     good = {'challenge': 'first', 'program': 'R,F,F,L,F,F,F'}
+    locked, response, _ = call(a, '/api/academy/complete', 'POST', {'challenge': 'route', 'program': 'F'})
+    check(locked == 409 and response['code'] == 'CHALLENGE_LOCKED', 'levels unlock in server order')
     check(call(a, '/api/academy/complete', 'POST', {**good, 'xp': '999'})[0] == 400, 'XP cannot be supplied by client')
     check(call(a, '/api/academy/complete', 'POST', {**good, 'program': 'F,F,F'})[0] == 422, 'collision cannot award XP')
     code, result, _ = call(a, '/api/academy/complete', 'POST', good)

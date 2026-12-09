@@ -8,7 +8,7 @@ import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS, authErrorMessage } 
 const scene = document.querySelector('main');
 if (scene?.matches('.landing,.hub')) {
   mountIntro(scene);
-  mountMenuMusic(scene);
+  mountMenuMusic(document.body);
   mountChapterMotion(scene);
 }
 const $ = id => document.getElementById(id);

@@ -37,3 +37,5 @@ __pycache__/
 *.dump
 # Manifest describes the private ZIP, not the public Git checkout.
 MANIFEST.sha256
+
+/frontend/public/assets/vendor/

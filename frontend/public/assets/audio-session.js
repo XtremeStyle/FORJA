@@ -8,12 +8,19 @@ let level = .65;
 let sceneOwner = null;
 let requested = null;
 let generation = 0;
+let clip = null;
 
 function stopScene(owner) {
   if (owner === null || sceneOwner !== owner) return;
   generation++;
   sceneOwner = null;
   requested = null;
+  if (clip) {
+    clip.element.pause();
+    clip.source?.disconnect();
+    clip.gain?.disconnect();
+    clip = null;
+  }
   engine.endCombat();
   engine.stopMusic();
 }
@@ -48,6 +55,35 @@ async function scene(owner, name, { combat = false } = {}) {
   }
 }
 
+async function playContract(owner) {
+  if (disposed) return false;
+  stopScene(sceneOwner);
+  sceneOwner = owner;
+  requested = 'contract-recording';
+  const element = new Audio('/assets/pact-score.mp3');
+  element.loop = true;
+  element.volume = .5;
+  const current = clip = { element };
+  const readyPromise = unlock();
+  try {
+    const context = engine.getAnalyser()?.context;
+    if (context?.createMediaElementSource) {
+      current.source = context.createMediaElementSource(element);
+      current.gain = context.createGain();
+      current.gain.gain.value = .73 * level;
+      current.source.connect(current.gain).connect(context.destination);
+      element.volume = 1;
+    }
+    await element.play();
+    if (await readyPromise && clip === current) return true;
+  } catch { /* The engine has a local score for the same scene. */ }
+  if (clip === current) {
+    stopScene(owner);
+    void scene(owner, 'contract');
+  }
+  return false;
+}
+
 async function prepare(name) {
   if (!disposed && hasWebAudio()) {
     try { await engine.prepareMusic(SCENES[name].track); } catch { /* Scene entry can retry. */ }
@@ -64,6 +100,7 @@ export const audioSession = {
   unlock,
   scene,
   prepare,
+  playContract,
   stopScene,
   effect,
   intensity(owner, value) { if (sceneOwner === owner) engine.setIntensity(value); },
@@ -73,6 +110,7 @@ export const audioSession = {
     if (disposed || value === level) return;
     level = value;
     engine.setMasterVolume(value);
+    if (clip?.gain) clip.gain.gain.value = .73 * value;
   },
   diagnostics() { return engine.getDiagnostics(); },
 };
@@ -81,6 +119,7 @@ globalThis.addEventListener?.('pagehide', event => {
   if (event.persisted) {
     if (ready) void engine.suspend().catch(() => {});
   } else {
+    stopScene(sceneOwner);
     generation++;
     sceneOwner = null;
     requested = null;

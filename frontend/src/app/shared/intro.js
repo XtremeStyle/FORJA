@@ -3,20 +3,10 @@ import { loadPortalAudio } from './portal-audio.js';
 /** The opening is an enhancement, not a loading screen or an authentication gate. */
 export const INTRO_DURATION_MS = 2700;
 const DOOR_CUE_MS = 1480;
-const KEY = 'forja.opening.v3';
 let playedInDocument = false;
 
 export function shouldPlayIntro({ seen, reducedMotion, supported, visible }) {
   return !seen && !reducedMotion && supported && visible;
-}
-
-function hasPlayed() {
-  try { return playedInDocument || sessionStorage.getItem(KEY) === '1'; }
-  catch { return playedInDocument; }
-}
-function remember() {
-  playedInDocument = true;
-  try { sessionStorage.setItem(KEY, '1'); } catch { /* Private browsing: memory fallback. */ }
 }
 
 function addSparks(dialog) {
@@ -62,10 +52,10 @@ export function mountIntro(root, { autoplay = true } = {}) {
     clearTimeout(cueTimer);
     cueTimer = 0;
     activeCue++; audible = false;
-    root.dispatchEvent(new Event('forja-opening-end'));
     dialog.querySelectorAll('.opening-sparks').forEach(node => node.remove());
     dialog.classList.remove('opening-active');
     if (dialog.open) dialog.close();
+    root.dispatchEvent(new Event('forja-opening-end', { bubbles: true }));
     document.documentElement.style.overflow = priorOverflow;
     document.documentElement.style.scrollBehavior = priorScrollBehavior;
     if (restore && previousFocus instanceof HTMLElement && previousFocus.isConnected && previousFocus !== document.body) {
@@ -73,7 +63,7 @@ export function mountIntro(root, { autoplay = true } = {}) {
     }
   }
   function start(force = false) {
-    if (active || !shouldPlayIntro({ seen: !force && hasPlayed(), reducedMotion: motion.matches,
+    if (active || !shouldPlayIntro({ seen: !force && playedInDocument, reducedMotion: motion.matches,
       supported: typeof dialog.showModal === 'function', visible: !document.hidden })) return false;
     previousFocus = document.activeElement;
     priorOverflow = document.documentElement.style.overflow;
@@ -81,8 +71,8 @@ export function mountIntro(root, { autoplay = true } = {}) {
     try { dialog.showModal(); } catch { return false; }
     active = true; startedAt = performance.now();
     addSparks(dialog);
-    remember();
-    root.dispatchEvent(new Event('forja-opening-start'));
+    playedInDocument = true;
+    root.dispatchEvent(new Event('forja-opening-start', { bubbles: true }));
     document.documentElement.style.overflow = 'hidden';
     document.documentElement.style.scrollBehavior = 'auto';
     dialog.classList.add('opening-active');
@@ -110,7 +100,7 @@ export function mountIntro(root, { autoplay = true } = {}) {
   const onGesture = () => { if (active && !audible) void enableSound(); };
   const onCancel = event => { event.preventDefault(); finish(); };
   const onClose = () => { if (!dialog.open) finish(); };
-  const onVisibility = () => { if (document.hidden) finish(false); };
+  const onVisibility = () => { if (document.hidden) finish(false); else if (autoplay && !window.location.hash) start(); };
   const onMotion = event => { replay.hidden = event.matches; if (event.matches) finish(); };
   const onPageHide = () => finish(false);
   skip?.addEventListener('click', onSkip);

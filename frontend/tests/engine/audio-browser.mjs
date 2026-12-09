@@ -75,9 +75,14 @@ try {
   await page.getByRole('button', { name: 'Activar música' }).click();
   await waitForAudio({ track: 'main-theme' });
 
+  const trackRequests = await page.evaluate(() => window.playedClips.filter(clip => clip.seconds > 10).length);
   await page.getByRole('link', { name: 'Jugar como invitado' }).click();
   await page.waitForURL('**/hub');
   await waitForAudio({ track: 'main-theme', musicSources: 4 });
+  assert.equal(await page.evaluate(() => window.playedClips.filter(clip => clip.seconds > 10).length), trackRequests);
+  await page.getByRole('link', { name: 'Campaña', exact: true }).click();
+  await page.getByRole('dialog').getByRole('heading', { name: 'Acceso de piloto' }).waitFor();
+  await page.getByRole('button', { name: 'Seguir como invitado' }).click();
 
   await open(origin + '/arena/index.html');
   await page.locator('#quick-practice').click();

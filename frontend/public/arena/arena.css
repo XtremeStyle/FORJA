@@ -222,3 +222,35 @@ body{background:#0d0f12}.top{background:#101215;border-color:#30353a}.online,.ki
  @keyframes unfold-contract { from { transform: perspective(540px) rotateX(-55deg) translateY(-16px); opacity: .45; } }
  @keyframes stamp-contract { from { scale: 1.5; opacity: .1; } to { scale: 1; } }
 }
+
+.pact-fold { transform-origin: center 10%; }
+.modal-backdrop[data-kind="pact"] .modal { perspective: 950px; }
+.modal-backdrop[data-kind="pact"] .pact-fold { animation: pact-reveal-3d 950ms cubic-bezier(.19,1,.22,1) both; }
+.pact-fold blockquote { margin: .9rem 0; border-left: 2px solid #9f573a; padding-left: .8rem; font-style: italic; }
+@keyframes pact-reveal-3d {
+  0% { opacity: 0; transform: translateY(16px) rotateX(-61deg) rotateZ(-3deg) scale(.94); }
+  65% { opacity: 1; transform: translateY(-2px) rotateX(5deg) rotateZ(.25deg); }
+  100% { transform: none; }
+}
+@media(prefers-reduced-motion:reduce) { .modal-backdrop[data-kind="pact"] .pact-fold { animation: none; } }
+.reduce-motion .modal-backdrop[data-kind="pact"] .pact-fold { animation: none; }
+
+.modal-backdrop[data-kind="pact"] .modal:has(.pact-scroll) {
+  width: min(100%, 635px);
+  height: min(90dvh, 760px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.modal-backdrop[data-kind="pact"] #modal-content:has(.pact-scroll) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.pact-scroll { overflow: auto; scrollbar-color: #b49b75 #192631; overscroll-behavior: contain; }
+.pact-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.pact-actions button { flex: 1 1 165px; }
+@media (max-width: 480px) {
+  .modal-backdrop[data-kind="pact"] .modal { padding: 14px; }
+  .modal-backdrop[data-kind="pact"] .pact-paper { padding: 18px; }
+}

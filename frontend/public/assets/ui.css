@@ -1,0 +1,27 @@
+.forja-icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.17em; }
+.swal2-container .forja-alert {
+  --swal2-background: #20221f;
+  --swal2-color: #f3efe6;
+  background: #20221f;
+  color: #f3efe6;
+  border: 1px solid #5b574e;
+  border-radius: 8px;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.forja-alert-confirm, .forja-alert-cancel {
+  padding: .75rem 1rem;
+  margin: .25rem;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.forja-alert-confirm { background: #ed9d80; color: #201713; border: 1px solid #ed9d80; }
+.forja-alert-cancel { background: transparent; color: #f3efe6; border: 1px solid #777064; }
+.forja-alert-confirm:focus-visible, .forja-alert-cancel:focus-visible { outline: 2px solid #f0d4a1; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .swal2-container *, .swal2-container *::before, .swal2-container *::after { animation-duration: .01ms !important; }
+}
+
+.forja-alert .swal2-icon.swal2-info { color: #edab8f; border-color: #edab8f; width: 3.5em; height: 3.5em; }
+.forja-alert .swal2-icon.swal2-info .swal2-icon-content { font-size: 1.55em; }

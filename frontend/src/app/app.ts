@@ -1,5 +1,6 @@
 import { ViewportScroller } from '@angular/common';
-import { Component, ElementRef, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { mountMenuMusic } from './shared/menu-music.js';
 import { RouterOutlet } from '@angular/router';
 import { FooterComponent, HeaderComponent } from './shared/layout';
 
@@ -13,14 +14,19 @@ import { FooterComponent, HeaderComponent } from './shared/layout';
     <forja-footer />
   `,
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit {
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly destroy = inject(DestroyRef);
   private readonly viewport = inject(ViewportScroller);
 
   constructor() {
     this.viewport.setOffset(() => [
       0, (this.host.nativeElement.querySelector('header')?.offsetHeight ?? 0) + 12,
     ]);
+  }
+
+  ngAfterViewInit(): void {
+    this.destroy.onDestroy(mountMenuMusic(this.host.nativeElement));
   }
 
   skipToContent(event: MouseEvent): void {

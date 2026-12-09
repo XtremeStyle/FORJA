@@ -3,7 +3,7 @@ package dev.forja.http;
 import dev.forja.auth.AttemptLimiter;
 import dev.forja.auth.AuthService;
 import dev.forja.auth.Pilot;
-import dev.forja.auth.Rules;
+import dev.forja.auth.AuthException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +35,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<Pilot> register(@RequestBody Registration input, HttpServletRequest request) {
         limiter.check("register:" + request.getRemoteAddr());
+        if (input == null) throw AuthException.invalid("Datos de registro requeridos.");
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(service.register(input.handle(), input.email(), input.password()));
     }
@@ -42,9 +43,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<Pilot> login(@RequestBody Credentials input, HttpServletRequest request) {
         limiter.check("login:" + request.getRemoteAddr());
-        String identity = Rules.normalized(input.identifier());
-        limiter.check("identity:" + identity.substring(0, Math.min(identity.length(), 254)));
-        var login = service.login(input.identifier(), input.password(), cookies.read(request));
+        if (input == null) throw AuthException.invalid("Credenciales requeridas.");
+        var login = service.login(input.identifier(), input.password(), cookies.read(request),
+                identity -> limiter.check("identity:" + identity));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, cookies.issue(login.token()).toString())
                 .body(login.pilot());

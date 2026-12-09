@@ -1,3 +1,4 @@
+import { inviteToLogin, iconMarkup } from '../assets/alerts.js';
 import { audioSession } from '../assets/audio-session.js';
 import {createReplayView} from './replay-view.js';
 import {PACT_BOSS} from '../legacy/pact-boss.js';
@@ -30,9 +31,10 @@ function playPactCue(id, volume = .7) {
  if (settings.sound && settings.volume > 0) audioSession.effect(id, { volume });
 }
 try { foundSeal = sessionStorage.getItem('forja.seal.ix') === '1'; } catch {}
-let cup=new URLSearchParams(location.search).get('cup')==='1'?new LocalCup():null;
+let cup=null;
 const story=new StorySync();
 let storyReady;
+let modeRequest = 0;
 
 function updateStoryStatus(){
  const message={
@@ -57,6 +59,12 @@ async function selectCampaign(){
  storyReady??=story.load();
  await storyReady;
  if(cup!==pending)return;
+ if (!story.pilot) {
+  cup = null;
+  renderSelection(false);
+  void inviteToLogin();
+  return;
+ }
  cup=new LocalCampaign(story.completed);
  renderSelection(false);
  void saveStory();
@@ -74,23 +82,29 @@ function offerPact() {
  if (foundSeal && settings.sound && settings.volume > 0) {
   audioSession.level(settings.volume);
   void audioSession.unlock().then(ready => { if (ready && modalKind === 'pact') playPactCue('contract-whisper'); });
-  if (settings.music) void audioSession.scene(pactAudioOwner, 'contract');
+  if (settings.music) void audioSession.playContract(pactAudioOwner);
  }
  openModal('pact', foundSeal ? 'Contrato IX' : 'Citaciones de la final', foundSeal ? `
-  <article class="pact-paper" aria-labelledby="contract-title">
+  <div class="pact-scroll" tabindex="0" role="region" aria-label="Documento de Fundición IX">
+   <article class="pact-paper pact-fold" aria-labelledby="contract-title">
    <div class="pact-emblem" aria-hidden="true">Ⅸ</div>
    <p class="pact-inventory">FUNDICIÓN IX / ARCHIVO SELLADO</p>
    <h3 id="contract-title">Contrato de reencarnación</h3>
-   <p>El abajo firmante comparece ante Lucifer, espíritu alojado en el chasis F-09.</p>
+   <p>Recuperaste la caja negra del último chasis al llegar a la final. La conectaste a tu cabina para recuperar el nombre del piloto. La voz que salió del altavoz conocía el tuyo.</p>
+   <blockquote>«Me llaman Lucifer. Tú le devolviste corriente a mi jaula. Ahora la Fundición ha inscrito tu indicativo junto al mío».</blockquote>
+   <p>El chasis F-09 guarda ese registro. Puedes llevarlo ante los jueces y aceptar el cierre oficial, o firmar y exigir que Lucifer se mida contigo en la pista.</p>
    <ol>
     <li>La primera disputa se decide en la mesa de sellos.</li>
     <li>Quien pierda llega a la Arena con el motor al rojo.</li>
     <li>La segunda disputa termina en la Arena. Lucifer no acepta una tercera.</li>
    </ol>
    <p class="pact-signature">Lucifer <span>Sello de la Fundición</span></p>
-   <button class="primary" data-command="pact-sign">Firmar el contrato <span aria-hidden="true">↗</span></button>
-  </article>
-  <button class="ghost" data-command="pact-decline">Rechazar y disputar el cierre oficial</button>
+   </article>
+  </div>
+  <div class="pact-actions">
+   <button class="primary" data-command="pact-sign">Firmar el contrato ${iconMarkup('arrow-up-right')}</button>
+   <button class="ghost" data-command="pact-decline">Elegir el cierre oficial</button>
+  </div>
  ` : `
   <p>Atlas te espera en el cierre oficial. La otra citación quedó sellada en el archivo de mantenimiento.</p>
   <button class="primary" data-command="pact-decline">Disputar el cierre oficial</button>
@@ -113,9 +127,16 @@ function openFurnace() {
  furnaceCleanup = mountFurnace(document.querySelector('[data-trial]'), outcome => commitPact(true, outcome), playPactCue);
 }
 
-function selectMode(selection) {
+async function selectMode(selection) {
  if (!['training', 'solo', 'local', 'cup', 'campaign'].includes(selection)) return;
+ const request = ++modeRequest;
  ghostPractice = false;
+ if (selection === 'cup') {
+  storyReady ??= story.load();
+  await storyReady;
+  if (request !== modeRequest || starting || game) return;
+  if (!story.pilot) { void inviteToLogin(); return; }
+ }
  if (selection === 'campaign') {
   void selectCampaign();
   return;
@@ -243,6 +264,7 @@ function stop(){replayViewer?.dispose();replayViewer=null;replayParent='';game?.
 function returnHangar(){ghostPractice=false;if(cup)cup=cup.kind==='campaign'?new LocalCampaign(story.completed):new LocalCup();stop();closeModal(false);leaveFull();$('battle').hidden=true;$('hangar').hidden=false;renderSelection();revealScene($('hangar'),settings.motion);window.scrollTo(0,0)}
 async function start(){
  if(starting || (cup?.kind==='campaign' && story.state==='loading'))return;
+ if(cup && !story.pilot){void inviteToLogin();return;}
  if(cup?.kind==='campaign' && cup.needsPact){offerPact();return;}
  const generation=matchGeneration;
  if(settings.sound && settings.volume>0){audioSession.level(settings.volume);void audioSession.unlock();}
@@ -284,7 +306,7 @@ function closeHighlight(){const parent=replayParent;replayViewer?.dispose();repl
 
 function leaveFull(){expanded=false;app.classList.remove('expanded');if(document.fullscreenElement===app){leaving=true;document.exitFullscreen().catch(()=>{leaving=false})}$('fullscreen').setAttribute('aria-pressed','false')}
 async function full(){if(expanded||document.fullscreenElement===app){leaveFull();return}try{if(!app.requestFullscreen)throw Error('unavailable');await app.requestFullscreen()}catch{expanded=true;app.classList.add('expanded')}$('fullscreen').setAttribute('aria-pressed','true')}
-$('robots').addEventListener('click',e=>{const b=e.target.closest('[data-robot]');if(!b)return;chosen[pilot]=Number(b.dataset.robot);renderSelection()});$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;selectMode(b.dataset.mode)});$('pilot-switch').addEventListener('click',e=>{const b=e.target.closest('[data-pilot]');if(b){pilot=Number(b.dataset.pilot);renderSelection()}});$('difficulty').addEventListener('change',()=>renderSelection(false));$('arena-select').addEventListener('change',()=>renderSelection(false));$('quick-practice').onclick=()=>{ghostPractice=false;cup=null;mode='training';pilot=0;start()};$('start').onclick=start;$('pause').onclick=()=>showPause();$('help').onclick=help;$('settings').onclick=showSettings;$('camera').onclick=()=>{if(game)setCamera(!game.shared)};$('telemetry').onclick=toggleTelemetry;$('fullscreen').onclick=full;$('touch-toggle').onclick=()=>toggleTouch(!showTouch);$('close').onclick=()=>closeModal();$('modal-content').addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;if(b.dataset.command==='resume')closeModal();else if(b.dataset.command==='hangar')returnHangar();else if(b.dataset.command==='replay')start();else if(b.dataset.command==='cup-next'&&cup?.next())start();else if(b.dataset.command==='pact-sign')openFurnace();else if(b.dataset.command==='pact-decline')commitPact(false);else if(b.dataset.command==='highlight')showHighlight();else if(b.dataset.command==='back-highlight')closeHighlight();else if(b.dataset.command==='touch-reset'){settings.touch=normalizeTouchSettings();saveSettings();showSettings()}});$('modal-content').addEventListener('change',e=>{const k=e.target.dataset.setting;if(!k)return;if(k.startsWith('touch.')){settings.touch={...settings.touch,[k.slice(6)]:Number.isFinite(Number(e.target.value))?Number(e.target.value):e.target.value};settings.touch=normalizeTouchSettings(settings.touch);touch.configure(settings.touch);controls?.reset();$('touch-deck').dataset.layout=settings.touch.layout;$('touch-deck').style.setProperty('--touch-scale',settings.touch.size);$('touch-deck').style.setProperty('--touch-opacity',settings.touch.opacity);const output=e.target.parentElement.querySelector('output');if(output)output.value=`${Math.round(Number(e.target.value)*100)}%`}else settings[k]=e.target.type==='checkbox'?e.target.checked:['frameLimit','volume'].includes(k)?Number(e.target.value):e.target.value;saveSettings()});
+$('robots').addEventListener('click',e=>{const b=e.target.closest('[data-robot]');if(!b)return;chosen[pilot]=Number(b.dataset.robot);renderSelection()});$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;selectMode(b.dataset.mode)});$('pilot-switch').addEventListener('click',e=>{const b=e.target.closest('[data-pilot]');if(b){pilot=Number(b.dataset.pilot);renderSelection()}});$('difficulty').addEventListener('change',()=>renderSelection(false));$('arena-select').addEventListener('change',()=>renderSelection(false));$('quick-practice').onclick=()=>{++modeRequest;ghostPractice=false;cup=null;mode='training';pilot=0;start()};$('start').onclick=start;$('pause').onclick=()=>showPause();$('help').onclick=help;$('settings').onclick=showSettings;$('camera').onclick=()=>{if(game)setCamera(!game.shared)};$('telemetry').onclick=toggleTelemetry;$('fullscreen').onclick=full;$('touch-toggle').onclick=()=>toggleTouch(!showTouch);$('close').onclick=()=>closeModal();$('modal-content').addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;if(b.dataset.command==='resume')closeModal();else if(b.dataset.command==='hangar')returnHangar();else if(b.dataset.command==='replay')start();else if(b.dataset.command==='cup-next'&&cup?.next())start();else if(b.dataset.command==='pact-sign')openFurnace();else if(b.dataset.command==='pact-decline')commitPact(false);else if(b.dataset.command==='highlight')showHighlight();else if(b.dataset.command==='back-highlight')closeHighlight();else if(b.dataset.command==='touch-reset'){settings.touch=normalizeTouchSettings();saveSettings();showSettings()}});$('modal-content').addEventListener('change',e=>{const k=e.target.dataset.setting;if(!k)return;if(k.startsWith('touch.')){settings.touch={...settings.touch,[k.slice(6)]:Number.isFinite(Number(e.target.value))?Number(e.target.value):e.target.value};settings.touch=normalizeTouchSettings(settings.touch);touch.configure(settings.touch);controls?.reset();$('touch-deck').dataset.layout=settings.touch.layout;$('touch-deck').style.setProperty('--touch-scale',settings.touch.size);$('touch-deck').style.setProperty('--touch-opacity',settings.touch.opacity);const output=e.target.parentElement.querySelector('output');if(output)output.value=`${Math.round(Number(e.target.value)*100)}%`}else settings[k]=e.target.type==='checkbox'?e.target.checked:['frameLimit','volume'].includes(k)?Number(e.target.value):e.target.value;saveSettings()});
 function unlockGhost() {
  foundSeal = true;
  try { sessionStorage.setItem('forja.seal.ix', '1'); } catch {}
@@ -324,5 +346,6 @@ window.addEventListener('pageshow', event => {
  else returnHangar();
 });
 saveSettings();renderSelection();
-selectMode(new URLSearchParams(location.search).get('mode'));
+const entry = new URLSearchParams(location.search);
+void selectMode(entry.get('mode') ?? (entry.get('cup') === '1' ? 'cup' : null));
 refreshFavorite();

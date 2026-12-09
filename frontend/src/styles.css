@@ -305,3 +305,6 @@ body:has(.entry) .site-header .nav-login { display: none; }
   .entry .hero-poster { aspect-ratio: 2.05; }
   .entry .hero-actions { margin-top: 16px; }
 }
+
+.hub-index .pilot-only strong .forja-icon { color: #edab8f; }
+.hub-index strong .forja-icon { margin-right: .32rem; }

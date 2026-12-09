@@ -18,3 +18,6 @@
 .academy-studio .action button { flex: 1 1 112px; min-height: 46px; }
 .academy-studio #message { margin-top: 10px; border-left: 3px solid #607451; padding: 7px 10px; }
 .academy-studio #message[data-kind="error"] { border-color: #ffad8e; }
+
+.challenge.locked { border-style: dashed; }
+.challenge.locked .check { opacity: .85; }

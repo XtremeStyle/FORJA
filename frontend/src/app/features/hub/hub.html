@@ -14,19 +14,19 @@
       <p>Practica el manejo, juega la campaña o comparte el teclado en un duelo local.</p>
       <div class="hub-actions">
         <a class="button primary" href="/arena/index.html?mode=training">Entrenar <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="/arena/index.html?mode=campaign">Ir a campaña <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/arena/index.html?mode=campaign" (click)="access($event)" [class.pilot-only]="!hasPilot()">Campaña <svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#arrow-up-right' : '/assets/vendor/lucide.svg#lock'"></use></svg></a>
         <a class="text-link" href="#modos">Explorar los modos <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <img src="/assets/chassis/stills/atlas.webp" alt="" width="1050" height="730" fetchpriority="high">
   </section>
   <div class="hub-index" aria-label="Áreas de la liga" data-reveal>
-    <a href="/workshop/index.html" class="index-entry"><strong>Taller</strong><span>Diseña y prueba un chasis</span><span aria-hidden="true">↗</span></a>
-    <a href="/academy/index.html" class="index-entry"><strong>Academia</strong><span>Resuelve circuitos con bloques</span><span aria-hidden="true">↗</span></a>
-    <a href="/online/index.html" class="index-entry"><strong>Duelo online</strong><span>Enfréntate a otro piloto con un código de sala</span><span aria-hidden="true">↗</span></a>
-    <a href="/championship/index.html" class="index-entry"><strong>Campeonato</strong><span>Clasificación de retos y copa local</span><span aria-hidden="true">↗</span></a>
-    <a href="/career/index.html" class="index-entry"><strong>Carrera</strong><span>Consulta misiones y reconocimientos</span><span aria-hidden="true">↗</span></a>
-    <a href="/equipment/index.html" class="index-entry"><strong>Identidad</strong><span>Elige tus placas y firmas</span><span aria-hidden="true">↗</span></a>
+    <a href="/workshop/index.html" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use href="/assets/vendor/lucide.svg#wrench"></use></svg> Taller</strong><span>Diseña y prueba un chasis</span><span aria-hidden="true">↗</span></a>
+    <a href="/academy/index.html" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use href="/assets/vendor/lucide.svg#flask-conical"></use></svg> Academia</strong><span>Resuelve circuitos con bloques</span><span aria-hidden="true">↗</span></a>
+    <a href="/online/index.html" (click)="access($event)" [class.pilot-only]="!hasPilot()" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#radio' : '/assets/vendor/lucide.svg#lock'"></use></svg> Duelo online</strong><span>Enfréntate a otro piloto con un código de sala</span><span aria-hidden="true">↗</span></a>
+    <a href="/championship/index.html" (click)="access($event)" [class.pilot-only]="!hasPilot()" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#trophy' : '/assets/vendor/lucide.svg#lock'"></use></svg> Campeonato</strong><span>Clasificación de retos y copa local</span><span aria-hidden="true">↗</span></a>
+    <a href="/career/index.html" (click)="access($event)" [class.pilot-only]="!hasPilot()" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#bot' : '/assets/vendor/lucide.svg#lock'"></use></svg> Carrera</strong><span>Consulta misiones y reconocimientos</span><span aria-hidden="true">↗</span></a>
+    <a href="/equipment/index.html" (click)="access($event)" [class.pilot-only]="!hasPilot()" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#settings-2' : '/assets/vendor/lucide.svg#lock'"></use></svg> Identidad</strong><span>Elige tus placas y firmas</span><span aria-hidden="true">↗</span></a>
   </div>
   <div class="game-profile-footer" data-reveal>
     <button class="intro-replay" type="button" data-menu-mute aria-pressed="false" hidden>Silenciar música</button>

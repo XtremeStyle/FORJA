@@ -29,6 +29,8 @@ spring:
   jmx:
     enabled: false
 forja:
+  demo:
+    enabled: ${FORJA_DEMO_ENABLED:false}
   public-origin: ${FORJA_PUBLIC_ORIGIN:http://localhost:4200}
   cookie-secure: ${FORJA_COOKIE_SECURE:true}
 springdoc:

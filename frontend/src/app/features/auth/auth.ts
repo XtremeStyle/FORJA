@@ -1,3 +1,4 @@
+import { notify } from '../../../../public/assets/alerts.js';
 import { Component, DestroyRef, Directive, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -40,9 +41,17 @@ abstract class AuthForm {
     try {
       await this.save();
       this.clearPassword();
-      if (!this.destroy.destroyed) await this.router.navigateByUrl(this.destination);
+      if (!this.destroy.destroyed) {
+        if (this.destination.endsWith('/index.html')) window.location.assign(this.destination);
+        else await this.router.navigateByUrl(this.destination);
+      }
     } catch (error) {
-      if (!this.destroy.destroyed) this.message.set(friendlyError(error));
+      if (!this.destroy.destroyed) {
+        this.clearPassword();
+        const message = friendlyError(error);
+        this.message.set(message);
+        void notify(message, 'error');
+      }
     } finally {
       clearTimeout(this.hintTimer);
       this.busy.set(false);
@@ -57,11 +66,15 @@ abstract class AuthForm {
 })
 export class LoginComponent extends AuthForm {
   readonly form = { identifier: '', password: '' };
-  protected readonly destination = '/hub';
+  protected readonly destination: string;
 
   constructor() {
     super();
-    if (inject(ActivatedRoute).snapshot.queryParamMap.get('created') === '1') {
+    const query = inject(ActivatedRoute).snapshot.queryParamMap;
+    const destination = query.get('destino');
+    this.destination = ['career', 'equipment', 'championship'].includes(destination ?? '')
+      ? `/${destination}/index.html` : '/hub';
+    if (query.get('created') === '1') {
       this.message.set(ACCOUNT_CREATED);
     }
   }

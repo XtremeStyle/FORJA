@@ -33,6 +33,7 @@ check(call(a,p,'POST',{**base,'pilotId':'other'})[0]==400,'owner override reject
 code,profile=call(a,p,'POST',base);check(code==200 and profile['configurations']==[base],'save module')
 check(call(a,p)[1]['configurations']==[base],'read back saved module')
 check(call(b,p)[1]['configurations']==[],'owner isolation')
+check(call(a,'/api/academy/complete','POST',{'challenge':'first','program':'R,F,F,L,F,F,F'})[0]==200,'first academy circuit unlocks Route')
 check(call(a,'/api/academy/complete','POST',{'challenge':'route','program':'R,F,F,F,F,F,L,F,F,F,F,F'})[0]==200,'verified academy circuit')
 check(call(a,'/api/career/claim','POST',{'mission':'navigator'})[0]==200,'claim unlock')
 advanced={**base,'mobility':'sprint','endurance':'reserve'}

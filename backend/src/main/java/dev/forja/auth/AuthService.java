@@ -11,6 +11,7 @@ import java.util.UUID;
 
 /** Domain service: no dependency on HTTP, browser, framework or concrete database. */
 public final class AuthService {
+    public static final String DEMO_DOMAIN = "@demo.forja.invalid";
     public static final long SESSION_SECONDS = Duration.ofHours(12).toSeconds();
     public record Login(Pilot pilot, String token) {}
     private final AuthStore store;
@@ -22,15 +23,28 @@ public final class AuthService {
         this.store=store;this.passwords=passwords;this.clock=clock;this.dummyHash=passwords.hash(UUID.randomUUID().toString());
     }
     public Pilot register(String handle,String email,String password) {
+        if (Rules.normalized(email).endsWith(DEMO_DOMAIN)) throw AuthException.invalid("Introduce un correo propio.");
+        if (Rules.normalized(handle).matches("forja-demo-[1-4]")) throw AuthException.invalid("Escoge otro indicativo.");
+        return create(handle, email, password);
+    }
+    public Pilot registerDemo(String handle, String password) {
+        return create(handle, Rules.normalized(handle) + DEMO_DOMAIN, password);
+    }
+    private Pilot create(String handle, String email, String password) {
         String validHandle=Rules.handle(handle), validEmail=Rules.email(email), validPassword=Rules.password(password);
         Pilot pilot=new Pilot(UUID.randomUUID().toString(),validHandle,validEmail,clock.millis());
         store.insert(new AuthStore.Credential(pilot,passwords.hash(validPassword)));
         return pilot;
     }
     public Login login(String identifier,String password,String previousToken) {
+        return login(identifier, password, previousToken, identity -> {});
+    }
+    public Login login(String identifier,String password,String previousToken,
+                       java.util.function.Consumer<String> beforePasswordCheck) {
         String key=Rules.normalized(identifier);
         if(key.isBlank()||key.length()>254||password==null||password.length()>128) throw AuthException.unauthorized();
         var credential=store.byIdentifier(key);
+        beforePasswordCheck.accept(credential.map(account -> account.pilot().id()).orElse(key));
         boolean valid=passwords.matches(password,credential.map(AuthStore.Credential::passwordHash).orElse(dummyHash));
         if(!valid||credential.isEmpty()) throw AuthException.unauthorized();
         byte[] bytes=new byte[32];random.nextBytes(bytes);String token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

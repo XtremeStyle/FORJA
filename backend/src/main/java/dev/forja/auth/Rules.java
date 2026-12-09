@@ -1,11 +1,14 @@
 package dev.forja.auth;
 
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 public final class Rules {
     private static final Pattern HANDLE = Pattern.compile("[A-Za-z0-9_-]{3,24}");
     private static final Pattern EMAIL = Pattern.compile("[^\\s@]{1,64}@[^\\s@.]+(?:\\.[^\\s@.]+)+");
+    private static final Set<String> WEAK_PASSWORDS = Set.of(
+            "123456789012", "password1234", "contraseña1234", "qwerty123456", "abcdefghijkl", "1234567890123456");
     private Rules() {}
     public static String handle(String value) {
         String v = value == null ? "" : value.strip();
@@ -20,6 +23,8 @@ public final class Rules {
     public static String password(String value) {
         if (value == null || value.length() < 12 || value.length() > 128 || value.codePoints().anyMatch(Character::isISOControl))
             throw AuthException.invalid("La contraseña debe tener entre 12 y 128 caracteres, sin caracteres de control.");
+        if (WEAK_PASSWORDS.contains(value.toLowerCase(Locale.ROOT)) || value.codePoints().distinct().count() < 4)
+            throw AuthException.invalid("Escoge una frase de contraseña menos predecible.");
         return value;
     }
     public static String normalized(String value) { return value == null ? "" : value.strip().toLowerCase(Locale.ROOT); }

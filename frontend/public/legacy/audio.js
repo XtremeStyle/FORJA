@@ -34,6 +34,11 @@ export const SOUND_CUES = Object.freeze({
 });
 
 const ARRANGEMENTS = ['Ronda', 'Presión', 'Sobrecarga'];
+const CUE_GAIN = Object.freeze({
+ hit: .34, heavy: .42, combo: .32, critical: .3, overheat: .35,
+ 'cannon-launch': .46, 'missile-launch': .43, turbo: .36,
+ tick: .52, go: .6, win: .49,
+});
 const PLAY_PHASES = new Set(['countdown', 'active', 'between']);
 const clamp = value => Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
 
@@ -93,7 +98,7 @@ export class AudioFX {
   if (!cue || !this.enabled || this.paused || this.closed || this.volume <= 0) return false;
   const now = performance.now();
   if (now - (this.lastCues.get(cue) ?? -Infinity) < 85) return false;
-  if (!this.session.effect(cue, { pan, volume, rate })) return false;
+  if (!this.session.effect(cue, { pan, volume: volume * (CUE_GAIN[kind] ?? .5), rate })) return false;
   this.lastCues.set(cue, now);
   return true;
  }
@@ -134,7 +139,7 @@ export class AudioFX {
   this.stopTrack();
   if (winner < 0 || !this.enabled || this.volume <= 0) return;
   if (!this.music) {
-   this.session.effect(winner === 0 ? 'victory-sting' : 'defeat-sting', { volume: .77 });
+   this.session.effect(winner === 0 ? 'victory-sting' : 'defeat-sting', { volume: .48 });
    return;
   }
   this.resultTrack = winner === 0 ? 'victory' : 'defeat';

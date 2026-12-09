@@ -1,3 +1,4 @@
+@import url('./ui.css');
 /* Same-origin page transitions. Unsupported browsers navigate normally. */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:forja-scene-out 150ms ease-in both}

@@ -1,8 +1,8 @@
+import { inviteToLogin } from '../../../../public/assets/alerts.js';
 import { AfterViewInit, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService, friendlyError } from '../../core/session.service';
 import { mountChapterMotion } from '../../../../public/assets/chapter-motion.js';
-import { mountMenuMusic } from '../../shared/menu-music.js';
 import { ScrollMotionDirective } from '../../shared/motion';
 
 @Component({
@@ -28,7 +28,6 @@ export class HubComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     const root = this.host.nativeElement;
     this.destroy.onDestroy(mountChapterMotion(root));
-    this.destroy.onDestroy(mountMenuMusic(root));
   }
 
   ngOnInit(): void {
@@ -43,13 +42,19 @@ export class HubComponent implements OnInit, AfterViewInit {
 
     try {
       const pilot = await this.session.refresh();
-      this.pilotStatus.set(pilot ? 'Tu perfil está sincronizado' : 'Modo invitado · listo para jugar');
+      this.pilotStatus.set(pilot ? 'Tu perfil está sincronizado' : 'Modo invitado · entrenamiento, duelos y primer circuito');
     } catch {
       this.pilotStatus.set('Servidor no disponible · puedes jugar como invitado.');
       this.canRetry.set(true);
     } finally {
       this.checking = false;
     }
+  }
+
+  access(event: MouseEvent): void {
+    if (this.hasPilot()) return;
+    event.preventDefault();
+    void inviteToLogin();
   }
 
   async logout(): Promise<void> {
