@@ -53,6 +53,8 @@ try {
   await page.locator('#ghost-practice').click();
   await page.locator('#battle').waitFor();
   await page.waitForFunction(() => document.querySelector('#p2-hud [data-name]').textContent.includes('ECO DE MANTENIMIENTO'));
+  for (const letter of 'GHOST') await page.keyboard.press('Key' + letter);
+  assert.match(await page.locator('#feed').textContent(), /MODO GHOST ACTIVADO/);
   assert.deepEqual(errors, []);
   console.log('PASS | Academy step debugging and saved drafts, real PostgreSQL progress and GHOST archive and Echo sparring');
 } finally {

@@ -314,7 +314,7 @@ function unlockGhost() {
  document.querySelector('.showcase').setAttribute('data-ghost', '');
  $('ghost-practice').hidden = false;
  text($('service-status'), 'Turno recuperado. Puedes entrenar con el Eco. El sello IX abrirá otro contrato al llegar a la final.');
- if (!$('battle').hidden) feed(EASTER_EGG_MESSAGE);
+ if (!$('battle').hidden) text($('feed'), EASTER_EGG_MESSAGE);
 }
 $('service-code').addEventListener('submit', event => {
  event.preventDefault();
