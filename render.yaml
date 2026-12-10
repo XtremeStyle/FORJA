@@ -16,12 +16,8 @@ services:
         value: native
       - key: SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER
         value: CF-Connecting-IP
-      - key: FORJA_JDBC_URL
-        sync: false
-      - key: FORJA_DB_USER
-        sync: false
-      - key: FORJA_DB_PASSWORD
-        sync: false
+      - key: SPRING_CONFIG_IMPORT
+        value: file:/etc/secrets/forja.properties
       - key: FORJA_PUBLIC_ORIGIN
         value: https://forja-api-btf1.onrender.com
       - key: FORJA_COOKIE_SECURE
