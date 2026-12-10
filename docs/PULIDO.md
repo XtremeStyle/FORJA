@@ -24,5 +24,5 @@ El módulo sonoro pesa unos 58 kB y la grabación del contrato unos 378 kB. Cuan
 
 - La música del portal continúa entre portada, acceso y Centro de juego. El hangar usa su propio tema antes de entrar a la Arena.
 - Los chasis se desbloquean por misión de Academia. El balance reduce la ventaja de daño y de volteo, y acorta los extremos de blindaje. La simulación automatizada permite detectar desventajas claras. El rendimiento competitivo requiere partidas humanas.
-- El contraste de la firma, el sello de cera y la mesa de relés marca cada paso de Fundición IX. La mesa cambia el calor inicial y queda disponible tras sellar el documento.
+- Fundición IX reúne el documento, la firma a mano o con indicativo y el sello de cera en una sola vista. Estampar el sello inicia la pelea con Lucifer.
 - El acceso público exige correo y contraseña. El guardado de campaña conserva el mayor capítulo confirmado entre solicitudes simultáneas.

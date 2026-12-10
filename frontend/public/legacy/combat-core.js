@@ -1,3 +1,8 @@
+const LIFT_TUNING = {
+    atlas: { duration: .72, impulse: 1.7, cooldown: 1.48 },
+    cefiro: { duration: .56, impulse: 1.4, cooldown: 1.35 },
+};
+const DEFAULT_LIFT = { duration: 2.4, impulse: 4.1, cooldown: .78 };
 export function damageLevel(bot) {
     return bot.hp <= 0 || bot.hp / bot.m.hp < 0.30 ? 3 : bot.hp / bot.m.hp < 0.60 ? 2 : bot.hp / bot.m.hp < 0.82 ? 1 : 0;
 }
@@ -16,14 +21,15 @@ export function resolveMeleeImpact(attacker, defender, previousHits = 0) {
     const hp = Math.max(0, defender.hp - damage);
     const stage = damageLevel({ ...defender, hp });
     const oldStage = defender.damageStage;
-    const flipDuration = attacker.m.kind === 'flipper' ? (attacker.m.id === 'atlas' ? 1.55 : attacker.m.id === 'cefiro' ? 1.25 : 2.4) : hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0;
+    const lift = attacker.m.kind === 'flipper' ? LIFT_TUNING[attacker.m.id ?? ''] ?? DEFAULT_LIFT : undefined;
+    const flipDuration = lift?.duration ?? (hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0);
     return {
         damage,
         hp,
         stage,
         stageChanged: stage > oldStage,
         flipDuration,
-        verticalImpulse: attacker.m.kind === 'flipper' ? (attacker.m.id === 'atlas' ? 3.2 : attacker.m.id === 'cefiro' ? 2.6 : 4.1) : flipDuration ? 2.5 : 0,
+        verticalImpulse: lift?.impulse ?? (flipDuration ? 2.5 : 0),
         heavy: damage >= 17 || attacker.m.kind === 'flipper' || stage > oldStage,
     };
 }
@@ -36,7 +42,7 @@ export function applyMeleeContact(attacker, defender, stats, previousHits, norma
     attacker.charge = 0;
     const mechanism = attacker.m.kind;
     const id = attacker.m.id;
-    attacker.cd = id === 'cefiro' ? .63 : mechanism === 'drum' ? .57 : mechanism === 'rammer' ? 1.05 : .78;
+    attacker.cd = LIFT_TUNING[id ?? '']?.cooldown ?? (mechanism === 'drum' ? .57 : mechanism === 'rammer' ? 1.05 : .78);
     attacker.active = 1;
     defender.hit = 0.25;
     defender.impactFlash = 0.5;

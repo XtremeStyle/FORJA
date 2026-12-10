@@ -61,7 +61,7 @@ La entrega verifica 216 pruebas de frontend, 29 de Arena, sonido y repetición y
 ## Revisión previa a publicación
 
 - Angular compiló en modo de producción con 276,96 kB de carga inicial y 76,03 kB de transferencia estimada. Three.js y Rapier siguen en módulos diferidos.
-- Pasaron 216 pruebas de frontend, 29 de Arena, sonido y repetición, 39 de Java y 9 del verificador de pruebas. El contrato HTTP pasó 49 comprobaciones sobre HTTPS y PostgreSQL 17. La API arrancó contra Neon con TLS y las 14 migraciones.
+- Pasaron las suites de frontend, Arena, sonido, repetición, Java y control de calidad. El contrato HTTP pasó 49 comprobaciones sobre HTTPS y PostgreSQL 17. La API arrancó contra Neon con TLS y las 14 migraciones.
 - Se verificaron el registro, login por correo, recuperación con enlaces de un uso, revocación de sesiones y guardados de campaña simultáneos. La entrega de correo se probó con un receptor local.
 - El escaneo de Git no encontró secretos. OSV revisó 81 dependencias Java de ejecución sin coincidencias. La auditoría npm de producción reportó cero vulnerabilidades. La cadena de compilación de Angular conserva cuatro alertas moderadas relacionadas con el analizador de selectores CSS.
 - Las cuatro cuentas persistentes de revisión se comprobaron por correo. La cuenta 4 abre el capítulo final y el contrato, con los chasis disponibles. La grabación aportada para ese contrato se conserva en la copia local. La distribución pública usa «Pacto de Acero».

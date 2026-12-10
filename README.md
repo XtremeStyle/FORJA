@@ -21,7 +21,7 @@ Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. 
 - **Academia.** Ordena bloques, ejecuta el circuito de corrido o paso a paso y corrige el bloque que provocó el fallo. El navegador guarda el borrador por circuito en la pestaña. Spring valida las completaciones y desbloquea el siguiente circuito. Los niveles pasados quedan disponibles para repetir.
 - **Duelo online.** Dos cuentas de piloto, un código de sala y una partida sincronizada por WebSocket.
 
-**Pista del sello IX.** En el hangar de la Arena, abre la terminal de mantenimiento y escribe `GHOST` para activar el Eco. Con el sello, el capítulo 6 ofrece el contrato de Lucifer. Puedes firmar a mano o con texto, estampar el sello y disputar la mesa de relés. La cuenta de revisión 4 puede abrir directamente Campaña → Entrar en pista.
+**Pista del sello IX.** En el hangar de la Arena, abre la terminal de mantenimiento y escribe `GHOST` para activar el Eco. Con el sello, el capítulo 6 ofrece el contrato de Lucifer. Puedes firmar a mano o con texto, estampar el sello para entrar al combate. La cuenta de revisión 4 puede abrir directamente Campaña → Entrar en pista.
 
 El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.
 

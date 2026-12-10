@@ -27,7 +27,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
-  for (const [choice, rival] of [['pact-decline', 'ATLAS'], ['pact-sign', 'LUCIFER / FUNDICIÓN IX']]) {
+  for (const [choice, rival] of [['pact-decline', 'ATLAS'], ['lucifer', 'LUCIFER / FUNDICIÓN IX']]) {
     await page.goto(origin + '/arena/index.html?mode=campaign');
     await page.locator('[data-mode=campaign][aria-pressed=true]').waitFor();
     try {
@@ -36,58 +36,52 @@ try {
       const state = await page.evaluate(() => [document.querySelector('#cup-plan')?.textContent, document.querySelector('#story-status')?.textContent]);
       throw new Error(JSON.stringify({state, errors}), {cause: error});
     }
-    if (choice === 'pact-sign') {
+    if (choice === 'lucifer') {
       await page.locator('.service-terminal summary').click();
       await page.locator('#service-phrase').fill('GHOST');
       await page.locator('#service-code button').click();
     }
     await page.locator('#start').click();
-    if (choice === 'pact-decline') assert.equal(await page.locator('[data-command=pact-sign]').count(), 0);
-    else {
+    const stamp = page.locator('[data-stamp]');
+    if (choice === 'pact-decline') {
+      assert.equal(await stamp.count(), 0);
+      await page.locator('[data-command=pact-decline]').click();
+    } else {
+      const ceremony = page.locator('[data-ceremony]');
       await page.getByRole('heading', { name: 'Contrato de reencarnación' }).waitFor();
-      assert.match(await page.locator('.pact-cover').textContent(), /caja negra/i);
+      assert.match(await ceremony.textContent(), /caja negra/i);
+      assert.equal(await stamp.isDisabled(), true);
+
       const size = page.viewportSize();
       await page.setViewportSize({ width: 390, height: 720 });
-      const action = await page.locator('[data-command=pact-sign]').boundingBox();
-      assert.ok(action.y >= 0 && action.y + action.height <= 720, 'signature remains visible on a short phone');
+      const action = await stamp.boundingBox();
+      assert.ok(action.y >= 0 && action.y + action.height <= 720, 'seal remains visible on a short phone');
+      await ceremony.locator('[data-signature-text]').fill('Piloto de prueba');
+      assert.equal(await stamp.isEnabled(), true);
+      await ceremony.locator('[data-clear]').click();
+      assert.equal(await stamp.isDisabled(), true);
       await page.setViewportSize(size);
+
+      const signature = ceremony.locator('[data-signature]');
+      await signature.scrollIntoViewIfNeeded();
+      const pad = await signature.boundingBox();
+      await page.mouse.move(pad.x + 14, pad.y + 16);
+      await page.mouse.down();
+      await page.mouse.move(pad.x + 60, pad.y + 37, { steps: 4 });
+      await page.mouse.up();
+      assert.equal(await stamp.isEnabled(), true);
+
       const recording = await (await context.request.get(origin + '/assets/vendor/contract-recording.json')).json();
       if (recording.included) await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry =>
         new URL(entry.name).pathname === '/assets/pact-score.mp3'));
-
       if (evidence) await page.screenshot({ path: evidence + '/contrato-ix.png' });
-    }
-    await page.locator(`[data-command=${choice}]`).click();
-    if (choice === 'pact-sign') {
-      const ceremony = page.locator('[data-ceremony]');
-      await ceremony.waitFor();
-      assert.equal(await ceremony.locator('[data-sign]').isDisabled(), true);
-      await ceremony.locator('[data-signature-text]').fill('Piloto de prueba');
-      await ceremony.locator('[data-sign]').click();
-      await ceremony.locator('[data-stamp]').click();
-      assert.equal(await ceremony.locator('.wax-seal-mark').textContent(), 'Ⅸ');
-      await ceremony.locator('[data-continue]').click();
-      const trial = page.locator('[data-trial]');
-      await trial.waitFor();
-      const desktop = page.viewportSize();
-      await page.setViewportSize({ width: 390, height: 720 });
-      assert.ok(await trial.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
-      await page.setViewportSize(desktop);
-      await trial.locator('[data-scan]').click();
-      assert.match(await trial.locator('[data-relay]').textContent(), /Lectura del relé/);
-      for (let turn = 0; turn < 6; turn++) {
-        const result = trial.locator('[data-continue]:visible');
-        const send = trial.locator('[data-route=rival]:enabled:visible');
-        await result.or(send).first().waitFor();
-        if (await result.isVisible()) break;
-        await send.click();
-      }
-      if (evidence) await page.screenshot({ path: evidence + '/mesa-reles.png' });
-      await trial.locator('[data-continue]').click();
+
+      await stamp.click();
+      await ceremony.locator('.wax-seal-mark').waitFor({ state: 'visible' });
     }
     await page.locator('#battle').waitFor({ state: 'visible' });
     await page.waitForFunction(name => document.querySelector('#p2-hud [data-name]').textContent === name, rival);
-    if (choice === 'pact-sign') {
+    if (choice === 'lucifer') {
       await page.waitForFunction(() => {
         const marker = document.querySelector('#radar-b');
         const x = Number(marker.getAttribute('cx'));
@@ -102,7 +96,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS | campaign resumes at chapter six and both contract choices lead to the correct rival after the optional signing and seal ceremony');
+  console.log('PASS | campaign resumes at chapter six and the signature and seal lead directly to Lucifer');
 } finally {
   await browser.close();
 }
