@@ -1,6 +1,9 @@
-# FORJA Bot League
+# FORJA "Bot League"
 
-**Autor:** José Manuel Valencia Gallego · [XtremeStyle](https://github.com/XtremeStyle)  
+  **Autor:** 
+
+- **José Manuel Valencia Gallego** · [XtremeStyle](https://github.com/XtremeStyle)  
+
 Proyecto académico de Aulas de Ciudad (semillero de Quipux y la Universidad Católica de Oriente). Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. Como invitado puedes entrenar, jugar duelos locales, probar diseños y resolver el primer circuito. La cuenta abre la campaña, la copa, los circuitos posteriores y el guardado de progreso.
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
