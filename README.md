@@ -6,7 +6,9 @@ Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena 
 
 ## Jugar en línea
 
-Abre [FORJA en Render](https://forja-api-btf1.onrender.com). Puedes entrar como invitado o crear una cuenta. Si el servicio estaba en reposo, espera a que termine el arranque.
+Abre **[FORJA en Render](https://forja-api-btf1.onrender.com)**. Puedes entrar como invitado o crear una cuenta. Si el servicio estaba en reposo, espera a que termine el arranque.
+
+Las cuatro cuentas de revisión ya están creadas en esa instancia pública (ver [Revisión académica](#revisión-académica)); la cuenta 4 entra con el contenido completo desbloqueado.
 
 ## Inicio rápido en local
 
@@ -80,6 +82,8 @@ En un entorno de revisión con base de datos dedicada, habilita las cuatro cuent
 | `forja-demo-2@demo.forja.invalid` | `Forja-Demo-Pulso-619!` | Segunda cuenta para probar un duelo |
 | `forja-demo-3@demo.forja.invalid` | `Forja-Demo-Volt-753!` | Cuenta independiente para guardados |
 | `forja-demo-4@demo.forja.invalid` | `Forja-Demo-Sello-914!` | Campaña, Academia, chasis y recompensas completos. El contrato se abre directamente en la final. |
+
+En la instancia pública no hace falta ejecutar nada: las cuatro cuentas ya existen. `./FORJA.sh --demo` solo es necesario en una base local nueva.
 
 La creación de cuenta sigue disponible desde la portada y el inicio de sesión usa correo y contraseña. En el hangar, los cuatro chasis base están disponibles al comienzo. El resto se abre al superar los circuitos de Academia. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
 
