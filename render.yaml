@@ -23,10 +23,7 @@ services:
       - key: FORJA_DB_PASSWORD
         sync: false
       - key: FORJA_PUBLIC_ORIGIN
-        fromService:
-          type: web
-          name: forja-api
-          envVarKey: RENDER_EXTERNAL_URL
+        value: https://forja-api-btf1.onrender.com
       - key: FORJA_COOKIE_SECURE
         value: "true"
       - key: FORJA_SWAGGER
