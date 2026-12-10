@@ -1,6 +1,7 @@
 # FORJA Bot League
 
-Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. Como invitado puedes entrenar, jugar duelos locales, probar diseños y resolver el primer circuito. La cuenta abre la campaña, la copa, los circuitos posteriores y el guardado de progreso.
+**Autor:** José Manuel Valencia Gallego · [XtremeStyle](https://github.com/XtremeStyle)  
+Proyecto académico de Aulas de Ciudad (semillero de Quipux y la Universidad Católica de Oriente). Diseña un robot, pruébalo en la Arena y programa sus recorridos en la Academia. La pantalla de entrada permite iniciar sesión o jugar como invitado. El recorrido de los modos está en el Centro de juego. Como invitado puedes entrenar, jugar duelos locales, probar diseños y resolver el primer circuito. La cuenta abre la campaña, la copa, los circuitos posteriores y el guardado de progreso.
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
@@ -30,11 +31,27 @@ Si ya tienes las dependencias, puedes arrancar directamente:
 ./FORJA.sh
 ```
 
-El ejecutable genera una contraseña local, compila el portal, arranca PostgreSQL y espera a que estén disponibles. Abre la URL que muestra al terminar. El puerto por defecto es [8081](http://127.0.0.1:8081). Si está ocupado, inicia con `FORJA_REVIEW_PORT=8082 ./FORJA.sh`.
+El ejecutable genera una contraseña local, compila el portal, arranca PostgreSQL y espera a que estén disponibles. Al terminar imprime la dirección para abrirlo.
 
-Requiere Docker con Compose, Bash y curl. En Linux y macOS usa la terminal. En Windows usa Git Bash con Docker Desktop en modo de contenedores Linux. La primera compilación requiere internet.
+### Requisitos
 
-Ejecuta `./FORJA.sh stop` para apagar el portal y la base. Puedes arrancarlos de nuevo con el mismo comando inicial y conservar tus guardados. Si ya tienes un archivo `.env`, el ejecutable usa su configuración.
+- Docker con el complemento Compose, Bash, curl y git.
+- Linux o macOS: terminal normal. Windows: Git Bash con Docker Desktop en modo de contenedores Linux.
+- La primera compilación descarga imágenes y dependencias, así que necesita internet.
+
+### Pasos
+
+1. Abre una terminal en la raíz del proyecto.
+2. Ejecuta `./INSTALAR.sh` (instala lo que falte y arranca) o `./FORJA.sh` si ya tienes todo.
+3. Espera el mensaje de disponibilidad y abre en el navegador **http://127.0.0.1:8081**.
+4. Entra como invitado o crea una cuenta. Para revisar las cuentas de prueba, arranca con `./INSTALAR.sh --demo` o `./FORJA.sh --demo` (ver [Revisión académica](#revisión-académica)).
+5. Para parar: `./FORJA.sh stop`. Volver a arrancar conserva los guardados.
+
+Si el puerto 8081 está ocupado, usa `FORJA_REVIEW_PORT=8082 ./FORJA.sh` y abre esa dirección. Si ya existe un archivo `.env`, el ejecutable usa su configuración.
+
+### Revisión sin Docker (solo navegador virtual)
+
+Si tienes Java 21 y Node 22, `REVISAR.sh` (Linux/macOS) levanta el adaptador de revisión con base SQL embebida en **http://127.0.0.1:8787** sin compilar Angular ni Spring (la primera vez construye el adaptador). No sustituye al despliegue real.
 
 ## Recorrido de evaluación
 
@@ -102,6 +119,21 @@ En la instancia pública no hace falta ejecutar nada: las cuatro cuentas ya exis
 La creación de cuenta sigue disponible desde la portada y el inicio de sesión usa correo y contraseña. En el hangar, los cuatro chasis base están disponibles al comienzo. El resto se abre al superar los circuitos de Academia. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
 
 [Informe técnico y ruta de los secretos](docs/PULIDO.md) · [Despliegue](docs/DEPLOY.md)
+
+## Alcance y limitaciones
+
+FORJA es un **prototipo funcional y jugable**, no un producto terminado. La entrega demuestra el recorrido completo y la arquitectura de la aplicación, pero quedan límites conocidos y documentados:
+
+- **Motor gráfico.** La Arena usa el renderizador propio actual. Three.js y Rapier existen como alternativas experimentales; no se ha seleccionado ni migrado un motor definitivo.
+- **Equilibrio.** Los diez chasis se ajustaron con simulaciones de IA, no con partidas de jugadores humanos. Puede variar la percepción de ventaja entre chasis.
+- **Dispositivos.** Las pruebas de interfaz móvil son emulación de navegador; no se han probado teléfonos físicos, iOS/Safari ni Windows.
+- **Duelos online.** Las salas viven en memoria de una sola instancia: se pierden al reiniciar el servicio y no hay servidor autoritativo con reconexión garantizada.
+- **Clasificación.** Las marcas de Championship son personales y verificadas por el servidor, pero no constituyen un ranking competitivo antitrampas.
+- **Hosting gratuito.** El servicio en Render puede entrar en reposo tras un periodo sin tráfico; la primera visita tarda en despertar. No se promete disponibilidad continua.
+- **Audio.** La banda sonora es procedural original; la primera síntesis tarda unos segundos en hardware limitado y la voz depende del navegador.
+- **Evidencias.** Las capturas y registros históricos de las pruebas se conservan en el paquete privado de entrega, no en el repositorio público.
+
+Aun con esos límites, el proyecto cubre el recorrido completo de Aulas de Ciudad: Java y POO, SQL y PostgreSQL, API REST, Angular y TypeScript, pruebas automatizadas, seguridad de sesiones y despliegue en la nube. La documentación de cada límite y de su verificación está en [docs](docs/), con la matriz académica en [AULAS_DE_CIUDAD.md](docs/AULAS_DE_CIUDAD.md) y los gates en [QUALITY_GATES.md](docs/QUALITY_GATES.md).
 
 ## Documentos de proceso
 
