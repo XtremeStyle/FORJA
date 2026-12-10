@@ -15,7 +15,7 @@ La experiencia de invitado incluye entrenamiento, duelos locales, el Taller de p
 ## Ruta de revisión con spoilers
 
 1. En el hangar de la Arena, despliega **Terminal de mantenimiento**. Escribe **GHOST** y envía la clave. El acceso **Probar Eco** abre el entrenamiento del prototipo.
-2. Para Lucifer, inicia sesión y entra en **Campaña**. Llega a **Fundición IX**, el capítulo seis, con el sello de la terminal en la misma pestaña. Pulsa el botón de inicio, abre el contrato, firma y resuelve la mesa de sellos. Al continuar entras al combate de F-09.
+2. Para Lucifer, inicia sesión y entra en **Campaña**. Llega a **Fundición IX**, el capítulo seis, con el sello de la terminal en la misma pestaña. Pulsa el botón de inicio, abre el contrato, firma y estampa el sello. Al continuar entras al combate de F-09.
 3. La cuenta `forja-demo-4@demo.forja.invalid` tiene el contenido desbloqueado. Selecciona Campaña e inicia la final con el sello ya disponible. Las otras tres permiten probar el recorrido desde cero.
 
 El módulo sonoro pesa unos 58 kB y la grabación del contrato unos 378 kB. Cuando está instalada localmente, la grabación se solicita al abrir el documento. Su descarga queda fuera de la portada, la Academia y el combate normal. El artefacto completo pesa 5,73 MB, con una estimación de 2,32 MB comprimidos. Esas cifras incluyen motores y escenas de carga diferida. La instancia de prueba usó 232 MiB de su límite de 512 MiB al cerrar la suite HTTPS y PostgreSQL. Esa lectura corresponde al servidor, mientras que los FPS se miden en el navegador. La guía de publicación cubre el despliegue gratuito. Antes de publicar el audio, conviene confirmar los derechos de distribución del archivo aportado y comprobar el correo real y Safari en un dispositivo físico.

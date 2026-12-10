@@ -36,7 +36,7 @@ Validación del 9 de diciembre de 2026 con la imagen de entrega, Spring Boot, Po
 
 - La portada, el catálogo y los capítulos usan vistas de los mismos archivos GLB que entrega el Taller. Las cuatro imágenes WebP suman 126 KiB. La portada solicita primero el Atlas y difiere las vistas de los capítulos y del catálogo.
 - Las escenas de Arena, Taller y Academia controlan el encuadre según la posición del scroll. La prueba en navegador cambia esa posición, compara el avance del barrido y comprueba la variante de movimiento reducido. La apertura se inicia desde su propio botón.
-- La prueba de campaña usa una cuenta de prueba en PostgreSQL y recorre los dos finales. Firmar abre la mesa de relés y modifica el calor de la primera ronda. Rechazar conserva el cierre contra Atlas.
+- La prueba de campaña usa una cuenta de prueba en PostgreSQL y recorre los dos finales. Firmar abre la mesa de relés y modifica el calor de la primera ronda. Rechazar conserva el cierre contra Atlas. _(La mesa de relés se sustituyó después por la ceremonia de firma y sello, sin calor inicial.)_
 - El tema «Turno de colada» se renderiza con Web Audio. La prueba mide contraste rítmico, atenuación durante la narración, menor intensidad en el descanso y silencio en pausa. La prueba usa el mezclador real de Chromium.
 
 ## Revisión jugable
@@ -54,7 +54,7 @@ La revisión del 9 de diciembre pasó 213 pruebas de frontend y 39 pruebas de Sp
 La entrega verifica 216 pruebas de frontend, 29 de Arena, sonido y repetición y 39 de Spring. El contrato REST pasó 47 comprobaciones sobre PostgreSQL 17 y HTTPS local, con las 14 migraciones aplicadas. La auditoría npm reportó cero vulnerabilidades.
 
 - Se comprobó la apertura, el acceso como invitado, el barrido al desplazar los capítulos, el perfil y el visor 3D con puntero y teclado. El ensayo de móvil usa emulación.
-- La campaña llegó al capítulo seis con una cuenta de prueba. Se verificaron el cierre oficial y el contrato de Lucifer tras obtener el sello. La prueba recorrió la mesa de relés y observó que el rival se mueve en la Arena.
+- La campaña llegó al capítulo seis con una cuenta de prueba. Se verificaron el cierre oficial y el contrato de Lucifer tras obtener el sello. La prueba recorrió la mesa de relés y observó que el rival se mueve en la Arena. _(Posteriormente el contrato pasó a firma y sello; la observación del rival en la Arena sigue vigente.)_
 - El módulo de audio conserva las huellas publicadas en el manifiesto del paquete. La prueba de Chromium verifica reproducción, música por escena, intensidad en cuatro capas, efectos, atenuación por narración y liberación en pausa. El motor se sirve desde el mismo origen y genera los recursos en el dispositivo.
 
 

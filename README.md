@@ -4,6 +4,10 @@ Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena 
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
+[![Quality gates](https://github.com/XtremeStyle/FORJA/actions/workflows/check.yml/badge.svg)](https://github.com/XtremeStyle/FORJA/actions/workflows/check.yml) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-1f6feb.svg)](LICENSE)
+
+**Demo en línea:** [forja-api-btf1.onrender.com](https://forja-api-btf1.onrender.com) · **Versión 0.13.0** · Angular 21 · Spring Boot · PostgreSQL 17 · Java 21
+
 ## Jugar en línea
 
 Abre **[FORJA en Render](https://forja-api-btf1.onrender.com)**. Puedes entrar como invitado o crear una cuenta. Si el servicio estaba en reposo, espera a que termine el arranque.
@@ -33,7 +37,9 @@ Ejecuta `./FORJA.sh stop` para apagar el portal y la base. Puedes arrancarlos de
 
 **Pista del sello IX.** En el hangar de la Arena, abre la terminal de mantenimiento y escribe `GHOST` para activar el Eco. Con el sello, el capítulo 6 ofrece el contrato de Lucifer. Puedes firmar a mano o con texto, estampar el sello para entrar al combate. La cuenta de revisión 4 puede abrir directamente Campaña → Entrar en pista.
 
-El perfil del autor está en [Sobre el desarrollador](http://127.0.0.1:8081/about) del portal local.
+*Lucifer es un personaje de ficción y una parodia del imaginario arcade de combates de robots. El juego no representa ni se vincula con ninguna creencia religiosa.*
+
+El perfil del autor está en [Sobre el desarrollador](https://forja-api-btf1.onrender.com/about) (también disponible como `/about` en local).
 
 ## Evaluación y código
 
@@ -88,3 +94,7 @@ En la instancia pública no hace falta ejecutar nada: las cuatro cuentas ya exis
 La creación de cuenta sigue disponible desde la portada y el inicio de sesión usa correo y contraseña. En el hangar, los cuatro chasis base están disponibles al comienzo. El resto se abre al superar los circuitos de Academia. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
 
 [Informe técnico y ruta de los secretos](docs/PULIDO.md) · [Despliegue](docs/DEPLOY.md)
+
+## Documentos de proceso
+
+El trabajo se documentó con instrucciones de desarrollo asistido por IA, conservadas por trazabilidad: [AGENTS.md](AGENTS.md) (reglas del proyecto), [PROMPT_CODEX.md](PROMPT_CODEX.md) (encargo inicial) y [CODEX_START_HERE.md](CODEX_START_HERE.md) (continuidad). [docs](docs/) reúne arquitectura, despliegue, calidad, seguridad y los hitos.
