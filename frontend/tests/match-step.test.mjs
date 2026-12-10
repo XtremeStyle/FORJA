@@ -63,6 +63,6 @@ test('Kestrel sends a travelling pulse that hits at range or stops at a wall', (
     for (let i = 0; i < 43; i++) step();
     return state.bots[1].hp;
   }
-  assert.equal(run([]), 87);
+  assert.equal(run([]), 88);
   assert.equal(run([[0, 0, 2, .8]]), 100);
 });

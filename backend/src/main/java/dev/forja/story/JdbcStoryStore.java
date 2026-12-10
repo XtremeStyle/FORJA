@@ -26,10 +26,11 @@ public final class JdbcStoryStore {
         try (Connection db = connections.open()) {
             db.setAutoCommit(false);
             try {
-                // Lock the existing pilot row even when no checkpoint has been saved.
-                try (PreparedStatement lock = db.prepareStatement("UPDATE pilots SET created_at=created_at WHERE id=?")) {
-                    lock.setString(1, pilot);
-                    if (lock.executeUpdate() != 1) throw new AuthException(401, "UNAUTHORIZED", "Inicia sesión.");
+                try (PreparedStatement owner = db.prepareStatement("SELECT id FROM pilots WHERE id=?")) {
+                    owner.setString(1, pilot);
+                    try (ResultSet row = owner.executeQuery()) {
+                        if (!row.next()) throw new AuthException(401, "UNAUTHORIZED", "Inicia sesión.");
+                    }
                 }
                 int saved = completed(db, pilot);
                 if (chapter > saved + 1) {
@@ -37,13 +38,21 @@ public final class JdbcStoryStore {
                 }
                 if (chapter == saved + 1) {
                     String sql = saved == 0 ? "INSERT INTO campaign_checkpoints(completed,pilot_id) VALUES(?,?)"
-                        : "UPDATE campaign_checkpoints SET completed=? WHERE pilot_id=?";
+                        : "UPDATE campaign_checkpoints SET completed=? WHERE pilot_id=? AND completed < ?";
                     try (PreparedStatement write = db.prepareStatement(sql)) {
                         write.setInt(1, chapter);
                         write.setString(2, pilot);
+                        if (saved != 0) write.setInt(3, chapter);
                         write.executeUpdate();
+                    } catch (SQLException duplicate) {
+                        // Two overlapping saves can both read the same checkpoint.
+                        // The unique key decides the winner; the loser reads the stored value.
+                        String state = duplicate.getSQLState();
+                        if (!"23505".equals(state) && !"23000".equals(state)) throw duplicate;
+                        db.rollback();
+                        return completed(db, pilot);
                     }
-                    saved = chapter;
+                    saved = completed(db, pilot);
                 }
                 db.commit();
                 return saved;

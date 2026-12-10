@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 public final class Rules {
     private static final Pattern HANDLE = Pattern.compile("[A-Za-z0-9_-]{3,24}");
-    private static final Pattern EMAIL = Pattern.compile("[^\\s@]{1,64}@[^\\s@.]+(?:\\.[^\\s@.]+)+");
+    private static final Pattern EMAIL = Pattern.compile("[^\\s@]{1,64}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+");
     private static final Set<String> WEAK_PASSWORDS = Set.of(
             "123456789012", "password1234", "contraseña1234", "qwerty123456", "abcdefghijkl", "1234567890123456");
     private Rules() {}

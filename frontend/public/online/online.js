@@ -1,4 +1,5 @@
 import { MECHS, ARENAS } from '../legacy/data.js';
+import { mountSceneryAudio } from '../assets/scenery-audio.js';
 import { Renderer, arenaGeometry, robot, rgb } from '../legacy/render3d.js';
 
 const get = id => document.getElementById(id);
@@ -252,3 +253,5 @@ window.addEventListener('pageshow', event => {
     scheduleDraw();
   }
 });
+
+mountSceneryAudio('online');

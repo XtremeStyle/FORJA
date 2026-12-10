@@ -1,3 +1,4 @@
+import { mountSceneryAudio } from '../assets/scenery-audio.js';
 import {CHALLENGES,validLeagueProfile} from '../academy/challenges.js';
 import {validLeaderboard} from './model.js';
 const $=id=>document.getElementById(id);
@@ -12,3 +13,4 @@ async function refresh(){if(busy)return;busy=true;$('refresh').disabled=true;$('
 $('visibility').onchange=()=>{$('save-visibility').disabled=busy||!profile||$('visibility').checked===profile.visible;};
 $('save-visibility').onclick=async()=>{if(busy||!profile)return;const value=$('visibility').checked;busy=true;$('visibility').disabled=true;$('save-visibility').disabled=true;$('refresh').disabled=true;try{const p=await request('visibility',{visible:value?'yes':'no'});if(!validLeagueProfile(p))throw Error('Respuesta inválida');profile=p;try{const b=await request('leaderboard');if(!validLeaderboard(b))throw Error();board=b;renderBoard();say(value?'Preferencia guardada: alias público.':'Alias retirado de la tabla. Tus marcas siguen guardadas.');}catch{board=null;renderBoard();say('Preferencia guardada. Actualiza la clasificación para consultarla.','error');}}catch(e){if(e.status===401)profile=null;say('No se pudo guardar la preferencia. Vuelve a consultar tu perfil.','error');}finally{busy=false;$('refresh').disabled=false;renderProfile();}};
 $('refresh').onclick=refresh;renderTrials();refresh();
+mountSceneryAudio('championship');

@@ -20,7 +20,7 @@
     </div>
     <img src="/assets/chassis/stills/atlas.webp" alt="" width="1050" height="730" fetchpriority="high">
   </section>
-  <div class="hub-index" aria-label="Áreas de la liga" data-reveal>
+  <div class="hub-index" aria-label="Áreas de la liga" data-reveal data-stagger>
     <a href="/workshop/index.html" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use href="/assets/vendor/lucide.svg#wrench"></use></svg> Taller</strong><span>Diseña y prueba un chasis</span><span aria-hidden="true">↗</span></a>
     <a href="/academy/index.html" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use href="/assets/vendor/lucide.svg#flask-conical"></use></svg> Academia</strong><span>Resuelve circuitos con bloques</span><span aria-hidden="true">↗</span></a>
     <a href="/online/index.html" (click)="access($event)" [class.pilot-only]="!hasPilot()" class="index-entry"><strong><svg class="forja-icon" aria-hidden="true"><use [attr.href]="hasPilot() ? '/assets/vendor/lucide.svg#radio' : '/assets/vendor/lucide.svg#lock'"></use></svg> Duelo online</strong><span>Enfréntate a otro piloto con un código de sala</span><span aria-hidden="true">↗</span></a>
@@ -83,6 +83,16 @@
         </figure>
       </div>
     </article>
+  </section>
+
+  <section class="manifesto" data-scrub aria-labelledby="manifesto-title">
+    <div class="manifesto-stage">
+      <p class="eyebrow">Manifiesto de la Fundición</p>
+      <h2 id="manifesto-title">No eliges un robot.<br><em>Forjas una identidad.</em></h2>
+      <p class="manifesto-copy">Diez chasis, seis circuitos y una copa. Cada módulo cambia cómo peleas; cada circuito cambia cómo piensas.</p>
+      <div class="manifesto-meter" aria-hidden="true"><i></i></div>
+      <p class="manifesto-count" aria-hidden="true"><span>01</span> Chasis <span>02</span> Pista <span>03</span> Mente</p>
+    </div>
   </section>
 
 <section class="shell league" id="league" tabindex="-1" aria-labelledby="league-title">

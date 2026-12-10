@@ -27,7 +27,17 @@ public final class PreviewServer {
         Path dbPath=args.length>2?Path.of(args[2]):project.resolve(".local/forja");
         LocalDatabase db=new LocalDatabase(dbPath,project.resolve("backend/src/main/resources/db/migration/V1__identity.sql"));
         AuthService auth=new AuthService(db.store,new PasswordHasher(),Clock.systemUTC());
-        if(Arrays.asList(args).contains("--demo"))for(String robot:List.of("Atlas","Lynx","Volt","Specter")){String id=robot.toLowerCase(Locale.ROOT)+"_demo";if(db.store.byIdentifier(id).isEmpty())auth.register(id,id+"@demo.invalid","Forja-"+robot+"-26!");}
+        if(Arrays.asList(args).contains("--demo")){
+            for(String robot:List.of("Atlas","Lynx","Volt","Specter")){String id=robot.toLowerCase(Locale.ROOT)+"_demo";if(db.store.byIdentifier(id).isEmpty())auth.register(id,id+"@demo.invalid","Forja-"+robot+"-26!");}
+            // Same synthetic review identities documented in the README for the Spring stack.
+            String[][] review={{"forja-demo-1","Forja-Demo-Acero-482!"},{"forja-demo-2","Forja-Demo-Pulso-619!"},{"forja-demo-3","Forja-Demo-Volt-753!"},{"forja-demo-4","Forja-Demo-Sello-914!"}};
+            for(String[] account:review){String email=account[0]+AuthService.DEMO_DOMAIN;if(db.store.byIdentifier(email).isEmpty())auth.registerDemo(account[0],account[1]);}
+            // Account four is the complete review profile: sealed contract, all courses and missions.
+            var reviewPilot=db.store.byIdentifier("forja-demo-4"+AuthService.DEMO_DOMAIN).orElseThrow().pilot();
+            for(int chapter=db.story.completed(reviewPilot.id())+1;chapter<=StoryService.CHAPTERS;chapter++)db.story.record(reviewPilot.id(),chapter);
+            for(String challenge:dev.forja.academy.Challenge.ids())db.completions.record(reviewPilot.id(),challenge);
+            for(dev.forja.career.Mission mission:dev.forja.career.Mission.values())db.career.claim(reviewPilot.id(),mission.id);
+        }
         HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",port),64);PreviewServer adapter=new PreviewServer(project.resolve("preview/site"),auth,new LoadoutService(auth,db.loadouts),new WorkshopService(auth,db.blueprints),new AcademyService(auth,db.completions),new CareerService(auth,db.completions,db.career),new EquipmentService(auth,db.career,db.equipment),new ModuleService(auth,db.blueprints,db.career,db.modules),new ChampionshipService(auth,db.championship,Clock.systemUTC()),new StoryService(auth,db.story),port);
         var executor=Executors.newFixedThreadPool(6);server.setExecutor(executor);server.createContext("/",adapter::handle);server.start();
         Runtime.getRuntime().addShutdownHook(new Thread(()->{server.stop(0);executor.shutdown();db.close();}));System.out.println("FORJA preview: "+adapter.origin+" (local SQL; Ctrl+C to stop)");
@@ -39,7 +49,7 @@ public final class PreviewServer {
             if(!("127.0.0.1:"+x.getLocalAddress().getPort()).equals(x.getRequestHeaders().getFirst("Host"))){send(x,403,"text/plain","Use the loopback address shown in the terminal.");return;}
             String path=x.getRequestURI().getPath(),method=x.getRequestMethod();
             if(path.startsWith("/api/")) {h.set("Cache-Control","no-store");api(x,path,method);}else if(method.equals("GET")||method.equals("HEAD")) staticFile(x,path);else send(x,405,"text/plain","Method not allowed");
-        }catch(AuthException e){send(x,e.status(),"application/json",error(e.code(),e.getMessage()));}catch(Exception e){System.err.println("Request failed: "+e.getClass().getSimpleName());send(x,500,"application/json",error("SERVER_ERROR","No se pudo completar la solicitud."));}finally{x.close();}
+        }catch(AuthException e){send(x,e.status(),"application/json",error(e.code(),e.getMessage()));}catch(Exception e){System.err.println("Request failed: "+e);e.printStackTrace();send(x,500,"application/json",error("SERVER_ERROR","No se pudo completar la solicitud."));}finally{x.close();}
     }
     private void api(HttpExchange x,String path,String method)throws IOException{
         if(method.equals("POST")&&(!origin.equals(x.getRequestHeaders().getFirst("Origin"))||!"1".equals(x.getRequestHeaders().getFirst("X-Forja-Client"))))throw new AuthException(403,"CSRF_REJECTED","Origen de solicitud no permitido.");
@@ -85,7 +95,7 @@ public final class PreviewServer {
     private Map<String,String> body(HttpExchange x,Set<String> keys)throws IOException{String ct=x.getRequestHeaders().getFirst("Content-Type");if(ct==null||!ct.toLowerCase(Locale.ROOT).startsWith("application/json"))throw new AuthException(415,"CONTENT_TYPE","Se requiere JSON.");byte[] data=x.getRequestBody().readNBytes(8193);if(data.length>8192)throw new AuthException(413,"BODY_TOO_LARGE","Solicitud demasiado grande.");return FlatJson.read(new String(data,StandardCharsets.UTF_8),keys);}
     private String token(HttpExchange x){for(String raw:x.getRequestHeaders().getOrDefault("Cookie",List.of()))for(String part:raw.split(";")){String s=part.strip();if(s.startsWith("forja_session="))return s.substring(14);}return null;}
     private static String storyProgress(StoryProgress progress) {
-        return "{\"pilot\":" + FlatJson.quote(progress.pilot()) + ",\"completed\":" + progress.completed() + "}";
+        return "{\"pilot\":" + FlatJson.quote(progress.pilot()) + ",\"completed\":" + progress.completed() + ",\"fullReview\":" + progress.fullReview() + "}";
     }
     private static String championshipProfile(ChampionshipService.Profile p){
         return "{\"visible\":"+p.visible()+",\"solved\":"+p.solved()+",\"totalSteps\":"+p.totalSteps()+",\"bests\":"+p.bests().stream().map(b->"{\"challenge\":"+FlatJson.quote(b.challenge())+",\"steps\":"+b.steps()+"}").collect(java.util.stream.Collectors.joining(",","[","]"))+"}";

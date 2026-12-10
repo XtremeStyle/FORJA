@@ -6,5 +6,5 @@ test('invalid email',()=>assert.ok(validateRegistration({...valid,email:'not-ema
 test('short password',()=>assert.ok(validateRegistration({...valid,password:'short',confirm:'short'})));
 test('password confirmation',()=>assert.ok(validateRegistration({...valid,confirm:'mismatch'})));
 test('control characters',()=>assert.ok(validateRegistration({...valid,password:'correct\npassword',confirm:'correct\npassword'})));
-test('valid login',()=>assert.equal(validateLogin({identifier:'Pilot_01',password:'correct horse battery'}),''));
+test('valid login',()=>assert.equal(validateLogin({identifier:'pilot_01@example.invalid',password:'correct horse battery'}),''));
 test('empty identifier',()=>assert.ok(validateLogin({identifier:' ',password:'some pass'})));

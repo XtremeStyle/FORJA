@@ -22,7 +22,7 @@ export function mountMenuMusic(root) {
     }
     if (!session) return;
     const audible = !muted && !document.hidden &&
-      root.querySelector('[data-portal-scene="landing"], [data-portal-scene="hub"]') &&
+      root.querySelector('[data-portal-scene="landing"], [data-portal-scene="hub"], [data-portal-scene="access"]') &&
       !root.querySelector('#forja-opening[open]');
     if (Boolean(audible) === wanted) return;
     wanted = Boolean(audible);
@@ -51,13 +51,22 @@ export function mountMenuMusic(root) {
     gesture();
   }, listen);
   // Portal routes replace their own DOM while the audio owner stays mounted.
-  const observer = new MutationObserver(update);
+  // Coalesce bursts of mutations into one frame to avoid layout work per node.
+  let scheduled = false;
+  function scheduleUpdate() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; update(); });
+  }
+  const observer = new MutationObserver(scheduleUpdate);
   observer.observe(root, { childList: true, subtree: true });
   update();
   void loadPortalAudio().then(audio => {
     if (events.signal.aborted) return;
     session = audio;
-    if (root.querySelector('#forja-opening[open]') && !muted) void session?.prepare('menu');
+    // Warm the menu score while the visitor reads or types; rendering is off-thread-safe
+    // and needs no gesture, so the track is ready when the first click unlocks output.
+    if (!muted) void session?.prepare('menu');
     update();
   });
   return () => {

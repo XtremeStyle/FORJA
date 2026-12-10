@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const destination = new URL('../public/assets/vendor/', import.meta.url);
 mkdirSync(destination, { recursive: true });
@@ -14,3 +14,6 @@ const symbols = icons.map(name => {
   return `<symbol id="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</symbol>`;
 });
 writeFileSync(new URL('lucide.svg', destination), '<svg xmlns="http://www.w3.org/2000/svg">' + symbols.join('\n') + '</svg>');
+
+const contractRecording = existsSync(new URL('../public/assets/pact-score.mp3', import.meta.url));
+writeFileSync(new URL('contract-recording.json', destination), JSON.stringify({ included: contractRecording }));

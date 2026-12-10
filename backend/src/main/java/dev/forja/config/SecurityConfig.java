@@ -121,6 +121,10 @@ public class SecurityConfig {
                         .includeSubDomains(false))
                 .addHeaderWriter((request, response) -> {
                     String path = request.getRequestURI();
+                    response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+                    response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+                    response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+                    response.setHeader("X-Content-Type-Options", "nosniff");
                     if (settings.production()) {
                         response.setHeader("Content-Security-Policy", policy);
                     }

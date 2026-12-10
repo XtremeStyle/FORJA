@@ -52,8 +52,8 @@ export interface ArcadePulse {
 }
 
 const RANGED = {
-  cannon: { speed: 11, duration: .63, damage: 13, cooldown: 1.35, charge: .94 },
-  missile: { speed: 7, duration: 1.15, damage: 11, cooldown: 1.75, charge: .97 },
+  cannon: { speed: 11, duration: .63, damage: 12, cooldown: 1.65, charge: .94 },
+  missile: { speed: 7, duration: 1.15, damage: 10, cooldown: 1.85, charge: .97 },
 } as const;
 
 function rangedPulse(

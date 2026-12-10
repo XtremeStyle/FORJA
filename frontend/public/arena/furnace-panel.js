@@ -3,12 +3,12 @@ import { FurnaceTrial } from './furnace-trial.js';
 export const furnaceMarkup = `
   <div class="furnace" data-trial>
     <div class="furnace-table" aria-hidden="true"><span>IX</span><i data-furnace-core></i><span>F·09</span></div>
-    <p class="furnace-rules">El carrusel mezcla sellos encendidos y apagados. Un sello encendido suma calor al banco que lo recibe. Si guardas uno apagado, conservas el turno. Quien acumule más calor empieza en desventaja.</p>
+    <p class="furnace-rules">Hay tres sellos calientes y tres fríos. Cada sello caliente suma calor al banco que lo recibe. Si envías uno frío a tu propio banco, conservas el turno. Puedes leer el siguiente sello una vez. El banco con más calor llega en desventaja a la Arena.</p>
     <div class="furnace-readout">
       <div><span>Tu banco</span><strong data-heat="0">0 / 3</strong></div>
       <div><span>Lucifer</span><strong data-heat="1">0 / 3</strong></div>
     </div>
-    <p class="furnace-reserve">En la revista <strong data-reserve></strong></p>
+    <p class="furnace-reserve">En el carrusel <strong data-reserve></strong></p>
     <p data-relay aria-live="polite">Tu turno.</p>
     <div class="furnace-actions">
       <button type="button" class="primary" data-route="rival">Al banco de Lucifer</button>

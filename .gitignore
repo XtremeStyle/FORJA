@@ -39,3 +39,5 @@ __pycache__/
 MANIFEST.sha256
 
 /frontend/public/assets/vendor/
+# Recording supplied for local review. Public builds use the bundled soundtrack.
+/frontend/public/assets/pact-score.mp3

@@ -34,19 +34,23 @@ public final class IntelligenceChecks {
                 auth.register("Pilot_A","a@example.invalid","Forja-test-01!");auth.register("Pilot_B","b@example.invalid","Forja-test-02!");
                 token=auth.login("Pilot_A","Forja-test-01!",null).token();String other=auth.login("Pilot_B","Forja-test-02!",null).token();
                 rejects(401,()->academy.complete(null,"cycles",orbital),"guest cannot submit");
-                rejects(422,()->academy.complete(token,"sensor","F,F,R,F,F,F"),"server verifies lesson objective");
+                rejects(422,()->academy.complete(token,"first","F"),"server verifies lesson objective");
                 check(academy.get(token).xp()==0,"no XP from failed result");
-                check(academy.complete(token,"cycles",orbital).progress().xp()==200,"new loop reward persists");
-                check(academy.complete(token,"sensor",smart).progress().xp()==450,"new sensor reward persists");
-                check(academy.complete(token,"relay",relay).progress().xp()==750,"ordered beacon relay reward persists");
+                rejects(409,()->academy.complete(token,"cycles",orbital),"advanced circuit locked until earlier ones are verified");
+                check(academy.complete(token,"first","R,F,F,L,F,F,F").progress().xp()==100,"first circuit reward persists");
+                check(academy.complete(token,"route","R,F,F,F,F,F,L,F,F,F,F,F").progress().xp()==250,"route reward persists");
+                rejects(409,()->career.claim(token,"graduate"),"original graduation criteria not bypassed");
+                check(academy.complete(token,"precision","L,F,F,F,R,F,L,F,F,R,F,F").progress().xp()==450,"precision reward persists");
+                check(academy.complete(token,"cycles",orbital).progress().xp()==650,"new loop reward persists");
+                check(academy.complete(token,"sensor",smart).progress().xp()==900,"new sensor reward persists");
+                check(academy.complete(token,"relay",relay).progress().xp()==1200,"ordered beacon relay reward persists");
                 check(!academy.complete(token,"sensor",smart).newlyCompleted(),"repeat idempotent");
                 check(academy.get(other).xp()==0,"isolation across accounts");
-                check(career.get(token).total()==6&&career.get(token).completed()==3,"career counts six circuits and current completions");
-                rejects(409,()->career.claim(token,"graduate"),"original graduation criteria not bypassed");
+                check(career.get(token).total()==6&&career.get(token).completed()==6,"career counts six circuits and current completions");
             }
             try(LocalDatabase db=new LocalDatabase(dir.resolve("db"),schema)){
                 var auth=new AuthService(db.store,new PasswordHasher(),Clock.systemUTC());var academy=new AcademyService(auth,db.completions);
-                check(academy.get(token).completed().containsAll(java.util.List.of("cycles","sensor","relay"))&&academy.get(token).xp()==750,"V10 and verified progress survive restart");
+                check(academy.get(token).completed().containsAll(java.util.List.of("cycles","sensor","relay"))&&academy.get(token).xp()==1200,"V10 and verified progress survive restart");
             }
         }finally{try(var files=Files.walk(dir)){files.sorted(Comparator.reverseOrder()).forEach(p->{try{Files.deleteIfExists(p);}catch(Exception ignored){}});}}
         System.out.println("TOTAL: "+passed+" intelligence checks passed");

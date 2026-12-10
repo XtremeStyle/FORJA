@@ -5,7 +5,7 @@
 - `frontend/src/app` contiene el portal Angular con rutas diferidas, formularios tipados y un servicio de sesión compartido. El portal descarga la lógica del juego al abrir cada actividad.
 - `frontend/public` contiene las vistas de juego que se sirven como módulos. Arena mantiene la preparación, simulación y presentación separadas. Las reglas portables en `frontend/src/app/arena` se compilan a los módulos que comparten el juego y la revisión local.
 - `chapter-motion.js` dirige el encuadre del arte a partir del desplazamiento. Solo observa capítulos visibles, cancela su trabajo al salir y deja una lectura normal con movimiento reducido. El código se comparte entre Angular y la vista de revisión. La apertura se muestra una vez por pestaña y se puede repetir desde la portada.
-- `furnace-trial.js` contiene las reglas del contrato opcional. `furnace-panel.js` presenta el estado y envía el resultado a la Arena. La mesa de relés solo ajusta el calor inicial de la primera ronda en la rama firmada y no asigna premios ni resultados del servidor.
+- `pact-ceremony.js` recoge la firma y el sello del contrato opcional. `furnace-panel.js` presenta la mesa de relés contra Lucifer, cuyo resultado fija el calor inicial del combate. La mesa solo afecta a esa ronda local.
 - Spring Boot publica el portal, la API y el WebSocket desde un origen. Los servicios validan identidad y reglas. Los repositorios JDBC usan PostgreSQL con Flyway. HSQLDB corresponde al adaptador local de revisión.
 - La Arena aplica histéresis a la presión de combate y mezcla cuatro capas de la pista con Web Audio. Las colisiones, las descargas y las habilidades emiten efectos dedicados.
 

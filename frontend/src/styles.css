@@ -170,7 +170,14 @@ body:has(.game-hub) .nav-login { visibility: hidden; }
 .auth-visual img { width: 100%; background: radial-gradient(ellipse, #858a7b, #42473e); }
 .auth-visual-copy { padding: 23px; }
 .auth-visual-copy h2 { font: 750 clamp(32px, 5vw, 63px)/.9 var(--display); }
-.auth-panel { background: #242622; border: 1px solid var(--line); padding: clamp(16px, 3vw, 32px); }
+.auth-panel { background: #242622; border: 1px solid var(--line); padding: clamp(16px, 3vw, 32px); position: relative; overflow: hidden; }
+.auth-brand { position: absolute; right: -6px; top: -26px; font: 800 clamp(64px, 9vw, 118px)/1 var(--display); letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 1px #3b3e35; pointer-events: none; opacity: .75; }
+.auth-panel > * { position: relative; }
+.auth-stats { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 20px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.auth-stats div { display: grid; gap: 1px; }
+.auth-stats dt { font: .64rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 66%, transparent); }
+.auth-stats dd { margin: 0; font: 800 clamp(24px, 3.2vw, 38px)/1 var(--display); }
+.field-hint { margin: -2px 0 4px; color: var(--muted); font-size: .8rem; }
 .auth-panel h1 { margin: 10px 0; font: 770 clamp(36px, 5vw, 58px)/.96 var(--display); }
 .auth-panel p, .hint { color: var(--muted); }
 .auth-intro { margin-bottom: 15px; }
@@ -281,6 +288,17 @@ body:has(.entry) .site-footer { display: none; }
 .hub-tour .shell, .hub .league { width: 100%; }
 .hub-tour .chapter-layout { padding-inline: clamp(17px, 4vw, 58px); }
 .game-hub .hero-actions { scroll-margin-top: var(--header-height); }
+
+.manifesto { position: relative; min-height: 175vh; }
+.manifesto-stage { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; gap: 18px; padding: clamp(28px, 6vw, 90px) var(--gutter); overflow: clip; }
+.manifesto h2 { font: 800 clamp(44px, 9vw, 150px)/.86 var(--display); letter-spacing: -.025em; opacity: calc(.25 + var(--progress, 0) * .75); transform: translateY(calc((1 - var(--progress, 0)) * 46px)); }
+.manifesto h2 em { font-style: normal; color: var(--signal); }
+.manifesto-copy { max-width: 48ch; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.22rem); }
+.manifesto-meter { height: 2px; width: min(420px, 100%); background: var(--line); overflow: hidden; }
+.manifesto-meter i { display: block; height: 100%; background: var(--signal); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+.manifesto-count { display: flex; flex-wrap: wrap; gap: 18px; font: .72rem var(--mono); color: var(--muted); }
+.manifesto-count span { color: var(--signal); }
+@media (max-width:760px) { .manifesto { min-height: 145svh; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .entry .hero-copy > * { animation: dock-in .6s cubic-bezier(.19,1,.22,1) both; }

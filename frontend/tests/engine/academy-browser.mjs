@@ -12,7 +12,7 @@ try {
     headers: { Origin: origin, 'X-Forja-Client': '1' }, data,
   });
   assert.equal((await request('/api/auth/register', { handle, email: handle + '@example.invalid', password })).status(), 201);
-  assert.equal((await request('/api/auth/login', { identifier: handle, password })).status(), 200);
+  assert.equal((await request('/api/auth/login', { identifier: handle + '@example.invalid', password })).status(), 200);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

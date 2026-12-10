@@ -6,9 +6,11 @@ import { mountIntro } from './intro.js';
 import { ACCOUNT_CREATED, AUTH_WAIT_HINT, AUTH_WAIT_HINT_MS, authErrorMessage } from './auth-feedback.js';
 
 const scene = document.querySelector('main');
+if (scene) {
+  mountMenuMusic(document.body);
+}
 if (scene?.matches('.landing,.hub')) {
   mountIntro(scene);
-  mountMenuMusic(document.body);
   mountChapterMotion(scene);
 }
 const $ = id => document.getElementById(id);

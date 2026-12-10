@@ -76,6 +76,10 @@ try {
   await waitForAudio({ track: 'main-theme' });
 
   const trackRequests = await page.evaluate(() => window.playedClips.filter(clip => clip.seconds > 10).length);
+  await page.locator('.hero-actions').getByRole('link', { name: 'Iniciar sesión' }).click();
+  await page.waitForURL('**/login');
+  await waitForAudio({ track: 'main-theme', musicSources: 4 });
+  assert.equal(await page.evaluate(() => window.playedClips.filter(clip => clip.seconds > 10).length), trackRequests);
   await page.getByRole('link', { name: 'Jugar como invitado' }).click();
   await page.waitForURL('**/hub');
   await waitForAudio({ track: 'main-theme', musicSources: 4 });
@@ -85,6 +89,8 @@ try {
   await page.getByRole('button', { name: 'Seguir como invitado' }).click();
 
   await open(origin + '/arena/index.html');
+  await page.locator('#robots [data-robot="0"]').click();
+  await waitForAudio({ track: 'critical', combatMode: false });
   await page.locator('#quick-practice').click();
   await waitForAudio({ track: 'academy', combatMode: true, effectsPrepared: 42, musicSources: 4 });
   await page.waitForFunction(() => !document.querySelector('#announcement').textContent.trim());

@@ -94,7 +94,7 @@ test('guided missile follows the heavy impact rules by damage threshold',()=>{
 test('Céfiro lifts for less time while the horizontal bar throws sideways', () => {
  const target = stateful(1);
  const scaled = resolveMeleeImpact(bot({ m: { damage: 15, kind: 'flipper', id: 'cefiro' } }), target);
- assert.equal(scaled.flipDuration, 1.55);
+ assert.equal(scaled.flipDuration, 1.25);
  const stats = [{ hits: 0, damage: 0 }, { hits: 0, damage: 0 }];
  applyMeleeContact(stateful(0, { m: { damage: 15, kind: 'horizontal' } }), target, stats, 0, { nx: 1, nz: 0 }, 1);
  assert.equal(target.vx, 3.8);

@@ -3,13 +3,13 @@ export const PACT_BOSS = Object.freeze({
   id: 'sombra',
   name: 'LUCIFER / FUNDICIÓN IX',
   role: 'Custodio / F-09',
-  hp: 188,
+  hp: 172,
   speed: 5.5,
-  damage: 23,
+  damage: 21,
   scale: 1.22,
   color: '#8e2520',
   kind: 'horizontal',
-  charge: .99,
+  charge: 1.12,
   weight: 1.35,
 });
 

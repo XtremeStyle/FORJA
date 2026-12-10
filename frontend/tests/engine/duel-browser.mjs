@@ -18,7 +18,7 @@ async function pilot(options = {}) {
   assert.equal((await post(context, '/api/auth/register', {
     handle, password, email: handle + '@example.invalid',
   })).status(), 201);
-  assert.equal((await post(context, '/api/auth/login', { identifier: handle, password })).status(), 200);
+  assert.equal((await post(context, '/api/auth/login', { identifier: handle + '@example.invalid', password })).status(), 200);
   return context;
 }
 

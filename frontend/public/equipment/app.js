@@ -1,3 +1,4 @@
+import { mountSceneryAudio } from '../assets/scenery-audio.js';
 import {CATALOG,DEFAULT_SELECTION,REQUIREMENTS,SIGNATURE_PATHS,validProfile,choose,changed} from './model.js';
 const $=id=>document.getElementById(id);
 let profile=null,selection={...DEFAULT_SELECTION},busy=false;
@@ -14,3 +15,4 @@ function failure(error){if(error.status===401){profile=null;selection={...DEFAUL
 async function refresh(){if(busy)return;busy=true;$('retry').hidden=true;render();try{apply(await request());say('Colección sincronizada.');}catch(e){profile=null;selection={...DEFAULT_SELECTION};$('account').textContent='Sin conexión';failure(e);}finally{busy=false;render();}}
 async function save(){if(busy||!profile||!changed(selection,profile.equipped))return;busy=true;render();try{apply(await request(selection));say('Identidad equipada y guardada.','ok');}catch(e){failure(e);}finally{busy=false;render();}}
 $('save').onclick=save;$('retry').onclick=refresh;render();refresh();
+mountSceneryAudio('equipment');

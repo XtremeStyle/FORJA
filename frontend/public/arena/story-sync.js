@@ -11,6 +11,7 @@ export class StorySync {
     #committed = 0;
     completed = 0;
     pilot = null;
+    fullReview = false;
     state = 'loading';
 
     constructor(request = (url, options) => fetch(url, options), storage) {
@@ -58,6 +59,7 @@ export class StorySync {
                 throw new Error('Invalid checkpoint');
             }
             this.pilot = progress.pilot;
+            this.fullReview = progress.fullReview === true;
             this.#committed = progress.completed;
             this.completed = Math.max(this.#committed, this.#read(this.pilot));
             this.state = this.completed > this.#committed ? 'pending' : 'connected';

@@ -1,5 +1,7 @@
 /**
- * Reveal scene content as it enters the viewport and keep the progress line in sync.
+ * Scroll choreography for portal and standalone scenes.
+ * Reveals content on entry, keeps a progress line, and drives optional
+ * parallax / pinned-progress effects from one passive rAF loop.
  * @param {HTMLElement} root
  * @returns {() => void}
  */
@@ -7,7 +9,9 @@ export function mountMotion(root) {
   if (!('IntersectionObserver' in window)) return () => {};
 
   const targets = [...root.querySelectorAll('[data-reveal]')];
-  if (targets.length === 0) return () => {};
+  const parallax = [...root.querySelectorAll('[data-parallax]')];
+  const scrubbers = [...root.querySelectorAll('[data-scrub]')];
+  if (targets.length === 0 && parallax.length === 0 && scrubbers.length === 0) return () => {};
 
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let cleanupEffects;
@@ -21,11 +25,12 @@ export function mountMotion(root) {
     const bar = document.createElement('div');
     bar.className = 'scroll-progress';
     bar.setAttribute('aria-hidden', 'true');
+
     const observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) reveal(target);
       }
-    }, { threshold: 0 });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
 
     function reveal(target) {
       target.classList.add('revealed');
@@ -38,9 +43,16 @@ export function mountMotion(root) {
       }
     }
 
+    // Stagger direct children once so lists and cards cascade instead of popping together.
+    for (const target of targets) {
+      if (!target.hasAttribute('data-stagger')) continue;
+      [...target.children].forEach((child, index) => child.style.setProperty('--stagger-index', String(index)));
+    }
+
     let frame;
     let scrollRange = 0;
     let layoutChanged = true;
+    const viewport = () => window.innerHeight || 1;
 
     function paint() {
       frame = undefined;
@@ -48,9 +60,26 @@ export function mountMotion(root) {
         scrollRange = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         layoutChanged = false;
         bar.hidden = scrollRange === 0;
+        for (const node of scrubbers) node.style.setProperty('--scrub-height', node.offsetHeight + 'px');
       }
-      const fraction = scrollRange ? Math.max(0, Math.min(1, window.scrollY / scrollRange)) : 0;
+      const scroll = window.scrollY;
+      const fraction = scrollRange ? Math.max(0, Math.min(1, scroll / scrollRange)) : 0;
       bar.style.transform = `scaleX(${fraction})`;
+
+      const height = viewport();
+      for (const node of parallax) {
+        const rect = node.getBoundingClientRect();
+        if (rect.bottom < -height || rect.top > height * 2) continue;
+        const depth = Number(node.dataset.parallax) || .18;
+        const offset = (rect.top + rect.height / 2 - height / 2) * -depth;
+        node.style.setProperty('--parallax', offset.toFixed(1) + 'px');
+      }
+      for (const node of scrubbers) {
+        const rect = node.getBoundingClientRect();
+        const travel = Math.max(1, rect.height - height);
+        const progress = Math.max(0, Math.min(1, -rect.top / travel));
+        node.style.setProperty('--progress', progress.toFixed(4));
+      }
     }
 
     function schedule() {

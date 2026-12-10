@@ -31,7 +31,7 @@ def call(browser, path, body=None):
 
 
 def login(browser, name, password):
-    assert call(browser, '/api/auth/login', {'identifier': name, 'password': password})[0] == 200
+    assert call(browser, '/api/auth/login', {'identifier': name + '@example.invalid', 'password': password})[0] == 200
 
 
 def pilot():
@@ -62,15 +62,15 @@ assert before[0] == 200
 
 with ThreadPoolExecutor(max_workers=2) as pool:
     requests = [pool.submit(checkpoint, first, first_id, 1) for _ in range(2)]
-    assert [job.result() for job in requests] == [(200, {'pilot': first_id, 'completed': 1})] * 2
+    assert [job.result() for job in requests] == [(200, {'pilot': first_id, 'completed': 1, 'fullReview': False})] * 2
 
 for chapter in range(2, 7):
-    assert checkpoint(first, first_id, chapter) == (200, {'pilot': first_id, 'completed': chapter})
-assert checkpoint(first, first_id, 2) == (200, {'pilot': first_id, 'completed': 6})
-assert call(second, '/api/story') == (200, {'pilot': second_id, 'completed': 0})
+    assert checkpoint(first, first_id, chapter) == (200, {'pilot': first_id, 'completed': chapter, 'fullReview': False})
+assert checkpoint(first, first_id, 2) == (200, {'pilot': first_id, 'completed': 6, 'fullReview': False})
+assert call(second, '/api/story') == (200, {'pilot': second_id, 'completed': 0, 'fullReview': False})
 assert call(first, '/api/career') == before
 assert call(first, '/api/auth/logout', {})[0] == 204
 assert call(first, '/api/story')[0] == 401
 login(first, name, password)
-assert call(first, '/api/story') == (200, {'pilot': first_id, 'completed': 6})
+assert call(first, '/api/story') == (200, {'pilot': first_id, 'completed': 6, 'fullReview': False})
 print('PASS | guest isolation, sequential checkpoints, overlapping writes, retries, separate accounts, career unchanged and reload')

@@ -89,7 +89,7 @@ try {
   await page.getByRole('link', { name: 'Centro de juego' }).click();
   assert.equal(await guestStatus, 401);
   await page.locator('#session-link').click();
-  await page.locator('#identifier').fill(handle);
+  await page.locator('#identifier').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#auth-submit').click();
   await page.waitForURL('**/hub');

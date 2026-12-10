@@ -1,3 +1,4 @@
+import { mountSceneryAudio } from '../assets/scenery-audio.js';
 const select = id => document.getElementById(id);
 const url = new URL(location.href);
 const token = new URLSearchParams(url.hash.slice(1)).get('token');
@@ -62,3 +63,5 @@ form.addEventListener('submit', async event => {
     submit.disabled = false;
   }
 });
+
+mountSceneryAudio('account');

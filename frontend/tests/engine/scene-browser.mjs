@@ -158,7 +158,7 @@ try {
       headers, data: { handle: uid, email: uid + '@example.invalid', password },
     })).status(), 201);
     assert.equal((await context.request.post(origin + '/api/auth/login', {
-      headers, data: { identifier: uid, password },
+      headers, data: { identifier: uid + '@example.invalid', password },
     })).status(), 200);
     const page = await context.newPage();
     for (const [name, path] of screens) {

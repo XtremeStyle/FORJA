@@ -9,6 +9,13 @@ let sceneOwner = null;
 let requested = null;
 let generation = 0;
 let clip = null;
+let recordingPresence;
+const presets = { ...SCENES, hangar: { track: 'critical', loop: true, intensity: .19 },
+  career: { track: 'academy', loop: true, intensity: .24 },
+  equipment: { track: 'workshop', loop: true, intensity: .4 },
+  championship: { track: 'arena', loop: true, intensity: .3 },
+  online: { track: 'arena', loop: true, intensity: .3 },
+  account: { track: 'main-theme', loop: true, intensity: .5 } };
 
 function stopScene(owner) {
   if (owner === null || sceneOwner !== owner) return;
@@ -42,7 +49,7 @@ async function scene(owner, name, { combat = false } = {}) {
   sceneOwner = owner;
   requested = name;
   const current = ++generation;
-  const preset = SCENES[name];
+  const preset = presets[name];
   try {
     if (!await unlock() || current !== generation) return;
     if (combat) engine.preloadEffects();
@@ -57,14 +64,23 @@ async function scene(owner, name, { combat = false } = {}) {
 
 async function playContract(owner) {
   if (disposed) return false;
+  recordingPresence ??= fetch('/assets/vendor/contract-recording.json').then(async response =>
+    response.ok && (await response.json()).included === true).catch(() => false);
+  const activation = unlock();
   stopScene(sceneOwner);
   sceneOwner = owner;
   requested = 'contract-recording';
+  const request = ++generation;
+  if (!await recordingPresence) {
+    if (request === generation && !disposed) await scene(owner, 'contract');
+    return false;
+  }
+  if (disposed || request !== generation) return false;
   const element = new Audio('/assets/pact-score.mp3');
   element.loop = true;
   element.volume = .5;
   const current = clip = { element };
-  const readyPromise = unlock();
+  const readyPromise = activation;
   try {
     const context = engine.getAnalyser()?.context;
     if (context?.createMediaElementSource) {
@@ -86,7 +102,7 @@ async function playContract(owner) {
 
 async function prepare(name) {
   if (!disposed && hasWebAudio()) {
-    try { await engine.prepareMusic(SCENES[name].track); } catch { /* Scene entry can retry. */ }
+    try { await engine.prepareMusic(presets[name].track); } catch { /* Scene entry can retry. */ }
   }
 }
 

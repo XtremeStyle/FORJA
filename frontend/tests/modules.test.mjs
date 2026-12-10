@@ -4,7 +4,7 @@ import {MECHS} from '../public/legacy/data.js';
 const original=MECHS[0];
 test('catalog has six options across two categories',()=>assert.equal(VIRTUAL_MODULES.length,6));
 test('standard is unchanged',()=>assert.deepEqual(tunedMech(original,{mobility:'standard',endurance:'standard'}),original));
-test('agility trades HP for speed without mutating the base',()=>{const m=tunedMech(original,{mobility:'agile',endurance:'standard'});assert.equal(m.hp,138);assert.equal(m.speed,5.08);assert.equal(m.damage,original.damage);assert.equal(original.hp,150);});
+test('agility trades HP for speed without mutating the base',()=>{const m=tunedMech(original,{mobility:'agile',endurance:'standard'});assert.equal(m.hp,Math.round(original.hp*.92));assert.equal(m.speed,Number((original.speed*1.08).toFixed(2)));assert.equal(m.damage,original.damage);assert.notEqual(m.hp,original.hp);});
 test('reserve tradeoff offsets agility',()=>assert.deepEqual(moduleTotals({mobility:'agile',endurance:'reserve'}),{cost:2,speedDelta:0,hpDelta:0}));
 test('point cap cannot be bypassed',()=>assert.equal(modulePair({mobility:'sprint',endurance:'fortress'}),null));
 test('invalid category falls back to base',()=>assert.equal(tunedMech(original,{mobility:'fortress',endurance:'reserve'}),original));

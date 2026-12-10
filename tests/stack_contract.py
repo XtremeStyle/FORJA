@@ -99,9 +99,11 @@ def main():
         code, pilot, _ = call(c, '/api/auth/register', 'POST', registration(name))
         check(code == 201 and pilot['handle'] == name and not any('password' in k.lower() or 'token' in k.lower() for k in pilot), 'registered isolated account without exposing secrets')
     check(call(a, '/api/auth/register', 'POST', reg)[0] == 409, 'duplicate account rejected')
-    check(call(a, '/api/auth/login', 'POST', {'identifier': user_a, 'password': 'incorrect'})[0] == 401, 'wrong password rejected')
+    if args.adapter == 'spring-postgresql':
+        check(call(a, '/api/auth/login', 'POST', {'identifier': user_a, 'password': password})[0] == 400, 'login requires an email address')
+    check(call(a, '/api/auth/login', 'POST', {'identifier': registration(user_a)['email'], 'password': 'incorrect'})[0] == 401, 'wrong password rejected')
     for c, name in [(a, user_a), (b, user_b)]:
-        code, pilot, h = call(c, '/api/auth/login', 'POST', {'identifier': name, 'password': password})
+        code, pilot, h = call(c, '/api/auth/login', 'POST', {'identifier': registration(name)['email'], 'password': password})
         cookie = h.get('Set-Cookie', '')
         check(code == 200 and pilot['handle'] == name and 'HttpOnly' in cookie and 'SameSite=Lax' in cookie and 'Path=/' in cookie, 'session cookie and correct identity')
     check(call(a, '/api/auth/me')[1]['handle'] == user_a and call(b, '/api/auth/me')[1]['handle'] == user_b, 'independent sessions')

@@ -16,14 +16,14 @@ export function resolveMeleeImpact(attacker, defender, previousHits = 0) {
     const hp = Math.max(0, defender.hp - damage);
     const stage = damageLevel({ ...defender, hp });
     const oldStage = defender.damageStage;
-    const flipDuration = attacker.m.kind === 'flipper' ? (attacker.m.id === 'cefiro' ? 1.55 : 2.4) : hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0;
+    const flipDuration = attacker.m.kind === 'flipper' ? (attacker.m.id === 'atlas' ? 1.55 : attacker.m.id === 'cefiro' ? 1.25 : 2.4) : hp < defender.m.hp * 0.4 && previousHits % 3 === 2 ? 1.9 : 0;
     return {
         damage,
         hp,
         stage,
         stageChanged: stage > oldStage,
         flipDuration,
-        verticalImpulse: attacker.m.kind === 'flipper' ? (attacker.m.id === 'cefiro' ? 2.9 : 4.1) : flipDuration ? 2.5 : 0,
+        verticalImpulse: attacker.m.kind === 'flipper' ? (attacker.m.id === 'atlas' ? 3.2 : attacker.m.id === 'cefiro' ? 2.6 : 4.1) : flipDuration ? 2.5 : 0,
         heavy: damage >= 17 || attacker.m.kind === 'flipper' || stage > oldStage,
     };
 }

@@ -3,6 +3,7 @@ package dev.forja.http;
 import dev.forja.auth.AttemptLimiter;
 import dev.forja.auth.AuthService;
 import dev.forja.auth.Pilot;
+import dev.forja.auth.Rules;
 import dev.forja.auth.AuthException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.CacheControl;
@@ -44,7 +45,7 @@ public class AuthController {
     public ResponseEntity<Pilot> login(@RequestBody Credentials input, HttpServletRequest request) {
         limiter.check("login:" + request.getRemoteAddr());
         if (input == null) throw AuthException.invalid("Credenciales requeridas.");
-        var login = service.login(input.identifier(), input.password(), cookies.read(request),
+        var login = service.login(Rules.email(input.identifier()), input.password(), cookies.read(request),
                 identity -> limiter.check("identity:" + identity));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, cookies.issue(login.token()).toString())

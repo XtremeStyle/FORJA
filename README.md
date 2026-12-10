@@ -48,7 +48,7 @@ Arranca `docker compose up --build database api` y ejecuta `npm ci` y `npm start
 
 ## Audio
 
-El juego sirve el motor FORJA Audio 1.4.0 desde `/assets/forja-audio/1.4.0/`. El manifiesto fija su SHA-256 y enumera nueve partituras y 42 efectos disponibles. La Arena prepara la pista durante la cuenta regresiva y suma capas conforme sube la presión del combate. La música del menú continúa al pasar de la portada al Centro sin cuenta. El contrato usa el audio aportado para esta revisión y el combate de Lucifer tiene la partitura «El Último Titán». Taller y Academia tienen música opcional. Si el navegador requiere interacción, la apertura intenta sonar con el primer gesto mientras sigue visible.
+El juego sirve el motor FORJA Audio 1.4.0 desde `/assets/forja-audio/1.4.0/`. El manifiesto fija su SHA-256 y enumera nueve partituras y 42 efectos disponibles. La Arena prepara la pista durante la cuenta regresiva y suma capas conforme sube la presión del combate. La música del menú continúa al pasar de la portada al Centro sin cuenta. El contrato usa «Pacto de Acero» en la distribución pública y admite una grabación local opcional en `frontend/public/assets/pact-score.mp3`. El combate de Lucifer tiene la partitura «El Último Titán». Taller y Academia tienen música opcional. Si el navegador requiere interacción, la apertura intenta sonar con el primer gesto mientras sigue visible.
 
 ## Créditos
 
@@ -64,13 +64,13 @@ En un entorno de revisión con base de datos dedicada, habilita las cuatro cuent
 docker compose --env-file .env --env-file docs/demo-pilots.env.example --profile review up --build portal
 ```
 
-| Usuario de revisión | Contraseña sintética | Inicio |
+| Correo de revisión | Contraseña sintética | Inicio |
 | --- | --- | --- |
-| `forja-demo-1` | `Forja-Demo-Acero-482!` | Campaña y Academia desde cero |
-| `forja-demo-2` | `Forja-Demo-Pulso-619!` | Segunda cuenta para probar un duelo |
-| `forja-demo-3` | `Forja-Demo-Volt-753!` | Cuenta independiente para guardados |
-| `forja-demo-4` | `Forja-Demo-Sello-914!` | Capítulo seis, listo para buscar el sello y firmar |
+| `forja-demo-1@demo.forja.invalid` | `Forja-Demo-Acero-482!` | Campaña y Academia desde cero |
+| `forja-demo-2@demo.forja.invalid` | `Forja-Demo-Pulso-619!` | Segunda cuenta para probar un duelo |
+| `forja-demo-3@demo.forja.invalid` | `Forja-Demo-Volt-753!` | Cuenta independiente para guardados |
+| `forja-demo-4@demo.forja.invalid` | `Forja-Demo-Sello-914!` | Campaña, Academia, chasis y recompensas completos. El contrato se abre directamente en la final. |
 
-La creación de cuenta sigue disponible desde la portada. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
+La creación de cuenta sigue disponible desde la portada y el inicio de sesión usa correo y contraseña. En el hangar, los cuatro chasis base están disponibles al comienzo. El resto se abre al superar los circuitos de Academia. Las cuentas de revisión se guardan con el mismo hashing que los registros normales y se conservan al reiniciar. El entorno público arranca con la creación de cuentas de revisión desactivada por defecto. Usa una base de datos y credenciales propias si habilitas una instancia de evaluación en línea.
 
 [Informe técnico y ruta de los secretos](docs/PULIDO.md) · [Despliegue](docs/DEPLOY.md)

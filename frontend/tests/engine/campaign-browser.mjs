@@ -16,7 +16,7 @@ try {
     headers: { Origin: origin, 'X-Forja-Client': '1' },
   });
   assert.equal((await post('/api/auth/register', { handle, password, email: handle + '@example.invalid' })).status(), 201);
-  assert.equal((await post('/api/auth/login', { identifier: handle, password })).status(), 200);
+  assert.equal((await post('/api/auth/login', { identifier: handle + '@example.invalid', password })).status(), 200);
   const profile = await context.request.get(origin + '/api/story');
   assert.equal(profile.status(), 200);
   const { pilot } = await profile.json();
@@ -45,38 +45,43 @@ try {
     if (choice === 'pact-decline') assert.equal(await page.locator('[data-command=pact-sign]').count(), 0);
     else {
       await page.getByRole('heading', { name: 'Contrato de reencarnación' }).waitFor();
-      assert.match(await page.locator('.pact-paper').textContent(), /caja negra/);
+      assert.match(await page.locator('.pact-cover').textContent(), /caja negra/i);
       const size = page.viewportSize();
       await page.setViewportSize({ width: 390, height: 720 });
       const action = await page.locator('[data-command=pact-sign]').boundingBox();
       assert.ok(action.y >= 0 && action.y + action.height <= 720, 'signature remains visible on a short phone');
       await page.setViewportSize(size);
-      await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry =>
+      const recording = await (await context.request.get(origin + '/assets/vendor/contract-recording.json')).json();
+      if (recording.included) await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry =>
         new URL(entry.name).pathname === '/assets/pact-score.mp3'));
 
       if (evidence) await page.screenshot({ path: evidence + '/contrato-ix.png' });
     }
     await page.locator(`[data-command=${choice}]`).click();
     if (choice === 'pact-sign') {
+      const ceremony = page.locator('[data-ceremony]');
+      await ceremony.waitFor();
+      assert.equal(await ceremony.locator('[data-sign]').isDisabled(), true);
+      await ceremony.locator('[data-signature-text]').fill('Piloto de prueba');
+      await ceremony.locator('[data-sign]').click();
+      await ceremony.locator('[data-stamp]').click();
+      assert.equal(await ceremony.locator('.wax-seal-mark').textContent(), 'Ⅸ');
+      await ceremony.locator('[data-continue]').click();
       const trial = page.locator('[data-trial]');
       await trial.waitFor();
       const desktop = page.viewportSize();
-      await page.setViewportSize({ width: 390, height: 844 });
+      await page.setViewportSize({ width: 390, height: 720 });
       assert.ok(await trial.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
       await page.setViewportSize(desktop);
-      await trial.getByRole('button', { name: 'Leer un relé' }).click();
+      await trial.locator('[data-scan]').click();
       assert.match(await trial.locator('[data-relay]').textContent(), /Lectura del relé/);
-      assert.equal(await trial.getByRole('button', { name: 'Leer un relé' }).isDisabled(), true);
       for (let turn = 0; turn < 6; turn++) {
-        await page.waitForFunction(() => {
-          const next = document.querySelector('[data-continue]');
-          const send = document.querySelector('[data-route=rival]');
-          return !next?.hidden || (!send?.hidden && !send?.disabled);
-        });
-        if (await trial.locator('[data-continue]').isVisible()) break;
-        await trial.locator('[data-route=rival]').click();
+        const result = trial.locator('[data-continue]:visible');
+        const send = trial.locator('[data-route=rival]:enabled:visible');
+        await result.or(send).first().waitFor();
+        if (await result.isVisible()) break;
+        await send.click();
       }
-      await trial.locator('[data-continue]').waitFor();
       if (evidence) await page.screenshot({ path: evidence + '/mesa-reles.png' });
       await trial.locator('[data-continue]').click();
     }
@@ -97,7 +102,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS | campaign resumes at chapter six and both contract choices lead to the correct rival after the optional relay trial');
+  console.log('PASS | campaign resumes at chapter six and both contract choices lead to the correct rival after the optional signing and seal ceremony');
 } finally {
   await browser.close();
 }

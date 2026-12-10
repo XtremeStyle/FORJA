@@ -30,7 +30,7 @@ public final class ModuleChecks {
             rejects(409,()->modules.equip(a,advanced),"locked module rejected");
             check(modules.equip(a,basic).configurations().equals(List.of(basic)),"basic modules persisted");
             check(modules.get(b).configurations().isEmpty(),"account isolation");
-            academy.complete(a,"route","R,F,F,F,F,F,L,F,F,F,F,F");career.claim(a,"navigator");
+            academy.complete(a,"first","R,F,F,L,F,F,F");academy.complete(a,"route","R,F,F,F,F,F,L,F,F,F,F,F");career.claim(a,"navigator");
             check(modules.get(a).catalog().stream().anyMatch(m->m.id().equals("sprint")&&m.unlocked()),"verified mission unlocks sprint");
             check(modules.equip(a,advanced).configurations().equals(List.of(advanced)),"upsert advanced configuration");
             rejects(409,()->modules.equip(a,new ModuleSelection("1","standard","fortress")),"graduation required for fortress");

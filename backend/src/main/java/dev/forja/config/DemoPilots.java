@@ -1,5 +1,9 @@
 package dev.forja.config;
 
+import dev.forja.academy.Challenge;
+import dev.forja.academy.CompletionStore;
+import dev.forja.career.CareerStore;
+import dev.forja.career.Mission;
 import dev.forja.auth.AuthService;
 import dev.forja.auth.AuthStore;
 import dev.forja.auth.Rules;
@@ -17,7 +21,7 @@ import org.springframework.core.env.Environment;
 @ConditionalOnProperty(name = "forja.demo.enabled", havingValue = "true")
 class DemoPilots {
     @Bean
-    ApplicationRunner createReviewPilots(AuthService auth, AuthStore store, DataSource database, Environment environment) {
+    ApplicationRunner createReviewPilots(AuthService auth, AuthStore store, DataSource database, Environment environment, CompletionStore courses, CareerStore career) {
         return arguments -> {
             var story = new JdbcStoryStore(database::getConnection);
             var passwords = new String[4];
@@ -30,8 +34,12 @@ class DemoPilots {
                 String handle = "forja-demo-" + (index + 1);
                 var existing = store.byIdentifier(handle + AuthService.DEMO_DOMAIN);
                 var pilot = existing.isPresent() ? existing.get().pilot() : auth.registerDemo(handle, passwords[index]);
-                if (index == 3) for (int chapter = story.completed(pilot.id()) + 1; chapter <= 5; chapter++) {
-                    story.record(pilot.id(), chapter);
+                if (index == 3) {
+                    for (int chapter = story.completed(pilot.id()) + 1; chapter <= 6; chapter++) {
+                        story.record(pilot.id(), chapter);
+                    }
+                    for (String challenge : Challenge.ids()) courses.record(pilot.id(), challenge);
+                    for (Mission mission : Mission.values()) career.claim(pilot.id(), mission.id);
                 }
             }
         };
