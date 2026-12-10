@@ -1,1 +1,0 @@
-QUALITY PASS: 30/30 JUnit cases; zero failures, errors, skips or flaky retries.

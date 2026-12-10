@@ -7,7 +7,7 @@ Proyecto académico de Aulas de Ciudad (semillero de Quipux y la Universidad Cat
 
 [![Quality gates](https://github.com/XtremeStyle/FORJA/actions/workflows/check.yml/badge.svg)](https://github.com/XtremeStyle/FORJA/actions/workflows/check.yml) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-1f6feb.svg)](LICENSE)
 
-**Demo en línea:** [forja-api-btf1.onrender.com](https://forja-api-btf1.onrender.com) · **Versión 0.13.0** · Angular 21 · Spring Boot · PostgreSQL 17 · Java 21
+**Demo en línea:** [forja-api-btf1.onrender.com](https://forja-api-btf1.onrender.com) · **Versión 1.0.0** · Angular 21 · Spring Boot · PostgreSQL 17 · Java 21
 
 ## Jugar en línea
 
@@ -81,7 +81,6 @@ El perfil del autor está en [Sobre el desarrollador](https://forja-api-btf1.onr
 - [Despliegue de la aplicación completa](docs/DEPLOY.md)
 - [Resultados de la validación](docs/VALIDACION_FINAL.md)
 - [Seguridad y alcance](SECURITY.md)
-- [Historial de desarrollo](docs/MILESTONE_0.52.md)
 
 ## Desarrollo y verificación
 
@@ -133,8 +132,4 @@ FORJA es un **prototipo funcional y jugable**, no un producto terminado. La entr
 - **Audio.** La banda sonora es procedural original; la primera síntesis tarda unos segundos en hardware limitado y la voz depende del navegador.
 - **Evidencias.** Las capturas y registros históricos de las pruebas se conservan en el paquete privado de entrega, no en el repositorio público.
 
-Aun con esos límites, el proyecto cubre el recorrido completo de Aulas de Ciudad: Java y POO, SQL y PostgreSQL, API REST, Angular y TypeScript, pruebas automatizadas, seguridad de sesiones y despliegue en la nube. La documentación de cada límite y de su verificación está en [docs](docs/), con la matriz académica en [AULAS_DE_CIUDAD.md](docs/AULAS_DE_CIUDAD.md) y los gates en [QUALITY_GATES.md](docs/QUALITY_GATES.md).
-
-## Documentos de proceso
-
-El trabajo se documentó con instrucciones de desarrollo asistido por IA, conservadas por trazabilidad: [AGENTS.md](AGENTS.md) (reglas del proyecto), [PROMPT_CODEX.md](PROMPT_CODEX.md) (encargo inicial) y [CODEX_START_HERE.md](CODEX_START_HERE.md) (continuidad). [docs](docs/) reúne arquitectura, despliegue, calidad, seguridad y los hitos.
+Aun con esos límites, el proyecto cubre el recorrido completo de Aulas de Ciudad: Java y POO, SQL y PostgreSQL, API REST, Angular y TypeScript, pruebas automatizadas, seguridad de sesiones y despliegue en la nube. La documentación de cada límite y de su verificación está en [docs](docs/), con la matriz académica en [AULAS_DE_CIUDAD.md](docs/AULAS_DE_CIUDAD.md) y los resultados en [VALIDACION_FINAL.md](docs/VALIDACION_FINAL.md).

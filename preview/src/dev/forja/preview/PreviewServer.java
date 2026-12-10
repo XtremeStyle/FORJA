@@ -54,7 +54,7 @@ public final class PreviewServer {
     private void api(HttpExchange x,String path,String method)throws IOException{
         if(method.equals("POST")&&(!origin.equals(x.getRequestHeaders().getFirst("Origin"))||!"1".equals(x.getRequestHeaders().getFirst("X-Forja-Client"))))throw new AuthException(403,"CSRF_REJECTED","Origen de solicitud no permitido.");
         String token=token(x), ip=x.getRemoteAddress().getAddress().getHostAddress();
-        if(method.equals("GET")&&path.equals("/api/health")){json(x,200,"{\"status\":\"up\",\"adapter\":\"java-jdbc-local\",\"version\":\"0.13.0\"}");return;}
+        if(method.equals("GET")&&path.equals("/api/health")){json(x,200,"{\"status\":\"up\",\"adapter\":\"java-jdbc-local\",\"version\":\"1.0.0\"}");return;}
         if(method.equals("POST")&&path.equals("/api/auth/register")){limiter.check("register:"+ip);var d=body(x,Set.of("handle","email","password"));json(x,201,pilot(auth.register(d.get("handle"),d.get("email"),d.get("password"))));return;}
         if(method.equals("POST")&&path.equals("/api/auth/login")){limiter.check("login:"+ip);var d=body(x,Set.of("identifier","password"));limiter.check("identity:"+Rules.normalized(d.get("identifier")));var login=auth.login(d.get("identifier"),d.get("password"),token);x.getResponseHeaders().set("Set-Cookie","forja_session="+login.token()+"; Path=/; HttpOnly; SameSite=Lax; Max-Age="+AuthService.SESSION_SECONDS);json(x,200,pilot(login.pilot()));return;}
         if(method.equals("GET")&&path.equals("/api/auth/me")){json(x,200,pilot(auth.me(token)));return;}

@@ -32,7 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser', action='store_true', help='Also run portal/arena bridge checks (Chromium + Playwright required).')
     parser.add_argument('--browser-only', choices=['portal','arena'], help='Rerun one browser bridge suite after rebuilding.')
-    parser.add_argument('--http-only', nargs='+', choices=[name for name,_ in HTTP], help='Rerun selected HTTP suites with the already rebuilt 0.13.0 preview JAR.')
+    parser.add_argument('--http-only', nargs='+', choices=[name for name,_ in HTTP], help='Rerun selected HTTP suites with the already rebuilt 1.0.0 preview JAR.')
     parser.add_argument('--output', type=Path, help='New output directory; must not exist.')
     args = parser.parse_args()
     output = (args.output or ROOT / 'evidence' / ('local-check-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))).resolve()
@@ -69,7 +69,7 @@ def main():
                     try:
                         with urllib.request.urlopen(base+'/api/health', timeout=1) as response:
                             body = json.load(response)
-                        if body.get('adapter') == 'java-jdbc-local' and body.get('version') == '0.13.0' and process.poll() is None:
+                        if body.get('adapter') == 'java-jdbc-local' and body.get('version') == '1.0.0' and process.poll() is None:
                             break
                     except (OSError, ValueError): pass
                     time.sleep(.2)

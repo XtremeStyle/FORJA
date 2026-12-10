@@ -22,7 +22,7 @@ public final class HealthController {
 
     @GetMapping("/api/health")
     public Map<String, String> health() {
-        return Map.of("status", "up", "adapter", "spring-postgresql", "version", "0.13.0");
+        return Map.of("status", "up", "adapter", "spring-postgresql", "version", "1.0.0");
     }
 
     @GetMapping("/api/ready")
