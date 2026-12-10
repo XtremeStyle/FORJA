@@ -57,7 +57,7 @@ def check(base):
     email = name.lower() + '@example.invalid'
     password = 'Account-' + uuid4().hex
     new_password = 'Updated-' + uuid4().hex
-    credentials = {'identifier': name, 'password': password}
+    credentials = {'identifier': email, 'password': password}
     assert call(account, base, '/api/auth/register', {'handle': name, 'email': email, 'password': password})[0] == 201
     assert call(account, base, '/api/auth/login', credentials)[0] == 200
     assert call(guest, base, '/api/account/request-verification', {})[0] == 401
