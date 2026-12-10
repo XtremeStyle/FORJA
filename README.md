@@ -16,7 +16,15 @@ Las cuatro cuentas de revisión ya están creadas en esa instancia pública (ver
 
 ## Inicio rápido en local
 
-Abre una terminal en la raíz del proyecto y ejecuta:
+La forma más fácil: abre una terminal en la raíz del proyecto y ejecuta:
+
+```bash
+./INSTALAR.sh
+```
+
+Comprueba las herramientas necesarias (Docker con Compose, curl y git), ofrece instalarlas si faltan con el gestor de paquetes del sistema y, cuando todo está listo, arranca el proyecto completo. Si solo quieres saber si tu equipo está preparado, usa `./INSTALAR.sh --check`.
+
+Si ya tienes las dependencias, puedes arrancar directamente:
 
 ```bash
 ./FORJA.sh
@@ -37,7 +45,7 @@ Ejecuta `./FORJA.sh stop` para apagar el portal y la base. Puedes arrancarlos de
 
 **Pista del sello IX.** En el hangar de la Arena, abre la terminal de mantenimiento y escribe `GHOST` para activar el Eco. Con el sello, el capítulo 6 ofrece el contrato de Lucifer. Puedes firmar a mano o con texto, estampar el sello para entrar al combate. La cuenta de revisión 4 puede abrir directamente Campaña → Entrar en pista.
 
-*Lucifer es un personaje de ficción y una parodia del imaginario arcade de combates de robots. El juego no representa ni se vincula con ninguna creencia religiosa.*
+*Ficción y parodia: Lucifer es un personaje ficticio inspirado en el imaginario del arcade de combates de robots, igual que el Eco de mantenimiento (GHOST), la Fundición IX o el contrato sellado. Todos los Easter eggs son bromas de ficción dentro del juego y no representan ni se vinculan con ninguna creencia, símbolo o práctica religiosa.*
 
 El perfil del autor está en [Sobre el desarrollador](https://forja-api-btf1.onrender.com/about) (también disponible como `/about` en local).
 
