@@ -4,15 +4,23 @@ Proyecto académico de Aulas de Ciudad. Diseña un robot, pruébalo en la Arena 
 
 ![Portada de FORJA con el modelo 3D de Atlas](docs/media/forja-portada.png)
 
-## Inicio rápido
+## Jugar en línea
 
-Requiere Docker con Compose y conexión a internet para la primera compilación.
+Abre [FORJA en Render](https://forja-api-btf1.onrender.com). Puedes entrar como invitado o crear una cuenta. Si el servicio estaba en reposo, espera a que termine el arranque.
 
-1. Copia `.env.example` como `.env` y asigna una contraseña para la base local.
-2. Ejecuta `docker compose up --build portal` en la raíz.
-3. Abre [FORJA en el equipo local](http://127.0.0.1:8081). Registra una cuenta de revisión con un correo de prueba.
+## Inicio rápido en local
 
-Para terminar, presiona Ctrl+C y ejecuta `docker compose stop portal database`. Los guardados se mantienen en PostgreSQL hasta que decidas eliminar su volumen.
+Abre una terminal en la raíz del proyecto y ejecuta:
+
+```bash
+./FORJA.sh
+```
+
+El ejecutable genera una contraseña local, compila el portal, arranca PostgreSQL y espera a que estén disponibles. Abre la URL que muestra al terminar. El puerto por defecto es [8081](http://127.0.0.1:8081). Si está ocupado, inicia con `FORJA_REVIEW_PORT=8082 ./FORJA.sh`.
+
+Requiere Docker con Compose, Bash y curl. En Linux y macOS usa la terminal. En Windows usa Git Bash con Docker Desktop en modo de contenedores Linux. La primera compilación requiere internet.
+
+Ejecuta `./FORJA.sh stop` para apagar el portal y la base. Puedes arrancarlos de nuevo con el mismo comando inicial y conservar tus guardados. Si ya tienes un archivo `.env`, el ejecutable usa su configuración.
 
 ## Recorrido de evaluación
 
@@ -63,7 +71,7 @@ La portada usa vistas renderizadas desde los GLB de la colección. Se regeneran 
 En un entorno de revisión con base de datos dedicada, habilita las cuatro cuentas persistentes con:
 
 ```bash
-docker compose --env-file .env --env-file docs/demo-pilots.env.example --profile review up --build portal
+./FORJA.sh --demo
 ```
 
 | Correo de revisión | Contraseña sintética | Inicio |

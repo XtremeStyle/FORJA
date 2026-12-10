@@ -1,6 +1,8 @@
 package dev.forja.http;
 
 import java.util.Map;
+import org.springframework.boot.availability.ApplicationAvailability;
+import org.springframework.boot.availability.ReadinessState;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,8 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 public final class HealthController {
     private final JdbcTemplate database;
 
-    public HealthController(JdbcTemplate database) {
+    private final ApplicationAvailability availability;
+
+    public HealthController(JdbcTemplate database, ApplicationAvailability availability) {
         this.database = database;
+        this.availability = availability;
     }
 
     @GetMapping("/api/health")
@@ -22,6 +27,9 @@ public final class HealthController {
 
     @GetMapping("/api/ready")
     public ResponseEntity<Map<String, String>> ready() {
+        if (availability.getReadinessState() != ReadinessState.ACCEPTING_TRAFFIC) {
+            return ResponseEntity.status(503).body(Map.of("status", "starting"));
+        }
         try {
             database.execute("SELECT 1");
             return ResponseEntity.ok(Map.of("status", "ready"));
