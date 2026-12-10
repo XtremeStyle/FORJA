@@ -3,9 +3,10 @@ services:
     name: forja-api
     runtime: docker
     plan: free
+    region: ohio
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
@@ -22,7 +23,10 @@ services:
       - key: FORJA_DB_PASSWORD
         sync: false
       - key: FORJA_PUBLIC_ORIGIN
-        sync: false
+        fromService:
+          type: web
+          name: forja-api
+          envVarKey: RENDER_EXTERNAL_URL
       - key: FORJA_COOKIE_SECURE
         value: "true"
       - key: FORJA_SWAGGER
