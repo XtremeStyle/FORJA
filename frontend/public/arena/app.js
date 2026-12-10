@@ -123,7 +123,7 @@ function offerPact() {
   if (settings.music) void audioSession.playContract(pactAudioOwner);
  }
  openModal('pact', hasPactSeal() ? 'Contrato IX' : 'Citaciones de la final', hasPactSeal() ? `
-  <div class="pact-cover">
+  <div class="pact-cover pact-paper" tabindex="0">
    <div class="pact-emblem" aria-hidden="true">Ⅸ</div>
    <p class="pact-inventory">FUNDICIÓN IX / ARCHIVO SELLADO</p>
    <h3 id="contract-title">Contrato de reencarnación</h3>
@@ -141,7 +141,7 @@ function offerPact() {
    <button class="ghost" data-command="pact-decline">Elegir el cierre oficial</button>
   </div>
  ` : `
-  <div class="pact-cover">
+  <div class="pact-cover pact-paper" tabindex="0">
    <div class="pact-emblem muted" aria-hidden="true">Ⅸ</div>
    <p class="pact-inventory">FUNDICIÓN IX / CITACIÓN ABIERTA</p>
    <h3>Atlas te espera en el cierre oficial.</h3>
