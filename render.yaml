@@ -6,7 +6,7 @@ services:
     region: ohio
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/ready
+    healthCheckPath: /api/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
